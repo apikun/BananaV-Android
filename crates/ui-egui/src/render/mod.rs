@@ -1383,10 +1383,10 @@ impl RenderDialog {
                         }
                         app.ask_folder(d, "bv-fd-render-folder");
                     }
-                    if let Some(mut got) = app.take_files("bv-fd-render-folder") {
-                        if let Some(dir) = got.pop() {
-                            self.folder = dir.display().to_string();
-                        }
+                    if let Some(mut got) = app.take_files("bv-fd-render-folder")
+                        && let Some(dir) = got.pop()
+                    {
+                        self.folder = dir.display().to_string();
                     }
                     if crate::widgets::icon_button_ex(
                         ui,

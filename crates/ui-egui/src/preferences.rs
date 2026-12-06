@@ -780,11 +780,11 @@ impl PreferencesDialog {
                         "bv-fd-prefs-temp",
                     );
                 }
-                if let Some(mut got) = app.take_files("bv-fd-prefs-temp") {
-                    if let Some(dir) = got.pop() {
-                        self.free_space = bv_platform::free_space(&dir);
-                        self.draft.prefs.temp_folder = Some(dir);
-                    }
+                if let Some(mut got) = app.take_files("bv-fd-prefs-temp")
+                    && let Some(dir) = got.pop()
+                {
+                    self.free_space = bv_platform::free_space(&dir);
+                    self.draft.prefs.temp_folder = Some(dir);
                 }
                 let mut path = self.draft.prefs.temp_dir().display().to_string();
                 boxed(

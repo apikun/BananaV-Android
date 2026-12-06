@@ -202,10 +202,10 @@ impl SaveAs {
                                 }
                                 app.ask_folder(picker, "bv-fd-layouts-saveas");
                             }
-                            if let Some(mut got) = app.take_files("bv-fd-layouts-saveas") {
-                                if let Some(dir) = got.pop() {
-                                    self.folder = dir.display().to_string();
-                                }
+                            if let Some(mut got) = app.take_files("bv-fd-layouts-saveas")
+                                && let Some(dir) = got.pop()
+                            {
+                                self.folder = dir.display().to_string();
                             }
                         });
                         ui.end_row();
@@ -318,11 +318,11 @@ impl Organize {
                         }
                         app.ask_folder(picker, "bv-fd-layouts-organize");
                     }
-                    if let Some(mut got) = app.take_files("bv-fd-layouts-organize") {
-                        if let Some(dir) = got.pop() {
-                            self.folder = dir.display().to_string();
-                            reload = true;
-                        }
+                    if let Some(mut got) = app.take_files("bv-fd-layouts-organize")
+                        && let Some(dir) = got.pop()
+                    {
+                        self.folder = dir.display().to_string();
+                        reload = true;
                     }
                     if reload {
                         self.available = list(Path::new(self.folder.trim()));

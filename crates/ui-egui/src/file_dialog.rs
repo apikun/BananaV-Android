@@ -20,8 +20,6 @@ pub struct FileDialog {
     filters: Vec<(String, Vec<String>)>,
     file_name: Option<String>,
     directory: Option<PathBuf>,
-    /// One file, files, a folder, or a place to save to.
-    kind: Kind,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -122,32 +120,6 @@ impl FileDialog {
         }
     }
 
-    // ---- asks tagged for an answer read later (`take_files`) ----------------
-
-    /// Asks for one file without waiting for the answer: the interface
-    /// goes on drawing, and the code that asked reads the answer with
-    /// `BananaApp::take_files` (`tag`) on the frame it comes. The desktop:
-    /// the system's dialog answers at once, and `take_files` has it the
-    /// same frame.
-    pub fn pick_file_tagged(self, app: &mut BananaApp, tag: impl Into<String>) {
-        ask_tagged(app, Kind::File, self, tag);
-    }
-
-    /// Asks for files the same way.
-    pub fn pick_files_tagged(self, app: &mut BananaApp, tag: impl Into<String>) {
-        ask_tagged(app, Kind::Files, self, tag);
-    }
-
-    /// Asks for a folder the same way.
-    pub fn pick_folder_tagged(self, app: &mut BananaApp, tag: impl Into<String>) {
-        ask_tagged(app, Kind::Folder, self, tag);
-    }
-
-    /// Asks where to save the same way.
-    pub fn save_file_tagged(self, app: &mut BananaApp, tag: impl Into<String>) {
-        ask_tagged(app, Kind::Save, self, tag);
-    }
-
     // ---- answers at once (the desktop) --------------------------------------
 
     /// One file, at once. On Android nothing is asked here: the dialogs
@@ -225,15 +197,18 @@ fn system_dialog(d: FileDialog, kind: Kind) -> rfd::FileDialog {
 }
 
 /// What asking produced: the answer now (the desktop), or a dialog on its
-/// way (Android).
+/// way (Android). Each system builds only one of the two — the desktop's
+/// answer is here at once, Android's dialog always queues — but the match
+/// arms keep one shape everywhere, so half stays unconstructed on each.
+#[allow(dead_code)]
 enum Answer {
     Now(Vec<PathBuf>),
-    Queued(FilePick),
+    Queued(Box<FilePick>),
 }
 
-/// Asks tagged (see `FileDialog::pick_file_tagged`): the desktop's answer
-/// goes into the answers at once; Android's dialog carries the tag and
-/// answers into it when the user is done.
+/// Asks tagged (see `BananaApp::ask_file` and its siblings): the desktop's
+/// answer goes into the answers at once; Android's dialog carries the tag
+/// and answers into it when the user is done.
 fn ask_tagged(app: &mut BananaApp, kind: Kind, d: FileDialog, tag: impl Into<String>) {
     #[cfg(not(target_os = "android"))]
     {
@@ -303,11 +278,15 @@ fn ask(_app: &mut BananaApp, kind: Kind, d: FileDialog) -> Answer {
     }
     #[cfg(target_os = "android")]
     {
-        Answer::Queued(FilePick::new(d, kind))
+        Answer::Queued(Box::new(FilePick::new(d, kind)))
     }
 }
 
 // ---- Android: BananaV's own dialog ----------------------------------------
+
+/// The work a dialog's answer carries: the app, and the files picked (an
+/// empty list when cancelled).
+type FileWork = Box<dyn FnOnce(&mut BananaApp, Vec<PathBuf>)>;
 
 /// A file dialog of BananaV's own on its way to an answer. It lists one
 /// folder's folders and files at a time, with the places a phone's files
@@ -322,7 +301,7 @@ pub struct FilePick {
     /// none: the answer goes to `run`.
     tag: Option<String>,
     /// Where the answer goes.
-    run: Option<Box<dyn FnOnce(&mut BananaApp, Vec<PathBuf>)>>,
+    run: Option<FileWork>,
     /// The folder whose entries are listed.
     dir: PathBuf,
     /// The folder's entries (folders first), read again when `dirty`.
@@ -355,6 +334,8 @@ impl std::fmt::Debug for FilePick {
 }
 
 impl FilePick {
+    // Android: built when a dialog is asked; the desktop answers at once.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     fn new(spec: FileDialog, kind: Kind) -> Self {
         let dir = spec
             .directory
@@ -377,6 +358,7 @@ impl FilePick {
     }
 
     /// Answers into the tagged slot instead of the given work.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     fn with_tag(mut self, tag: impl Into<String>) -> Self {
         self.tag = Some(tag.into());
         self
@@ -420,8 +402,8 @@ impl FilePick {
                 .to_string(),
             );
         }
-        folders.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
-        files.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+        folders.sort_by_key(|(n, _)| n.to_lowercase());
+        files.sort_by_key(|(n, _)| n.to_lowercase());
         self.entries = folders
             .into_iter()
             .map(|(_, p)| Entry { path: p, dir: true })
@@ -449,7 +431,7 @@ impl FilePick {
             return true;
         }
         match ext {
-            Some(ext) => all.iter().any(|e| *e == ext),
+            Some(ext) => all.contains(&ext),
             None => false,
         }
     }
@@ -667,6 +649,9 @@ impl FilePick {
 
 /// Where a phone's dialog starts: the shared storage, else the app's
 /// folder (`HOME`), else the root.
+/// The folder a dialog starts in: the phone's shared storage, else the
+/// app's folder (`HOME`).
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn start_dir() -> Option<PathBuf> {
     let storage = PathBuf::from("/storage/emulated/0");
     if storage.is_dir() {

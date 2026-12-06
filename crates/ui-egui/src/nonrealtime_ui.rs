@@ -280,10 +280,10 @@ impl BananaApp {
                 "bv-fd-nrt-path",
             );
         }
-        if let Some(mut got) = self.take_files("bv-fd-nrt-path") {
-            if let Some(p) = got.pop() {
-                d.path = p.display().to_string();
-            }
+        if let Some(mut got) = self.take_files("bv-fd-nrt-path")
+            && let Some(p) = got.pop()
+        {
+            d.path = p.display().to_string();
         }
         if cancel || !open {
             if d.rendering {

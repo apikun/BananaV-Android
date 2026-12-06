@@ -666,10 +666,10 @@ pub(crate) fn archive_dialog(ctx: &egui::Context, app: &mut BananaApp) {
                                 "bv-fd-archive",
                             );
                         }
-                        if let Some(mut got) = app.take_files("bv-fd-archive") {
-                            if let Some(p) = got.pop() {
-                                d.path = p.display().to_string();
-                            }
+                        if let Some(mut got) = app.take_files("bv-fd-archive")
+                            && let Some(p) = got.pop()
+                        {
+                            d.path = p.display().to_string();
                         }
                     });
                     let o = &mut d.options;

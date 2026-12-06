@@ -227,10 +227,10 @@ impl SubtitlesDialog {
                                         "bv-fd-subtitles",
                                     );
                                 }
-                                if let Some(mut got) = app.take_files("bv-fd-subtitles") {
-                                    if let Some(p) = got.pop() {
-                                        self.path = p.display().to_string();
-                                    }
+                                if let Some(mut got) = app.take_files("bv-fd-subtitles")
+                                    && let Some(p) = got.pop()
+                                {
+                                    self.path = p.display().to_string();
                                 }
                             });
                             ui.end_row();

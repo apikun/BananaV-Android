@@ -1403,11 +1403,11 @@ fn lut_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: R
             format!("bv-fd-cg-lut-{k}"),
         );
     }
-    if let Some(mut got) = app.take_files(format!("bv-fd-cg-lut-{k}")) {
-        if let Some(path) = got.pop() {
-            let key = egui::Id::new(("cg-lut-file", k));
-            set(app, cx, &pick(path.to_string_lossy().into_owned()), key);
-        }
+    if let Some(mut got) = app.take_files(format!("bv-fd-cg-lut-{k}"))
+        && let Some(path) = got.pop()
+    {
+        let key = egui::Id::new(("cg-lut-file", k));
+        set(app, cx, &pick(path.to_string_lossy().into_owned()), key);
     }
     if reset_button(&mut bar) {
         let key = egui::Id::new(("cg-lut-reset", k));

@@ -812,10 +812,10 @@ fn settings_dialog(ctx: &egui::Context, app: &mut BananaApp) {
                                 "bv-fd-capture-folder",
                             );
                         }
-                        if let Some(mut got) = app.take_files("bv-fd-capture-folder") {
-                            if let Some(p) = got.pop() {
-                                app.settings.capture.folder = Some(p);
-                            }
+                        if let Some(mut got) = app.take_files("bv-fd-capture-folder")
+                            && let Some(p) = got.pop()
+                        {
+                            app.settings.capture.folder = Some(p);
                         }
                         if crate::widgets::icon_button(ui, Icon::Forward, tr("Open Folder"))
                             .clicked()

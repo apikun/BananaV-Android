@@ -219,10 +219,10 @@ fn folder_box(
             }
             app.ask_folder(dialog, tag.to_string());
         }
-        if let Some(mut got) = app.take_files(tag.to_string()) {
-            if let Some(dir) = got.pop() {
-                *folder = dir.display().to_string();
-            }
+        if let Some(mut got) = app.take_files(tag)
+            && let Some(dir) = got.pop()
+        {
+            *folder = dir.display().to_string();
         }
     });
     let path = folder.trim().to_string();
@@ -738,19 +738,19 @@ impl ProjectPropertiesDialog {
             }
         });
         // Match Media's answer (Android's dialog answers on a later frame).
-        if let Some(mut got) = app.take_files("bv-fd-pp-match-media") {
-            if let Some(path) = got.pop() {
-                match app.probe_cached(&path).and_then(|m| m.video) {
-                    Some(v) => {
-                        let s = &mut self.draft.settings;
-                        s.width = (v.width & !1).max(16);
-                        s.height = (v.height & !1).max(16);
-                        s.frame_rate = v.frame_rate;
-                        s.pixel_aspect = v.pixel_aspect;
-                        self.refresh_texts(app);
-                    }
-                    None => app.report_error(trf!("{}: no video to match.", path.display())),
+        if let Some(mut got) = app.take_files("bv-fd-pp-match-media")
+            && let Some(path) = got.pop()
+        {
+            match app.probe_cached(&path).and_then(|m| m.video) {
+                Some(v) => {
+                    let s = &mut self.draft.settings;
+                    s.width = (v.width & !1).max(16);
+                    s.height = (v.height & !1).max(16);
+                    s.frame_rate = v.frame_rate;
+                    s.pixel_aspect = v.pixel_aspect;
+                    self.refresh_texts(app);
                 }
+                None => app.report_error(trf!("{}: no video to match.", path.display())),
             }
         }
     }

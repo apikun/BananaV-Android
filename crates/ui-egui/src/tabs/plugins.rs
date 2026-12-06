@@ -210,14 +210,14 @@ fn ofx_section(ui: &mut egui::Ui, app: &mut BananaApp) {
                 "bv-fd-ofx-folder",
             );
         }
-        if let Some(mut got) = app.take_files("bv-fd-ofx-folder") {
-            if let Some(dir) = got.pop() {
-                if !app.settings.ofx_folders.contains(&dir) {
-                    app.settings.ofx_folders.push(dir);
-                    let _ = app.settings.save();
-                }
-                rescan = true;
+        if let Some(mut got) = app.take_files("bv-fd-ofx-folder")
+            && let Some(dir) = got.pop()
+        {
+            if !app.settings.ofx_folders.contains(&dir) {
+                app.settings.ofx_folders.push(dir);
+                let _ = app.settings.save();
             }
+            rescan = true;
         }
         if ui.button(tr("Look Again")).clicked() {
             rescan = true;
