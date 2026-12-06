@@ -25,10 +25,26 @@ serde.workspace = true
 serde_json.workspace = true
 # The preview's frames copied whole into textures (egui's pixels are bytes).
 bytemuck = "1"
-# x11 and wayland: the two kinds of Linux desktop (nothing on Windows).
-eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "accesskit", "x11", "wayland"] }
-rfd = "0.17"
 egui_dock = { version = "0.21", features = ["serde"] }
+
+# The window library, everywhere but Android, with the kinds of desktop
+# each system has. eframe's features name them (x11 and wayland: the two
+# kinds of Linux desktop, nothing on Windows).
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "accesskit", "x11", "wayland"] }
+# The system's file dialogs. Android has none a program may open:
+# `file_dialog.rs` shows BananaV's own there.
+rfd = "0.17"
+
+[target.'cfg(target_os = "android")'.dependencies]
+# android-native-activity: the window the system's NativeActivity gives
+# (see `apps/bananav`'s library and the `android` folder). accesskit is
+# not here: eframe offers its Android adapter only with
+# android-game-activity, which the app does not use yet.
+eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "android-native-activity"] }
+# The window library itself, for the activity's app (eframe takes it in
+# its window options; the type comes from winit's own Android module).
+winit = { version = "0.30", default-features = false, features = ["android-native-activity"] }
 
 [lints]
 workspace = true

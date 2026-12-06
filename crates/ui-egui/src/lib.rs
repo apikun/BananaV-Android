@@ -34,6 +34,7 @@ mod ducking_ui;
 mod envelope_look;
 mod event_properties;
 mod external_monitor;
+mod file_dialog;
 mod floating;
 mod flow_ui;
 mod fmt;
@@ -127,6 +128,27 @@ mod widgets;
 
 pub use app::BananaApp;
 pub use i18n::{Language, set_language, tr};
+
+/// Android: the app the activity started BananaV with, which `android_main`
+/// (`apps/bananav`'s library) hands over; eframe needs it to open the
+/// window, and nothing else does.
+#[cfg(target_os = "android")]
+static ANDROID_APP: std::sync::OnceLock<winit::platform::android::activity::AndroidApp> =
+    std::sync::OnceLock::new();
+
+/// Android: `android_main` gives the activity's app to the interface this
+/// way, before it runs.
+#[cfg(target_os = "android")]
+pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
+    let _ = ANDROID_APP.set(app);
+}
+
+/// The app the activity started BananaV with (Android only: eframe asks
+/// for it in the window's options).
+#[cfg(target_os = "android")]
+fn android_app() -> Option<winit::platform::android::activity::AndroidApp> {
+    ANDROID_APP.get().cloned()
+}
 
 /// The computer's fonts for the letters egui's lack (Chinese, Japanese,
 /// Korean, other scripts) added to `ctx` now, in `lang`'s order — the
@@ -260,6 +282,10 @@ pub fn run() -> eframe::Result {
             ..Default::default()
         },
         event_loop_builder: event_loop_builder(),
+        // Android: the activity's app, without which the window cannot
+        // open; everywhere else the field does not exist.
+        #[cfg(target_os = "android")]
+        android_app: android_app(),
         ..Default::default()
     };
     let ran = eframe::run_native(
@@ -267,6 +293,11 @@ pub fn run() -> eframe::Result {
         options,
         Box::new(|cc| {
             theme::apply(&cc.egui_ctx);
+            // Android: dialogs cannot be windows of their own (the system
+            // gives a program one window), so they show inside the main
+            // one, as the test harness takes them.
+            #[cfg(target_os = "android")]
+            cc.egui_ctx.set_embed_viewports(true);
             // Double-clicks as slow as the system takes them (Windows' half
             // second; egui's own is 0.3 s, which missed many).
             let delay = bv_platform::double_click_time().clamp(0.2, 0.9);

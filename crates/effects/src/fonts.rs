@@ -504,6 +504,19 @@ fn folders() -> Vec<PathBuf> {
         if let Some(h) = env("HOME") {
             out.push(h.join("Library").join("Fonts"));
         }
+    } else if cfg!(target_os = "android") {
+        // Android: the system's faces (Noto Sans CJK among them), and the
+        // app's own under its home.
+        out.push("/system/fonts".into());
+        out.push("/system/font".into());
+        out.push("/product/fonts".into());
+        if let Some(d) = env("XDG_DATA_HOME") {
+            out.push(d.join("fonts"));
+        }
+        if let Some(h) = env("HOME") {
+            out.push(h.join(".local").join("share").join("fonts"));
+            out.push(h.join(".fonts"));
+        }
     } else {
         out.push("/usr/share/fonts".into());
         out.push("/usr/local/share/fonts".into());
