@@ -49,5 +49,11 @@ ffmpeg-sys-next = { version = "9", default-features = false, features = [
 ] }
 libc = "0.2"
 
+# The phone's encoders (H.264, HEVC, AV1, AAC) through the NDK's
+# libmediandk; `media` is what brings AMediaCodec and AMediaFormat in.
+# The api level comes with android-activity's own `ndk` (the two merge).
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { version = "0.9", features = ["media"] }
+
 [lints]
 workspace = true

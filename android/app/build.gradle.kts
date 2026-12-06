@@ -12,8 +12,8 @@ android {
         // with Android 8.
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
 
         // The library is built for these (see .github/workflows/android.yml);
         // a device or emulator of another kind finds no library and the

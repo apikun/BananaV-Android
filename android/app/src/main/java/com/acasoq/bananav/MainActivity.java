@@ -2,7 +2,6 @@ package com.acasoq.bananav;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.NativeActivity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -76,7 +75,7 @@ public class MainActivity extends Activity {
     /** Starts the editor, handing it a file the system asked BananaV to
      *  open (a project tapped in the file manager), if one came. */
     private void startEditor() {
-        Intent editor = new Intent(this, NativeActivity.class);
+        Intent editor = new Intent(this, EditorActivity.class);
         Uri file = getIntent().getData();
         if (file != null) {
             editor.setData(file);

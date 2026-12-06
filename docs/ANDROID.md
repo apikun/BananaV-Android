@@ -29,6 +29,10 @@ Everything of the editor itself:
   Pro XML and FCPXML, OpenTimelineIO; media of PNG, JPEG, TIFF, OpenEXR,
   DPX, Photoshop documents, WAV, Wave64, AIFF, FLAC, ProRes, QuickTime's
   Animation and uncompressed video.
+- **Rendering to MP4**: H.264, HEVC or AV1 with AAC, through the phone's
+  own MediaCodec encoders (see `crates/mf/src/mediacodec.rs`), muxed by
+  BananaV's MP4 writer as on every other system; ProRes `.mov`, image
+  sequences and audio files from BananaV's own encoders as well.
 - The command line and the MCP server for AI agents, in the same process
   (no window on the side — `bananav`'s arguments arrive the same way).
 
@@ -39,17 +43,16 @@ feature answers `Unavailable` or stays desktop-only. Nothing crashes:
 the interface says what cannot be done, as it does on a computer without
 the hardware.
 
-- **The system's codecs** (H.264, HEVC, AV1, AAC, MP3; MP4/MOV/KMV/AVI
+- **The system's decoders** (H.264, HEVC, AV1, AAC, MP3; MP4/MOV/KMV/AVI
   through them): on the desktop these come from Media Foundation or
-  FFmpeg. Android has MediaCodec, and BananaV's port does not use it yet
-  — the build is made with `--cfg bv_no_ffmpeg`, as a Linux build without
+  FFmpeg. Android has MediaCodec, and BananaV uses it for **encoding**
+  (rendering to MP4 works, hardware-encoded); decoding is yet to come —
+  the build is made with `--cfg bv_no_ffmpeg`, as a Linux build without
   FFmpeg is. Phone footage (H.264/AAC) does not open yet; ProRes and the
-  rest of BananaV's own formats above do. A MediaCodec backend is the
-  first thing the roadmap should take (see `crates/mf`'s structure: the
-  platform backends are separate).
-- **The render's encoders** for MP4/MOV: same story. Rendering to a
-  ProRes `.mov`, an image sequence or an audio file works (BananaV's own
-  encoders).
+  rest of BananaV's own formats above do. A MediaCodec *decoder* is the
+  first thing the roadmap should take (the encoder's shape shows the
+  way: see `crates/mf/src/mediacodec.rs` and `crates/mf`'s structure —
+  the platform backends are separate).
 - **Disc burning** (DVD, Video CD, audio CD): no drive to burn to.
   `bv-platform::disc` answers without burners, as on a computer without
   one.
@@ -64,6 +67,17 @@ the hardware.
 - **CUDA, Direct3D, Media Foundation, ASIO, Core Audio**: Windows, macOS
   and NVIDIA paths, gated out as they already are on the systems that
   lack them.
+
+## The whole screen
+
+The editor's activity (`EditorActivity`, in `android/app`) hides the
+system's bars while it works — the battery and the clock at the top, the
+navigation buttons at the bottom — and they come back for a moment when
+an edge is swiped. The screen is kept awake: a render or a recording is
+not cut short by a nap. The navigation bar's back button reaches the
+editor as Escape, which closes its dialogs; on the main screen Escape
+does nothing, so back never leaves BananaV in the middle of work —
+leaving is the system's Home and Recents buttons, as any app's.
 
 ## The interface's scale
 

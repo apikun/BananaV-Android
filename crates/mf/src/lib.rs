@@ -27,6 +27,8 @@ pub enum Error {
     Windows(String),
     /// FFmpeg failed to open or decode.
     Ffmpeg(String),
+    /// Android's codecs (MediaCodec) failed to open or encode.
+    Android(String),
     /// The file has no stream of this kind.
     NoStream,
     /// The system does not read files of this kind.
@@ -39,9 +41,13 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Error::Unavailable if cfg!(windows) => f.write_str("Media Foundation unavailable"),
+            Error::Unavailable if cfg!(target_os = "android") => {
+                f.write_str("MediaCodec unavailable")
+            }
             Error::Unavailable => f.write_str("FFmpeg unavailable"),
             Error::Windows(s) => write!(f, "Media Foundation: {s}"),
             Error::Ffmpeg(s) => write!(f, "FFmpeg: {s}"),
+            Error::Android(s) => write!(f, "Android's codecs: {s}"),
             Error::NoStream => f.write_str("the file has no such stream"),
             Error::UnsupportedFile if cfg!(windows) => {
                 f.write_str("Windows does not read files of this kind")
@@ -591,9 +597,17 @@ pub use ff::{
     read_still, still_size,
 };
 
+#[cfg(target_os = "android")]
+#[allow(unsafe_code)]
+mod mediacodec;
+
+#[cfg(target_os = "android")]
+pub use mediacodec::{AudioEncoder, VideoEncoder, encoders};
+
 /// Every encoder of the system: none without a media framework.
 #[cfg(not(any(
     windows,
+    target_os = "android",
     all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
 )))]
 pub fn encoders() -> &'static [EncoderInfo] {
@@ -732,8 +746,10 @@ mod imp_stub {
     }
 
     #[derive(Debug)]
+    #[cfg(not(target_os = "android"))]
     pub struct VideoEncoder;
 
+    #[cfg(not(target_os = "android"))]
     impl VideoEncoder {
         pub fn new(_s: VideoEncoderSettings) -> Result<VideoEncoder> {
             Err(Error::Unavailable)
@@ -761,8 +777,10 @@ mod imp_stub {
     }
 
     #[derive(Debug)]
+    #[cfg(not(target_os = "android"))]
     pub struct AudioEncoder;
 
+    #[cfg(not(target_os = "android"))]
     impl AudioEncoder {
         pub fn new(_s: AudioEncoderSettings) -> Result<AudioEncoder> {
             Err(Error::Unavailable)
@@ -821,6 +839,12 @@ mod asf_stub {
 pub use asf_stub::AsfWriter;
 #[cfg(not(any(
     windows,
+    target_os = "android",
     all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
 )))]
 pub use imp_stub::{AudioDecoder, AudioEncoder, PacketReader, VideoDecoder, VideoEncoder, probe};
+
+// The phone's decoders stay without a media framework (MediaCodec's
+// decoding is yet to come); its encoders are mediacodec's.
+#[cfg(target_os = "android")]
+pub use imp_stub::{AudioDecoder, PacketReader, VideoDecoder, probe};

@@ -4,6 +4,46 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.1 — 2026-12-06
+
+For Android (arm64-v8a and x86_64), on top of the port of 0.4.0.
+
+### Highlights
+
+- **Rendering to MP4 on the phone**: the render's MP4 formats — H.264,
+  HEVC, AV1, with AAC sound — are encoded by the phone's own MediaCodec,
+  the chip's hardware encoders, and muxed by BananaV's MP4 writer, as on
+  the desktop. The render dialog lists what the phone has, and the
+  render's progress names the encoder it uses.
+- **The whole screen**: the editor hides the system's bars while it
+  works — the battery and the clock at the top, the navigation buttons
+  at the bottom — and an edge swipe brings them back for a moment. The
+  screen is kept awake through a render or a recording. The navigation
+  bar's back button closes the editor's dialogs, as Escape does,
+  instead of leaving BananaV in the middle of work.
+
+### Everything that changed
+
+- Android's encoders (`crates/mf/src/mediacodec.rs`): MediaCodec through
+  the NDK, fed like Media Foundation's encoders are (4:2:0 frames, NV12
+  or P010 for ten bits; interleaved floats), their packets into
+  BananaV's own MP4 writer. H.264 and HEVC in hardware, AV1 and AAC
+  where the phone has them; one keyframe every so many frames as the
+  render asks, constant or variable bit rate, ten-bit HEVC in Main 10.
+  The phone's decoders are still to come: footage of H.264 and AAC does
+  not open yet (docs/ANDROID.md tells the whole story).
+- The editor's activity (`EditorActivity`, in `android/app`): the
+  system's bars hidden while the editor works, the screen kept awake,
+  and the back button handed over as Escape.
+- The pt-BR catalog completes the file dialogs' texts the port added
+  (pt-BR is the one complete catalog, so its test holds it to every
+  text): no files of this kind, the folder that cannot be read, "Usar
+  esta pasta", and the button that takes the ticked files.
+- Desktop CI is green again: the clippy 1.100 the port landed with
+  (the file dialogs' dead code, twelve nested if let pairs, the sorts,
+  the search, a type for the dialogs' answer work) — and, with the tests
+  running at last, they pass.
+
 ## 0.4.0 — 2026-11-26
 
 For Windows and Linux (x64 and ARM64) and, experimental, macOS (one app

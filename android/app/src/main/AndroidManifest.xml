@@ -51,9 +51,11 @@
         </activity>
 
         <!-- The editor itself: the system starts it with libbananav.so's
-             android_main (the lib_name meta-data names the library). -->
+             android_main (the lib_name meta-data names the library). The
+             activity is BananaV's own (EditorActivity): the whole screen,
+             the system's bars hidden, and the screen kept awake. -->
         <activity
-            android:name="android.app.NativeActivity"
+            android:name=".EditorActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|smallestScreenSize"
             android:resizeableActivity="true"

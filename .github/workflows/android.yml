@@ -2,11 +2,13 @@
 # (cargo-ndk) and wrapped in the Gradle app (see android/ and
 # docs/ANDROID.md). Runs on pushes to main and on version tags.
 #
-# Without FFmpeg's libraries there is no H.264/HEVC/AAC decoding or MP4
-# encoding on the processor (`--cfg bv_no_ffmpeg`, as BananaV's Linux
-# builds without FFmpeg do): BananaV's own formats (ProRes, QuickTime
-# Animation, PNG, JPEG, TIFF, WAV, FLAC, AIFF…) work, and the rest is
-# told as Unavailable. See docs/ANDROID.md for what that means.
+# Without FFmpeg's libraries there is no H.264/HEVC/AAC decoding on the
+# phone (`--cfg bv_no_ffmpeg`, as BananaV's Linux builds without FFmpeg
+# do): phone footage does not open yet. Rendering to MP4 works through
+# the phone's own MediaCodec encoders (bv-mf's mediacodec.rs), and
+# BananaV's own formats (ProRes, QuickTime Animation, PNG, JPEG, TIFF,
+# WAV, FLAC, AIFF…) work throughout. See docs/ANDROID.md for what that
+# means.
 
 name: Android
 
@@ -20,8 +22,9 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  # The Android build leaves the system's codecs out (no FFmpeg there):
-  # bv-mf answers Unavailable, BananaV's own formats keep working.
+  # The Android build leaves the system's decoders out (no FFmpeg there):
+  # phone footage does not open yet; rendering to MP4 goes through the
+  # phone's MediaCodec encoders, and BananaV's own formats keep working.
   RUSTFLAGS: --cfg bv_no_ffmpeg
 
 jobs:
