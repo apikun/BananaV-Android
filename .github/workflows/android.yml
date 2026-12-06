@@ -28,6 +28,10 @@ jobs:
   apk:
     name: APK (arm64-v8a, x86_64)
     runs-on: ubuntu-latest
+    # A tag's build attaches its APK to the release, which the token (read
+    # only by default) needs the write to do.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
