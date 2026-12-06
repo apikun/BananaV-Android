@@ -65,6 +65,21 @@ the hardware.
   and NVIDIA paths, gated out as they already are on the systems that
   lack them.
 
+## The interface's scale
+
+A phone reports its screen's density, and at it the desktop-sized
+interface is far past a small screen's glass: a Galaxy A06 5G's
+720×1600 at the screen's own density would leave the editor about four
+hundred points wide, too few for the menus, the toolbar and the
+timeline. So on Android the interface draws at one point per screen
+pixel, whatever the screen's density and whatever "Use High DPI
+scaling" says (Options › Preferences › Display): on that phone a point
+is then the size a desktop monitor's point is, and the whole interface
+fits — landscape, 1600×720 points, is a small desktop window's worth,
+and the portrait's 720 points of width still hold every panel. The cap
+lives in `apply_look` (`crates/ui-egui/src/app/display.rs`); a denser
+phone's points would be smaller than the desktop's, not larger.
+
 ## File dialogs
 
 Android gives no program a file dialog, so `crates/ui-egui/src/

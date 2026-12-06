@@ -64,7 +64,26 @@ impl BananaApp {
             .input(|i| i.viewport().native_pixels_per_point)
             .unwrap_or(1.0)
             .max(0.25);
-        let zoom = if p.high_dpi { 1.0 } else { 1.0 / native };
+        // Android: a phone reports its screen's density, one and a half to
+        // three times the desktop's, and at it the interface is far past a
+        // small screen's glass — a Galaxy A06 5G's 720×1600 would be left
+        // about four hundred points wide, too few for the editor. Cap the
+        // scale at one point per pixel, whatever the High DPI setting says:
+        // on that screen a point is then the size a desktop monitor's is,
+        // and the whole interface fits.
+        let scale = if cfg!(target_os = "android") {
+            native.min(1.0)
+        } else {
+            native
+        };
+        // "Use High DPI scaling" on: the scale just worked out (on a
+        // desktop, the screen's own). Off: one screen pixel per point, as
+        // on a 100 % display.
+        let zoom = if p.high_dpi {
+            scale / native
+        } else {
+            1.0 / native
+        };
         if self.zoom_applied != Some(zoom) {
             ctx.set_zoom_factor(zoom);
             self.zoom_applied = Some(zoom);

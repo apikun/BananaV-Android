@@ -7,7 +7,8 @@ downloads, and each release's notes say how to install it.
 ## 0.4.0 — 2026-11-26
 
 For Windows and Linux (x64 and ARM64) and, experimental, macOS (one app
-for Apple's chips and Intel).
+for Apple's chips and Intel), and, experimental, Android (an APK for
+arm64-v8a and x86_64).
 
 ### Highlights
 
@@ -234,6 +235,21 @@ for Apple's chips and Intel).
 - The timeline's view follows the cursor when the arrow keys (or any
   command) move it past the view's edge.
 - A window's tab shows the moving pointer only while it is held.
+- The first Android build: the whole editor runs on a phone or a tablet
+  as its own app (arm64-v8a and x86_64, Android 8 or later) — the same
+  workspace, interface, project model and Banana Split effects, drawn
+  with Vulkan or OpenGL ES, the sound played through AAudio, the files
+  picked with BananaV's own dialogs on the shared storage, the fonts
+  from the system's folder. Without FFmpeg on the phone, H.264, HEVC,
+  AAC and MP4 encoding answer Unavailable as they do on a computer
+  without FFmpeg; BananaV's own formats work (docs/ANDROID.md tells the
+  whole story).
+- On a phone the interface draws at one point per screen pixel, however
+  dense the screen: at the screen's own density a Galaxy A06 5G's
+  720×1600 would leave the editor about four hundred points wide, too
+  few for the menus, the toolbar and the timeline — at the cap the whole
+  interface fits, landscape giving a small desktop window's worth of
+  points.
 
 ## 0.3.0 — 2026-11-10
 
