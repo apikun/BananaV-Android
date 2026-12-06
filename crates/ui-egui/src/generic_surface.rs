@@ -675,11 +675,20 @@ pub(crate) fn window(
                     d.generic.bindings.clear();
                 }
                 if ui.button(tr("Save As…")).clicked() {
-                    save_map(&d.generic);
+                    save_map(app, &d.generic);
                 }
-                if ui.button(tr("Open…")).clicked()
-                    && let Some(m) = open_map()
-                {
+                if ui.button(tr("Open…")).clicked() {
+                    app.ask_file(
+                        crate::file_dialog::FileDialog::new()
+                            .set_title(crate::i18n::os_text(tr("Open")))
+                            .add_filter(
+                                crate::i18n::os_text(tr("Generic control mapping")),
+                                &["bvgeneric"],
+                            ),
+                        "bv-fd-generic-open",
+                    );
+                }
+                if let Some(m) = app.take_files("bv-fd-generic-open").and_then(|f| open_map(f.into_iter().next())) {
                     d.generic = m;
                 }
             });
@@ -796,32 +805,29 @@ impl BananaApp {
 }
 
 /// Save As: the mapping into a `.bvgeneric` file.
-fn save_map(map: &GenericMap) {
-    let Some(path) = rfd::FileDialog::new()
+fn save_map(app: &mut BananaApp, map: &GenericMap) {
+    let map = map.clone();
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Save As")))
         .add_filter(
             crate::i18n::os_text(tr("Generic control mapping")),
             &["bvgeneric"],
         )
         .set_file_name("Generic Control.bvgeneric")
-        .save_file()
-    else {
-        return;
-    };
-    if let Ok(text) = serde_json::to_string_pretty(map) {
-        let _ = std::fs::write(path, text);
-    }
+        .save_file_then(app, move |_app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            if let Ok(text) = serde_json::to_string_pretty(&map) {
+                let _ = std::fs::write(path, text);
+            }
+        });
 }
 
-/// Open: a mapping from a `.bvgeneric` file.
-fn open_map() -> Option<GenericMap> {
-    let path = rfd::FileDialog::new()
-        .set_title(crate::i18n::os_text(tr("Open")))
-        .add_filter(
-            crate::i18n::os_text(tr("Generic control mapping")),
-            &["bvgeneric"],
-        )
-        .pick_file()?;
+/// Open: a mapping from a `.bvgeneric` file, read from an answer already
+/// taken (`take_files`); `None` while there is none.
+fn open_map(file: Option<std::path::PathBuf>) -> Option<GenericMap> {
+    let path = file?;
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 

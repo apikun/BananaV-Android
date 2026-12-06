@@ -2525,10 +2525,13 @@ impl BananaApp {
     }
 
     pub(crate) fn import_dialog(&mut self) {
-        let dialog = rfd::FileDialog::new().set_title(crate::i18n::os_text(tr("Import Media")));
-        if let Some(paths) = crate::media_files::media_filters(dialog).pick_files() {
-            self.import_paths(&paths);
-        }
+        let dialog = crate::file_dialog::FileDialog::new()
+            .set_title(crate::i18n::os_text(tr("Import Media")));
+        crate::media_files::media_filters(dialog).pick_files_then(self, move |app, paths| {
+            if !paths.is_empty() {
+                app.import_paths(&paths);
+            }
+        });
     }
 
     pub(crate) fn remove_media(&mut self, id: MediaId) {
@@ -2566,11 +2569,14 @@ impl BananaApp {
     /// File › Open: a project replaces the current one; a media file goes
     /// into the project as an event at the cursor (as in VEGAS).
     pub(crate) fn open_dialog(&mut self) {
-        let dialog = rfd::FileDialog::new().set_title(crate::i18n::os_text(tr("Open")));
-        let Some(path) = crate::media_files::open_filters(dialog).pick_file() else {
-            return;
-        };
-        self.open_file(path);
+        let dialog =
+            crate::file_dialog::FileDialog::new().set_title(crate::i18n::os_text(tr("Open")));
+        crate::media_files::open_filters(dialog).pick_file_then(self, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            app.open_file(path);
+        });
     }
 
     /// Opens a project or a timeline (OpenTimelineIO's), or brings a media
@@ -2656,7 +2662,7 @@ impl BananaApp {
         let path = match (&self.project_path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
-                let Some(p) = rfd::FileDialog::new()
+                let Some(p) = crate::file_dialog::FileDialog::new()
                     .set_title(crate::i18n::os_text(tr("Save Project")))
                     .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
                     .set_file_name(tr("Untitled.bvproj"))

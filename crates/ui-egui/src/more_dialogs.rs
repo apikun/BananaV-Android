@@ -15,6 +15,8 @@ use crate::theme;
 pub struct MoreDialogs {
     insert_time: Option<(String, bool)>,
     slideshow: Option<Slideshow>,
+    /// Import › Slideshow's ask is on its way (see `open_slideshow`).
+    slideshow_ask: bool,
     /// "Set Time at Cursor" (`false`) or "Set Project Time" (`true`).
     ruler_time: Option<(String, bool, bool)>,
     pub loudness: bool,
@@ -118,39 +120,41 @@ impl Preferences {
 }
 
 pub fn export_preferences(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export Preferences")))
         .add_filter(crate::i18n::os_text(tr("BananaV Preferences")), &["json"])
         .set_file_name(tr("BananaV Preferences.json"))
-        .save_file()
-    else {
-        return;
-    };
-    let json = serde_json::to_string_pretty(&Preferences::of(app)).unwrap_or_default();
-    match std::fs::write(&path, json) {
-        Ok(()) => app.notify(trf!("Preferences exported to {}", path.display())),
-        Err(e) => app.report_error(trf!("Could not export: {}", e)),
-    }
+        .save_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            let json = serde_json::to_string_pretty(&Preferences::of(app)).unwrap_or_default();
+            match std::fs::write(&path, json) {
+                Ok(()) => app.notify(trf!("Preferences exported to {}", path.display())),
+                Err(e) => app.report_error(trf!("Could not export: {}", e)),
+            }
+        });
 }
 
 pub fn import_preferences(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Preferences")))
         .add_filter(crate::i18n::os_text(tr("BananaV Preferences")), &["json"])
-        .pick_file()
-    else {
-        return;
-    };
-    match std::fs::read_to_string(&path)
-        .map_err(|e| e.to_string())
-        .and_then(|s| serde_json::from_str::<Preferences>(&s).map_err(|e| e.to_string()))
-    {
-        Ok(p) => {
-            p.apply(app);
-            app.notify(tr("Preferences imported."));
-        }
-        Err(e) => app.report_error(trf!("Invalid preferences file: {}", e)),
-    }
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            match std::fs::read_to_string(&path)
+                .map_err(|e| e.to_string())
+                .and_then(|s| serde_json::from_str::<Preferences>(&s).map_err(|e| e.to_string()))
+            {
+                Ok(p) => {
+                    p.apply(app);
+                    app.notify(tr("Preferences imported."));
+                }
+                Err(e) => app.report_error(trf!("Invalid preferences file: {}", e)),
+            }
+        });
 }
 
 /// The loudness log's text: the measures, then the short-term loudness
@@ -220,13 +224,33 @@ impl MoreDialogs {
     }
 
     pub fn open_slideshow(&mut self) {
-        if let Some(paths) = rfd::FileDialog::new()
-            .set_title(crate::i18n::os_text(tr("Slideshow: choose the images")))
-            .add_filter(
-                crate::i18n::os_text(tr("Images")),
-                &["png", "jpg", "jpeg", "bmp"],
-            )
-            .pick_files()
+        // The ask itself happens in `show` (Android's dialog answers on a
+        // later frame, and the answer needs this window's fields).
+        self.slideshow_ask = true;
+    }
+
+    pub fn open_ruler_time(&mut self, current: String, project: bool) {
+        self.ruler_time = Some((current, project, false));
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+        // Slideshow: the ask goes out here, so its answer lands where this
+        // window's fields can take it (Android's dialog answers on a later
+        // frame; the desktop's, in the same one).
+        if self.slideshow_ask {
+            self.slideshow_ask = false;
+            app.ask_files(
+                crate::file_dialog::FileDialog::new()
+                    .set_title(crate::i18n::os_text(tr("Slideshow: choose the images")))
+                    .add_filter(
+                        crate::i18n::os_text(tr("Images")),
+                        &["png", "jpg", "jpeg", "bmp"],
+                    ),
+                "bv-fd-slideshow",
+            );
+        }
+        if let Some(paths) = app.take_files("bv-fd-slideshow")
+            && !paths.is_empty()
         {
             self.slideshow = Some(Slideshow {
                 paths,
@@ -235,13 +259,6 @@ impl MoreDialogs {
                 by_name: true,
             });
         }
-    }
-
-    pub fn open_ruler_time(&mut self, current: String, project: bool) {
-        self.ruler_time = Some((current, project, false));
-    }
-
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
         self.insert_time_window(ctx, app);
         self.slideshow_window(ctx, app);
         self.ruler_time_window(ctx, app);
@@ -596,17 +613,23 @@ impl MoreDialogs {
         if save
             && let Some(p) = progress.as_ref()
             && let Some(r) = p.report
-            && let Some(path) = rfd::FileDialog::new()
+        {
+            // The log's text is built before the ask (Android's answer
+            // comes on a later frame; the text rides along with it).
+            let text = loudness_text(app, &r, &p.timeline);
+            crate::file_dialog::FileDialog::new()
                 .set_title(crate::i18n::os_text(tr("Save Loudness Log")))
                 .add_filter(crate::i18n::os_text(tr("Text")), &["txt"])
                 .set_file_name(tr("Loudness log.txt"))
-                .save_file()
-        {
-            let text = loudness_text(app, &r, &p.timeline);
-            match std::fs::write(&path, text) {
-                Ok(()) => app.notify(trf!("Log saved to {}", path.display())),
-                Err(e) => app.report_save_error(&path, &e),
-            }
+                .save_file_then(app, move |app, path| {
+                    let Some(path) = path else {
+                        return;
+                    };
+                    match std::fs::write(&path, text) {
+                        Ok(()) => app.notify(trf!("Log saved to {}", path.display())),
+                        Err(e) => app.report_save_error(&path, &e),
+                    }
+                });
         }
         if !open {
             app.engine.cancel_loudness_scan();

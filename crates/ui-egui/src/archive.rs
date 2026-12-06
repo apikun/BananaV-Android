@@ -658,12 +658,16 @@ pub(crate) fn archive_dialog(ctx: &egui::Context, app: &mut BananaApp) {
                             let name = Path::new(&d.path)
                                 .file_name()
                                 .map_or_else(String::new, |n| n.to_string_lossy().to_string());
-                            if let Some(p) = rfd::FileDialog::new()
-                                .set_title(crate::i18n::os_text(tr("Archive")))
-                                .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
-                                .set_file_name(name)
-                                .save_file()
-                            {
+                            app.ask_save(
+                                crate::file_dialog::FileDialog::new()
+                                    .set_title(crate::i18n::os_text(tr("Archive")))
+                                    .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
+                                    .set_file_name(name),
+                                "bv-fd-archive",
+                            );
+                        }
+                        if let Some(mut got) = app.take_files("bv-fd-archive") {
+                            if let Some(p) = got.pop() {
                                 d.path = p.display().to_string();
                             }
                         }

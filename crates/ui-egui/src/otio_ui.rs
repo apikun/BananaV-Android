@@ -345,7 +345,7 @@ pub(crate) fn export(app: &mut BananaApp) {
         return;
     }
     let name = crate::interchange_ui::project_name(app);
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export OpenTimelineIO")))
         .add_filter("OpenTimelineIO (*.otio)", &["otio"])
         .add_filter(
@@ -357,21 +357,22 @@ pub(crate) fn export(app: &mut BananaApp) {
             &["otiod"],
         )
         .set_file_name(format!("{name}.otio"))
-        .save_file()
-    else {
-        return;
-    };
-    match extension(&path).as_str() {
-        "otioz" => pack(app, path, &name, true),
-        "otiod" => pack(app, path, &name, false),
-        _ => {
-            let text = otio::export(app.project(), &name);
-            match fs::write(&path, text) {
-                Ok(()) => app.notify(trf!("Exported to {}", path.display())),
-                Err(e) => app.report_save_error(&path, &e),
+        .save_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            match extension(&path).as_str() {
+                "otioz" => pack(app, path, &name, true),
+                "otiod" => pack(app, path, &name, false),
+                _ => {
+                    let text = otio::export(app.project(), &name);
+                    match fs::write(&path, text) {
+                        Ok(()) => app.notify(trf!("Exported to {}", path.display())),
+                        Err(e) => app.report_save_error(&path, &e),
+                    }
+                }
             }
-        }
-    }
+        });
 }
 
 /// Starts writing a bundle (`zipped`: `.otioz`; else the folder `.otiod`).
@@ -483,15 +484,16 @@ fn write_folder(
 /// File › Import › OpenTimelineIO (after the question about unsaved
 /// changes).
 pub(crate) fn import_dialog(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import OpenTimelineIO")))
         .add_filter("OpenTimelineIO (*.otio, *.otioz)", &["otio", "otioz"])
         .add_filter(crate::i18n::os_text(tr("All Files")), &["*"])
-        .pick_file()
-    else {
-        return;
-    };
-    open(app, path);
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            open(app, path);
+        });
 }
 
 /// Opens a timeline as a new project: an OpenTimelineIO document or
@@ -674,15 +676,16 @@ pub(crate) fn import_fcp(app: &mut BananaApp, fcpxml: bool) {
             "xml",
         )
     };
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(title))
         .add_filter(crate::i18n::os_text(filter), &[ext])
         .add_filter(crate::i18n::os_text(tr("All Files")), &["*"])
-        .pick_file()
-    else {
-        return;
-    };
-    import_fcp_file(app, &path, fcpxml);
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            import_fcp_file(app, &path, fcpxml);
+        });
 }
 
 /// Imports Final Cut Pro 7 XML (or FCPXML) file `path`.

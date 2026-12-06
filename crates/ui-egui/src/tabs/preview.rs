@@ -469,21 +469,23 @@ impl std::fmt::Debug for PreviewState {
 
 fn save_snapshot(app: &mut BananaApp) {
     let t = app.display_time();
-    if let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Save Snapshot")))
         .add_filter("PNG", &["png"])
         .set_file_name(format!("snapshot_{}.png", app.frame_rate().frame_at(t)))
-        .save_file()
-    {
-        let Some(png) = app.engine.snapshot_png(t) else {
-            app.report_error(tr("Could not draw the snapshot."));
-            return;
-        };
-        match std::fs::write(&path, png) {
-            Ok(()) => app.notify(trf!("Snapshot saved to {}", path.display())),
-            Err(e) => app.report_save_error(&path, &e),
-        }
-    }
+        .save_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            let Some(png) = app.engine.snapshot_png(t) else {
+                app.report_error(tr("Could not draw the snapshot."));
+                return;
+            };
+            match std::fs::write(&path, png) {
+                Ok(()) => app.notify(trf!("Snapshot saved to {}", path.display())),
+                Err(e) => app.report_save_error(&path, &e),
+            }
+        });
 }
 
 /// The zooms the menu lists, in percent of the size that fits.

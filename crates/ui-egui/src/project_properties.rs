@@ -193,6 +193,8 @@ fn shown_folder(stored: &str, default: PathBuf) -> String {
 /// its disk (read again when the path changes).
 fn folder_box(
     ui: &mut Ui,
+    app: &mut BananaApp,
+    tag: &str,
     label: &str,
     folder: &mut String,
     free: &mut Option<(String, Option<u64>)>,
@@ -210,12 +212,15 @@ fn folder_box(
             .clicked()
         {
             let start = PathBuf::from(folder.trim());
-            let mut dialog =
-                rfd::FileDialog::new().set_title(crate::i18n::os_text(label.trim_end_matches(':')));
+            let mut dialog = crate::file_dialog::FileDialog::new()
+                .set_title(crate::i18n::os_text(label.trim_end_matches(':')));
             if start.is_dir() {
                 dialog = dialog.set_directory(&start);
             }
-            if let Some(dir) = dialog.pick_folder() {
+            app.ask_folder(dialog, tag.to_string());
+        }
+        if let Some(mut got) = app.take_files(tag.to_string()) {
+            if let Some(dir) = got.pop() {
                 *folder = dir.display().to_string();
             }
         }
@@ -471,7 +476,7 @@ impl ProjectPropertiesDialog {
                                 self.page_height = ui.cursor().top() - top;
                                 self.page_width = ui.min_rect().width().max(PAGE_WIDTH);
                             }
-                            PropTab::Audio => self.audio(ui),
+                            PropTab::Audio => self.audio(ui, app),
                             PropTab::Ruler => self.ruler(ui),
                             PropTab::Summary => self.summary(ui),
                             PropTab::AudioCd => self.audio_cd(ui),
@@ -627,7 +632,7 @@ impl ProjectPropertiesDialog {
         ui.separator();
         self.processing_grid(ui);
         ui.separator();
-        self.prerender(ui);
+        self.prerender(ui, app);
         self.follow_template(app);
     }
 
@@ -725,29 +730,28 @@ impl ProjectPropertiesDialog {
             if widgets::icon_button(ui, Icon::MatchMedia, tr("Match Media Video Settings"))
                 .clicked()
             {
-                self.match_media(app);
+                app.ask_file(
+                    crate::file_dialog::FileDialog::new()
+                        .set_title(crate::i18n::os_text(tr("Match Media Video Settings"))),
+                    "bv-fd-pp-match-media",
+                );
             }
         });
-    }
-
-    /// Sets the frame size and rate from a media file the user picks.
-    fn match_media(&mut self, app: &mut BananaApp) {
-        let Some(path) = rfd::FileDialog::new()
-            .set_title(crate::i18n::os_text(tr("Match Media Video Settings")))
-            .pick_file()
-        else {
-            return;
-        };
-        match app.probe_cached(&path).and_then(|m| m.video) {
-            Some(v) => {
-                let s = &mut self.draft.settings;
-                s.width = (v.width & !1).max(16);
-                s.height = (v.height & !1).max(16);
-                s.frame_rate = v.frame_rate;
-                s.pixel_aspect = v.pixel_aspect;
-                self.refresh_texts(app);
+        // Match Media's answer (Android's dialog answers on a later frame).
+        if let Some(mut got) = app.take_files("bv-fd-pp-match-media") {
+            if let Some(path) = got.pop() {
+                match app.probe_cached(&path).and_then(|m| m.video) {
+                    Some(v) => {
+                        let s = &mut self.draft.settings;
+                        s.width = (v.width & !1).max(16);
+                        s.height = (v.height & !1).max(16);
+                        s.frame_rate = v.frame_rate;
+                        s.pixel_aspect = v.pixel_aspect;
+                        self.refresh_texts(app);
+                    }
+                    None => app.report_error(trf!("{}: no video to match.", path.display())),
+                }
             }
-            None => app.report_error(trf!("{}: no video to match.", path.display())),
         }
     }
 
@@ -1009,7 +1013,7 @@ impl ProjectPropertiesDialog {
 
     /// Source media adjustment, prerendering and the prerendered files
     /// folder.
-    fn prerender(&mut self, ui: &mut Ui) {
+    fn prerender(&mut self, ui: &mut Ui, app: &mut BananaApp) {
         let soon = tr("Coming soon to BananaV");
         widgets::checkbox(
             ui,
@@ -1062,6 +1066,8 @@ impl ProjectPropertiesDialog {
             });
         folder_box(
             ui,
+            app,
+            "bv-fd-pp-prerender",
             tr("Prerendered files folder:"),
             &mut self.folder,
             &mut self.free,
@@ -1070,7 +1076,7 @@ impl ProjectPropertiesDialog {
 
     /// The Audio tab: master bus, busses, sample rate, bit depth, resample
     /// quality, the LFE filter of 5.1 projects and the recorded files folder.
-    fn audio(&mut self, ui: &mut Ui) {
+    fn audio(&mut self, ui: &mut Ui, app: &mut BananaApp) {
         ui.spacing_mut().item_spacing.y = 6.0;
         let s = &mut self.draft.settings;
         audio_row(ui, tr("Master bus mode:"), 0.0, true, |ui| {
@@ -1198,6 +1204,8 @@ impl ProjectPropertiesDialog {
         ui.add_space(4.0);
         folder_box(
             ui,
+            app,
+            "bv-fd-pp-recorded",
             tr("Recorded files folder:"),
             &mut self.recorded,
             &mut self.recorded_free,

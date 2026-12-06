@@ -2907,14 +2907,6 @@ impl Chooser {
 
     /// Save LUT: the chain's enabled effects as a `.cube` file.
     fn save_lut(&self, app: &mut BananaApp) {
-        let Some(path) = rfd::FileDialog::new()
-            .set_title(crate::i18n::os_text(tr("Save LUT")))
-            .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
-            .set_file_name("Plug-In Chain.cube")
-            .save_file()
-        else {
-            return;
-        };
         let title = self
             .chain
             .iter()
@@ -2930,10 +2922,19 @@ impl Chooser {
             ));
             return;
         };
-        match std::fs::write(&path, text) {
-            Ok(()) => app.notify(trf!("LUT exported to {}", path.display())),
-            Err(e) => app.report_error(trf!("Could not export the LUT: {}", e)),
-        }
+        crate::file_dialog::FileDialog::new()
+            .set_title(crate::i18n::os_text(tr("Save LUT")))
+            .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
+            .set_file_name("Plug-In Chain.cube")
+            .save_file_then(app, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                match std::fs::write(&path, text) {
+                    Ok(()) => app.notify(trf!("LUT exported to {}", path.display())),
+                    Err(e) => app.report_error(trf!("Could not export the LUT: {}", e)),
+                }
+            });
     }
 
     /// Shows the chooser; `vst` are the VST 3 effects found (offered on

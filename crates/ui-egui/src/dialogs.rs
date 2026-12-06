@@ -26,10 +26,19 @@ pub struct Dialogs {
     pub about: bool,
     pub shortcuts: bool,
     pub rename: Option<(MarkerId, String)>,
+    /// File dialogs of BananaV's own on their way to an answer (Android;
+    /// the desktop's system dialogs answer at once, none is ever here).
+    pub file_picks: Vec<crate::file_dialog::FilePick>,
+    /// Answers to asks tagged for later reading (`take_files`): the files
+    /// picked, in the order the asks were answered.
+    pub file_answers: Vec<(String, Vec<std::path::PathBuf>)>,
 }
 
 impl Dialogs {
     pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+        // A file dialog first, while it is the answer the user is working
+        // on (Android: the asking code waits for it).
+        self.file_picks.retain_mut(|pick| pick.show(ctx, app));
         if let Some(d) = &mut self.project_properties
             && !d.show(ctx, app)
         {

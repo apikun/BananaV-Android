@@ -292,25 +292,26 @@ impl BananaApp {
     /// Swap Video Files (and Project Media's Swap Media button): a folder
     /// asked for, then the project's video files swapped for those there.
     pub(crate) fn swap_video_files_dialog(&mut self) {
-        let Some(dir) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Swap Video Files")))
-            .pick_folder()
-        else {
-            return;
-        };
-        let n = self.swap_video_files(&dir);
-        if n == 0 {
-            self.notify(tr(
-                "No file in that folder has the name of a video file of the project.",
-            ));
-        } else {
-            self.notify(trn!(
-                n,
-                "{} video file swapped.",
-                "{} video files swapped.",
-                n
-            ));
-        }
+            .pick_folder_then(self, move |app, dir| {
+                let Some(dir) = dir else {
+                    return;
+                };
+                let n = app.swap_video_files(&dir);
+                if n == 0 {
+                    app.notify(tr(
+                        "No file in that folder has the name of a video file of the project.",
+                    ));
+                } else {
+                    app.notify(trn!(
+                        n,
+                        "{} video file swapped.",
+                        "{} video files swapped.",
+                        n
+                    ));
+                }
+            });
     }
 
     /// The project's video files swapped for the files of `dir` that have
@@ -362,14 +363,16 @@ impl BananaApp {
 
     /// Replace…: a file asked for, which media `id` becomes.
     pub(crate) fn replace_media_dialog(&mut self, id: MediaId) {
-        let dialog =
-            rfd::FileDialog::new().set_title(crate::i18n::os_text(tr("Replace Media File")));
-        let Some(path) = crate::media_files::media_filters(dialog).pick_file() else {
-            return;
-        };
-        if let Err(e) = self.replace_media_file(id, &path) {
-            self.report_error(trf!("Could not replace the media file: {}", e));
-        }
+        let dialog = crate::file_dialog::FileDialog::new()
+            .set_title(crate::i18n::os_text(tr("Replace Media File")));
+        crate::media_files::media_filters(dialog).pick_file_then(self, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            if let Err(e) = app.replace_media_file(id, &path) {
+                app.report_error(trf!("Could not replace the media file: {}", e));
+            }
+        });
     }
 
     /// Media `id` becomes the file at `path`: every event of it plays the

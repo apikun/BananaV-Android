@@ -723,21 +723,22 @@ impl BananaApp {
             self.notify(tr("This media has no picture to save."));
             return;
         };
-        let Some(path) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Save Snapshot to File")))
             .add_filter("PNG", &["png"])
             .set_file_name(trf!("{} snapshot.png", crate::i18n::media_name(info)))
-            .save_file()
-        else {
-            return;
-        };
-        match std::fs::write(&path, png) {
-            Ok(()) => {
-                self.import_paths(std::slice::from_ref(&path));
-                self.notify(trf!("Saved to {}", path.display()));
-            }
-            Err(e) => self.report_save_error(&path, &e),
-        }
+            .save_file_then(self, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                match std::fs::write(&path, png) {
+                    Ok(()) => {
+                        app.import_paths(std::slice::from_ref(&path));
+                        app.notify(trf!("Saved to {}", path.display()));
+                    }
+                    Err(e) => app.report_save_error(&path, &e),
+                }
+            });
     }
 
     pub(crate) fn open_media_in_audio_editor(&mut self, media: MediaId) {
@@ -792,63 +793,64 @@ impl BananaApp {
     /// Tools › Advanced Save: copies every media file into a folder and
     /// saves the project there, pointing at the copies.
     pub(crate) fn advanced_save(&mut self) {
-        let Some(dir) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr(
                 "Advanced Save: folder for the project and media",
             )))
-            .pick_folder()
-        else {
-            return;
-        };
-        let media_dir = dir.join("Media");
-        if let Err(e) = std::fs::create_dir_all(&media_dir) {
-            self.report_error(trf!("Could not create the folder: {}", e));
-            return;
-        }
-        let mut moved = Vec::new();
-        for m in &self.project().media {
-            if let MediaSource::File { path } = &m.source {
-                let src = PathBuf::from(path);
-                let name = src
-                    .file_name()
-                    .map_or(tr("media").to_string(), |n| n.to_string_lossy().to_string());
-                let dest = free_name(&media_dir, &name);
-                match std::fs::copy(&src, &dest) {
-                    Ok(_) => moved.push((m.id, dest)),
-                    Err(e) => {
-                        self.report_error(trf!("Could not copy {}: {}", src.display(), e));
-                        return;
+            .pick_folder_then(self, move |app, dir| {
+                let Some(dir) = dir else {
+                    return;
+                };
+                let media_dir = dir.join("Media");
+                if let Err(e) = std::fs::create_dir_all(&media_dir) {
+                    app.report_error(trf!("Could not create the folder: {}", e));
+                    return;
+                }
+                let mut moved = Vec::new();
+                for m in &app.project().media {
+                    if let MediaSource::File { path } = &m.source {
+                        let src = PathBuf::from(path);
+                        let name = src
+                            .file_name()
+                            .map_or(tr("media").to_string(), |n| n.to_string_lossy().to_string());
+                        let dest = free_name(&media_dir, &name);
+                        match std::fs::copy(&src, &dest) {
+                            Ok(_) => moved.push((m.id, dest)),
+                            Err(e) => {
+                                app.report_error(trf!("Could not copy {}: {}", src.display(), e));
+                                return;
+                            }
+                        }
                     }
                 }
-            }
-        }
-        let n = moved.len();
-        self.modify(|p| {
-            for (id, dest) in moved {
-                if let Some(m) = p.media.iter_mut().find(|m| m.id == id) {
-                    m.source = MediaSource::File {
-                        path: dest.to_string_lossy().to_string(),
-                    };
+                let n = moved.len();
+                app.modify(|p| {
+                    for (id, dest) in moved {
+                        if let Some(m) = p.media.iter_mut().find(|m| m.id == id) {
+                            m.source = MediaSource::File {
+                                path: dest.to_string_lossy().to_string(),
+                            };
+                        }
+                    }
+                });
+                let name = app
+                    .project_path
+                    .as_ref()
+                    .and_then(|p| p.file_name())
+                    .map_or(tr("Project.bvproj").to_string(), |n| {
+                        n.to_string_lossy().to_string()
+                    });
+                app.project_path = Some(dir.join(name));
+                if app.save(false) {
+                    app.notify(trn!(
+                        n,
+                        "Project and {} media file saved to {}",
+                        "Project and {} media files saved to {}",
+                        n,
+                        dir.display()
+                    ));
                 }
-            }
-        });
-        let name = self
-            .project_path
-            .as_ref()
-            .and_then(|p| p.file_name())
-            .map_or(tr("Project.bvproj").to_string(), |n| {
-                n.to_string_lossy().to_string()
             });
-        self.project_path = Some(dir.join(name));
-        if self.save(false) {
-            self.notify(trn!(
-                n,
-                "Project and {} media file saved to {}",
-                "Project and {} media files saved to {}",
-                n,
-                dir.display()
-            ));
-        }
     }
 
     pub(crate) fn clean_project_media(&mut self) {
@@ -987,41 +989,42 @@ impl BananaApp {
         } else {
             (tr("Export Chapters"), tr("Text"), "txt")
         };
-        let Some(path) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(title))
             .add_filter(crate::i18n::os_text(filter), &[ext])
             .set_file_name(trf!("Chapters.{}", ext))
-            .save_file()
-        else {
-            return;
-        };
-        let p = self.project();
-        let text = if subtitles {
-            p.regions
-                .iter()
-                .enumerate()
-                .map(|(i, r)| {
-                    format!(
-                        "{}\n{} --> {}\n{}\n",
-                        i + 1,
-                        srt_time(r.range.start),
-                        srt_time(r.range.end()),
-                        r.name
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("\n")
-        } else {
-            let rate = p.settings.frame_rate;
-            p.markers
-                .iter()
-                .map(|m| format!("{} {}\n", timecode::format(m.time, rate), m.name))
-                .collect()
-        };
-        match std::fs::write(&path, text) {
-            Ok(()) => self.notify(trf!("Saved to {}", path.display())),
-            Err(e) => self.report_save_error(&path, &e),
-        }
+            .save_file_then(self, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                let p = app.project();
+                let text = if subtitles {
+                    p.regions
+                        .iter()
+                        .enumerate()
+                        .map(|(i, r)| {
+                            format!(
+                                "{}\n{} --> {}\n{}\n",
+                                i + 1,
+                                srt_time(r.range.start),
+                                srt_time(r.range.end()),
+                                r.name
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                } else {
+                    let rate = p.settings.frame_rate;
+                    p.markers
+                        .iter()
+                        .map(|m| format!("{} {}\n", timecode::format(m.time, rate), m.name))
+                        .collect()
+                };
+                match std::fs::write(&path, text) {
+                    Ok(()) => app.notify(trf!("Saved to {}", path.display())),
+                    Err(e) => app.report_save_error(&path, &e),
+                }
+            });
     }
 
     // ---- Options ---------------------------------------------------------------------

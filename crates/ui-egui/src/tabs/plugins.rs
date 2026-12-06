@@ -203,16 +203,21 @@ fn ofx_section(ui: &mut egui::Ui, app: &mut BananaApp) {
         rescan = true;
     }
     ui.horizontal(|ui| {
-        if ui.button(tr("Add Folder…")).clicked()
-            && let Some(dir) = rfd::FileDialog::new()
-                .set_title(crate::i18n::os_text(tr("Folder with OFX plug-ins")))
-                .pick_folder()
-        {
-            if !app.settings.ofx_folders.contains(&dir) {
-                app.settings.ofx_folders.push(dir);
-                let _ = app.settings.save();
+        if ui.button(tr("Add Folder…")).clicked() {
+            app.ask_folder(
+                crate::file_dialog::FileDialog::new()
+                    .set_title(crate::i18n::os_text(tr("Folder with OFX plug-ins"))),
+                "bv-fd-ofx-folder",
+            );
+        }
+        if let Some(mut got) = app.take_files("bv-fd-ofx-folder") {
+            if let Some(dir) = got.pop() {
+                if !app.settings.ofx_folders.contains(&dir) {
+                    app.settings.ofx_folders.push(dir);
+                    let _ = app.settings.save();
+                }
+                rescan = true;
             }
-            rescan = true;
         }
         if ui.button(tr("Look Again")).clicked() {
             rescan = true;

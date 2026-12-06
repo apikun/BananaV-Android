@@ -267,18 +267,23 @@ impl BananaApp {
                     cancel = ui.button(tr("Cancel")).clicked();
                 });
             });
-        if browse
-            && let Some(p) = rfd::FileDialog::new()
-                .add_filter("WAV", &["wav"])
-                .set_file_name(
-                    Path::new(&d.path)
-                        .file_name()
-                        .map(|n| n.to_string_lossy().into_owned())
-                        .unwrap_or_default(),
-                )
-                .save_file()
-        {
-            d.path = p.display().to_string();
+        if browse {
+            self.ask_save(
+                crate::file_dialog::FileDialog::new()
+                    .add_filter("WAV", &["wav"])
+                    .set_file_name(
+                        Path::new(&d.path)
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default(),
+                    ),
+                "bv-fd-nrt-path",
+            );
+        }
+        if let Some(mut got) = self.take_files("bv-fd-nrt-path") {
+            if let Some(p) = got.pop() {
+                d.path = p.display().to_string();
+            }
         }
         if cancel || !open {
             if d.rendering {

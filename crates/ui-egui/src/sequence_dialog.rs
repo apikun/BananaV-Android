@@ -41,18 +41,19 @@ pub struct ImageSequenceDialog {
 /// Asks for the first picture and opens the dialog (nothing when the name
 /// has no number).
 pub fn open(app: &mut BananaApp) {
-    let Some(first) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Image Sequence")))
         .add_filter(
             crate::i18n::os_text(tr("Image Files")),
             &crate::media_files::cased(IMAGE_EXTENSIONS),
         )
         .add_filter(crate::i18n::os_text(tr("All Files")), &["*"])
-        .pick_file()
-    else {
-        return;
-    };
-    open_with(app, first);
+        .pick_file_then(app, move |app, first| {
+            let Some(first) = first else {
+                return;
+            };
+            open_with(app, first);
+        });
 }
 
 /// Opens the dialog for the run that starts at `first`.

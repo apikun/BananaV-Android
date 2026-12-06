@@ -1375,13 +1375,16 @@ impl RenderDialog {
                     if crate::widgets::icon_button(ui, crate::icons::Icon::Folder, tr("Browse…"))
                         .clicked()
                     {
-                        let mut d =
-                            rfd::FileDialog::new().set_title(crate::i18n::os_text(tr("Folder")));
+                        let mut d = crate::file_dialog::FileDialog::new()
+                            .set_title(crate::i18n::os_text(tr("Folder")));
                         let start = PathBuf::from(self.folder.trim());
                         if start.is_dir() {
                             d = d.set_directory(start);
                         }
-                        if let Some(dir) = d.pick_folder() {
+                        app.ask_folder(d, "bv-fd-render-folder");
+                    }
+                    if let Some(mut got) = app.take_files("bv-fd-render-folder") {
+                        if let Some(dir) = got.pop() {
                             self.folder = dir.display().to_string();
                         }
                     }

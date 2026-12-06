@@ -38,14 +38,8 @@ pub fn export(app: &mut BananaApp, format: Format) {
         Format::Fcpxml => (tr("Export Final Cut Pro X"), "FCPXML", "fcpxml"),
         Format::Edl => (tr("Export EDL"), "EDL", "edl"),
     };
-    let Some(path) = rfd::FileDialog::new()
-        .set_title(crate::i18n::os_text(title))
-        .add_filter(crate::i18n::os_text(filter), &[ext])
-        .set_file_name(format!("{name}.{ext}"))
-        .save_file()
-    else {
-        return;
-    };
+    crate::file_dialog::FileDialog::new() .set_title(crate::i18n::os_text(title)) .add_filter(crate::i18n::os_text(filter), &[ext]) .set_file_name(format!("{name}.{ext}")) .save_file_then(app, move |app, path| {
+    let Some(path) = path else { return; };
     let (text, skipped) = match format {
         Format::Xmeml => bv_timeline::xmeml::export(app.project(), &name),
         Format::Fcpxml => interchange::export_fcpxml(app.project(), &name),
@@ -69,6 +63,7 @@ pub fn export(app: &mut BananaApp, format: Format) {
         Ok(()) => app.notify(trf!("Exported to {}", path.display())),
         Err(e) => app.report_error(trf!("Could not export: {}", e)),
     }
+    });
 }
 
 /// Imports (or reuses) the media file at `path`.
@@ -109,136 +104,138 @@ fn resolve(e: &EdlEvent, dir: &Path) -> Option<PathBuf> {
 
 /// File › Import › EDL text file.
 pub fn import_edl(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import EDL")))
         .add_filter("EDL", &["edl", "txt"])
-        .pick_file()
-    else {
-        return;
-    };
-    let text = match std::fs::read_to_string(&path) {
-        Ok(t) => t,
-        Err(e) => {
-            app.report_error(trf!("Could not read the EDL: {}", e));
-            return;
-        }
-    };
-    let events = interchange::parse_edl(&text, app.frame_rate());
-    let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let mut placed = 0;
-    let mut missing = 0;
-    for e in &events {
-        let Some(file) = resolve(e, &dir) else {
-            missing += 1;
-            continue;
-        };
-        let Some(media) = media_for(app, &file) else {
-            missing += 1;
-            continue;
-        };
-        let has = app.project().media(media).is_some_and(|m| m.has(e.kind));
-        if !has {
-            missing += 1;
-            continue;
-        }
-        let ok = app.edit(|p| {
-            let track = nth_track(p, e.kind, e.track);
-            let (v, a) = match e.kind {
-                TrackKind::Video => (Some(track), None),
-                TrackKind::Audio => (None, Some(track)),
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
             };
-            p.insert_media_range(
-                media,
-                e.record_in,
-                e.source_in,
-                e.record_out - e.record_in,
-                v,
-                a,
-            )
+            let text = match std::fs::read_to_string(&path) {
+                Ok(t) => t,
+                Err(e) => {
+                    app.report_error(trf!("Could not read the EDL: {}", e));
+                    return;
+                }
+            };
+            let events = interchange::parse_edl(&text, app.frame_rate());
+            let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+            let mut placed = 0;
+            let mut missing = 0;
+            for e in &events {
+                let Some(file) = resolve(e, &dir) else {
+                    missing += 1;
+                    continue;
+                };
+                let Some(media) = media_for(app, &file) else {
+                    missing += 1;
+                    continue;
+                };
+                let has = app.project().media(media).is_some_and(|m| m.has(e.kind));
+                if !has {
+                    missing += 1;
+                    continue;
+                }
+                let ok = app.edit(|p| {
+                    let track = nth_track(p, e.kind, e.track);
+                    let (v, a) = match e.kind {
+                        TrackKind::Video => (Some(track), None),
+                        TrackKind::Audio => (None, Some(track)),
+                    };
+                    p.insert_media_range(
+                        media,
+                        e.record_in,
+                        e.source_in,
+                        e.record_out - e.record_in,
+                        v,
+                        a,
+                    )
+                });
+                if ok.is_some() {
+                    placed += 1;
+                }
+            }
+            app.fit_timeline = true;
+            if missing > 0 {
+                app.report_error(trn!(
+                    placed,
+                    "EDL: {} event imported; {} without a media file found.",
+                    "EDL: {} events imported; {} without a media file found.",
+                    placed,
+                    missing
+                ));
+            } else {
+                app.notify(trn!(
+                    placed,
+                    "EDL: {} event imported.",
+                    "EDL: {} events imported.",
+                    placed
+                ));
+            }
         });
-        if ok.is_some() {
-            placed += 1;
-        }
-    }
-    app.fit_timeline = true;
-    if missing > 0 {
-        app.report_error(trn!(
-            placed,
-            "EDL: {} event imported; {} without a media file found.",
-            "EDL: {} events imported; {} without a media file found.",
-            placed,
-            missing
-        ));
-    } else {
-        app.notify(trn!(
-            placed,
-            "EDL: {} event imported.",
-            "EDL: {} events imported.",
-            placed
-        ));
-    }
 }
 
 /// File › Import › Project Media: brings the media list of another
 /// BananaV project into this one.
 pub fn import_project_media(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr(
             "Import Media from Another Project",
         )))
         .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
-        .pick_file()
-    else {
-        return;
-    };
-    let other = match std::fs::read_to_string(&path)
-        .map_err(|e| e.to_string())
-        .and_then(|s| Project::from_json(&s).map_err(|e| e.to_string()))
-    {
-        Ok(p) => p,
-        Err(e) => {
-            app.report_error(trf!("Could not read the project: {}", e));
-            return;
-        }
-    };
-    let mut files = Vec::new();
-    let mut generated = 0;
-    for m in other.media {
-        match &m.source {
-            MediaSource::File { path } => files.push(PathBuf::from(path)),
-            MediaSource::Generated(_) => {
-                app.modify(|p| p.add_media(m.clone()));
-                generated += 1;
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            let other = match std::fs::read_to_string(&path)
+                .map_err(|e| e.to_string())
+                .and_then(|s| Project::from_json(&s).map_err(|e| e.to_string()))
+            {
+                Ok(p) => p,
+                Err(e) => {
+                    app.report_error(trf!("Could not read the project: {}", e));
+                    return;
+                }
+            };
+            let mut files = Vec::new();
+            let mut generated = 0;
+            for m in other.media {
+                match &m.source {
+                    MediaSource::File { path } => files.push(PathBuf::from(path)),
+                    MediaSource::Generated(_) => {
+                        app.modify(|p| p.add_media(m.clone()));
+                        generated += 1;
+                    }
+                }
             }
-        }
-    }
-    let ids = app.import_paths(&files);
-    app.notify(trn!(
-        ids.len() + generated,
-        "{} media file imported from {}.",
-        "{} media files imported from {}.",
-        ids.len() + generated,
-        path.file_name()
-            .map_or(String::new(), |n| n.to_string_lossy().to_string())
-    ));
+            let ids = app.import_paths(&files);
+            app.notify(trn!(
+                ids.len() + generated,
+                "{} media file imported from {}.",
+                "{} media files imported from {}.",
+                ids.len() + generated,
+                path.file_name()
+                    .map_or(String::new(), |n| n.to_string_lossy().to_string())
+            ));
+        });
 }
 
 /// File › Import › Broadcast Wave: places each file at the time stored in
 /// it (or at the cursor when it has none).
 pub fn import_bwf(app: &mut BananaApp) {
-    let Some(paths) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Broadcast Wave")))
         .add_filter("Wave", &["wav", "bwf"])
-        .pick_files()
-    else {
-        return;
-    };
-    for path in paths {
-        let Some(media) = media_for(app, &path) else {
-            continue;
-        };
-        let at = Engine::bwf_start(&path.to_string_lossy()).unwrap_or(app.cursor);
-        app.place_media(media, at, None);
-    }
-    app.fit_timeline = true;
+        .pick_files_then(app, move |app, paths| {
+            if !paths.is_empty() {
+                for path in paths {
+                    let Some(media) = media_for(app, &path) else {
+                        continue;
+                    };
+                    let at = Engine::bwf_start(&path.to_string_lossy()).unwrap_or(app.cursor);
+                    app.place_media(media, at, None);
+                }
+                app.fit_timeline = true;
+            }
+        });
 }

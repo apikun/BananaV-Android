@@ -27,15 +27,16 @@ impl BananaApp {
             .map_or(tr("Untitled").to_string(), |s| {
                 s.to_string_lossy().to_string()
             });
-        let picked = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Real-Time Render")))
             .set_directory(folder)
             .set_file_name(format!("{name}.wav"))
             .add_filter("Wave (*.wav)", &["wav"])
-            .save_file();
-        if let Some(path) = picked {
-            self.start_real_time_render(&path);
-        }
+            .save_file_then(self, move |app, path| {
+                if let Some(path) = path {
+                    app.start_real_time_render(&path);
+                }
+            });
     }
 
     /// Starts rendering the project in real time into `path`.

@@ -661,19 +661,23 @@ fn header(ui: &mut egui::Ui, app: &mut BananaApp, cx: Option<&Cx>) {
 
 /// Export LUT: the grade at this level as a `.cube` file.
 fn export_lut(app: &mut BananaApp, cx: &Cx) {
-    let Some(path) = rfd::FileDialog::new()
+    // The grade's values are taken now and go with the ask (Android's
+    // answer comes on a later frame, when the panel may have moved on).
+    let values = cx.values();
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export LUT")))
         .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
         .set_file_name("Color Grading.cube")
-        .save_file()
-    else {
-        return;
-    };
-    let text = bv_engine::Engine::color_grading_cube(&cx.values(), 33);
-    match std::fs::write(&path, text) {
-        Ok(()) => app.notify(trf!("LUT exported to {}", path.display())),
-        Err(e) => app.report_error(trf!("Could not export the LUT: {}", e)),
-    }
+        .save_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            let text = bv_engine::Engine::color_grading_cube(&values, 33);
+            match std::fs::write(&path, text) {
+                Ok(()) => app.notify(trf!("LUT exported to {}", path.display())),
+                Err(e) => app.report_error(trf!("Could not export the LUT: {}", e)),
+            }
+        });
 }
 
 /// The navigation, as VEGAS's: each group a row — its fold, its name —
@@ -1392,13 +1396,18 @@ fn lut_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: R
         [(file_p, Value::Text(file)), (on_p, Value::Num(vec![on]))]
     };
     let (mut bar, mut body) = column(ui, rect, title, false);
-    if crate::widgets::icon_button(&mut bar, Icon::Folder, tr("Browse")).clicked()
-        && let Some(path) = rfd::FileDialog::new()
-            .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
-            .pick_file()
-    {
-        let key = egui::Id::new(("cg-lut-file", k));
-        set(app, cx, &pick(path.to_string_lossy().into_owned()), key);
+    if crate::widgets::icon_button(&mut bar, Icon::Folder, tr("Browse")).clicked() {
+        app.ask_file(
+            crate::file_dialog::FileDialog::new()
+                .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"]),
+            format!("bv-fd-cg-lut-{k}"),
+        );
+    }
+    if let Some(mut got) = app.take_files(format!("bv-fd-cg-lut-{k}")) {
+        if let Some(path) = got.pop() {
+            let key = egui::Id::new(("cg-lut-file", k));
+            set(app, cx, &pick(path.to_string_lossy().into_owned()), key);
+        }
     }
     if reset_button(&mut bar) {
         let key = egui::Id::new(("cg-lut-reset", k));

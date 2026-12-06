@@ -219,13 +219,18 @@ impl SubtitlesDialog {
                                 ui.add(
                                     egui::TextEdit::singleline(&mut self.path).desired_width(300.0),
                                 );
-                                if ui.button(tr("Browse…")).clicked()
-                                    && let Some(p) = rfd::FileDialog::new()
-                                        .set_title(crate::i18n::os_text(tr("Insert Subtitles")))
-                                        .add_filter(crate::i18n::os_text(tr("Text files")), &["txt", "csv"])
-                                        .pick_file()
-                                {
-                                    self.path = p.display().to_string();
+                                if ui.button(tr("Browse…")).clicked() {
+                                    app.ask_file(
+                                        crate::file_dialog::FileDialog::new()
+                                            .set_title(crate::i18n::os_text(tr("Insert Subtitles")))
+                                            .add_filter(crate::i18n::os_text(tr("Text files")), &["txt", "csv"]),
+                                        "bv-fd-subtitles",
+                                    );
+                                }
+                                if let Some(mut got) = app.take_files("bv-fd-subtitles") {
+                                    if let Some(p) = got.pop() {
+                                        self.path = p.display().to_string();
+                                    }
                                 }
                             });
                             ui.end_row();

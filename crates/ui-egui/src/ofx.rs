@@ -2886,7 +2886,7 @@ impl<'a> Rows<'a> {
                         let h = ui.spacing().interact_size.y;
                         let browse = egui::Button::new(tr("Browse…"));
                         if ui.add_sized(vec2(SLIDER_W, h), browse).clicked() {
-                            let d = rfd::FileDialog::new();
+                            let d = crate::file_dialog::FileDialog::new();
                             let path = if folder {
                                 d.pick_folder()
                             } else if info.file_to_write {

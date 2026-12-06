@@ -72,7 +72,7 @@ pub(crate) fn cased(extensions: &[&str]) -> Vec<String> {
 }
 
 /// Each kind of media's filter, then any file's.
-fn kinds(d: rfd::FileDialog) -> rfd::FileDialog {
+fn kinds(d: crate::file_dialog::FileDialog) -> crate::file_dialog::FileDialog {
     d.add_filter(
         crate::i18n::os_text(tr("Video Files")),
         &cased(VIDEO_EXTENSIONS),
@@ -89,7 +89,7 @@ fn kinds(d: rfd::FileDialog) -> rfd::FileDialog {
 
 /// Import Media's filters: all media (projects too, which are nested),
 /// video, audio, images, projects and any file.
-pub(crate) fn media_filters(d: rfd::FileDialog) -> rfd::FileDialog {
+pub(crate) fn media_filters(d: crate::file_dialog::FileDialog) -> crate::file_dialog::FileDialog {
     let mut all = all_media();
     all.push("bvproj");
     kinds(d.add_filter(crate::i18n::os_text(tr("All Media Files")), &cased(&all)))
@@ -102,7 +102,7 @@ pub(crate) fn media_filters(d: rfd::FileDialog) -> rfd::FileDialog {
 
 /// File › Open's filters: projects, timelines and media together first
 /// (VEGAS's Open opens both), then each kind.
-pub(crate) fn open_filters(d: rfd::FileDialog) -> rfd::FileDialog {
+pub(crate) fn open_filters(d: crate::file_dialog::FileDialog) -> crate::file_dialog::FileDialog {
     let mut all = vec!["bvproj", "veg", "otio", "otioz", "xml", "fcpxml"];
     all.extend(all_media());
     let d = d

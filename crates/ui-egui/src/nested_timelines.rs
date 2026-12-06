@@ -80,16 +80,19 @@ impl BananaApp {
         let stem = parent
             .file_stem()
             .map_or(String::new(), |s| s.to_string_lossy().to_string());
-        let mut dialog = rfd::FileDialog::new()
+        let mut dialog = crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Save Nested Timeline")))
             .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
             .set_file_name(format!("{stem}_{}.bvproj", tr("Untitled Timeline")));
         if let Some(dir) = parent.parent() {
             dialog = dialog.set_directory(dir);
         }
-        if let Some(file) = dialog.save_file() {
-            self.nest_into(file);
-        }
+        dialog.save_file_then(self, move |app, file| {
+            let Some(file) = file else {
+                return;
+            };
+            app.nest_into(file);
+        });
     }
 
     /// The selected events nested in a project saved at `file`, an event

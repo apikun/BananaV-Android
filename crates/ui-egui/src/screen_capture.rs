@@ -804,13 +804,18 @@ fn settings_dialog(ctx: &egui::Context, app: &mut BananaApp) {
                     ui.label(tr("Recording Folder:"));
                     ui.horizontal(|ui| {
                         ui.add(egui::Label::new(folder.display().to_string()).truncate());
-                        if crate::widgets::icon_button(ui, Icon::Open, tr("Browse…")).clicked()
-                            && let Some(p) = rfd::FileDialog::new()
-                                .set_title(crate::i18n::os_text(tr("Recording Folder")))
-                                .set_directory(&folder)
-                                .pick_folder()
-                        {
-                            app.settings.capture.folder = Some(p);
+                        if crate::widgets::icon_button(ui, Icon::Open, tr("Browse…")).clicked() {
+                            app.ask_folder(
+                                crate::file_dialog::FileDialog::new()
+                                    .set_title(crate::i18n::os_text(tr("Recording Folder")))
+                                    .set_directory(&folder),
+                                "bv-fd-capture-folder",
+                            );
+                        }
+                        if let Some(mut got) = app.take_files("bv-fd-capture-folder") {
+                            if let Some(p) = got.pop() {
+                                app.settings.capture.folder = Some(p);
+                            }
                         }
                         if crate::widgets::icon_button(ui, Icon::Forward, tr("Open Folder"))
                             .clicked()

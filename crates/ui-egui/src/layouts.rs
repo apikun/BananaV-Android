@@ -196,11 +196,14 @@ impl SaveAs {
                                 egui::TextEdit::singleline(&mut self.folder).desired_width(220.0),
                             );
                             if ui.button(tr("Browse…")).clicked() {
-                                let mut picker = rfd::FileDialog::new();
+                                let mut picker = crate::file_dialog::FileDialog::new();
                                 if !self.folder.trim().is_empty() {
                                     picker = picker.set_directory(self.folder.trim());
                                 }
-                                if let Some(dir) = picker.pick_folder() {
+                                app.ask_folder(picker, "bv-fd-layouts-saveas");
+                            }
+                            if let Some(mut got) = app.take_files("bv-fd-layouts-saveas") {
+                                if let Some(dir) = got.pop() {
                                     self.folder = dir.display().to_string();
                                 }
                             }
@@ -309,11 +312,14 @@ impl Organize {
                         ui.add(egui::TextEdit::singleline(&mut self.folder).desired_width(360.0));
                     let mut reload = r.lost_focus();
                     if ui.button(tr("Browse…")).clicked() {
-                        let mut picker = rfd::FileDialog::new();
+                        let mut picker = crate::file_dialog::FileDialog::new();
                         if !self.folder.trim().is_empty() {
                             picker = picker.set_directory(self.folder.trim());
                         }
-                        if let Some(dir) = picker.pick_folder() {
+                        app.ask_folder(picker, "bv-fd-layouts-organize");
+                    }
+                    if let Some(mut got) = app.take_files("bv-fd-layouts-organize") {
+                        if let Some(dir) = got.pop() {
                             self.folder = dir.display().to_string();
                             reload = true;
                         }

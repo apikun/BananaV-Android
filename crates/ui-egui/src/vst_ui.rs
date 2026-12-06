@@ -873,7 +873,7 @@ impl Page {
                 .ok_or_else(|| tr("The plug-in gave no settings.").to_string())?;
             let extension = bv_vst2::preset::BANK_EXTENSION;
             let vendor = i.describe().vendor;
-            let mut dialog = rfd::FileDialog::new()
+            let mut dialog = crate::file_dialog::FileDialog::new()
                 .set_title(crate::i18n::os_text(tr("Save VST Bank As")))
                 .add_filter(crate::i18n::os_text(tr("VST 2 bank")), &[extension])
                 .set_file_name(format!(
@@ -919,7 +919,7 @@ impl Page {
             _ => return Ok(None),
         };
         let folder = presets_folder(v.format, &vendor, &v.name);
-        let mut dialog = rfd::FileDialog::new()
+        let mut dialog = crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Save VST Preset As")))
             .add_filter(crate::i18n::os_text(filter), &[extension])
             .set_file_name(format!(
@@ -967,7 +967,7 @@ impl Page {
                 i.describe().vendor,
             ),
         };
-        let mut dialog = rfd::FileDialog::new()
+        let mut dialog = crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(title))
             .add_filter(crate::i18n::os_text(filter), extensions);
         if let Some(dir) = presets_folder(v.format, &vendor, &v.name).filter(|d| d.is_dir()) {

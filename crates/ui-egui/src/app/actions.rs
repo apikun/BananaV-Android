@@ -118,18 +118,19 @@ impl BananaApp {
     /// File › Export › BananaV project: writes a copy and keeps the current
     /// file open.
     pub(crate) fn export_project_copy(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Export BananaV Project")))
             .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
             .set_file_name(tr("Copy.bvproj"))
-            .save_file()
-        else {
-            return;
-        };
-        match crate::safe_file::save(&path, self.project().to_json().as_bytes()) {
-            Ok(()) => self.notify(trf!("Project copy saved to {}", path.display())),
-            Err(e) => self.report_error(trf!("Could not export: {}", e)),
-        }
+            .save_file_then(self, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                match crate::safe_file::save(&path, app.project().to_json().as_bytes()) {
+                    Ok(()) => app.notify(trf!("Project copy saved to {}", path.display())),
+                    Err(e) => app.report_error(trf!("Could not export: {}", e)),
+                }
+            });
     }
 
     // ---- Edit -----------------------------------------------------------------

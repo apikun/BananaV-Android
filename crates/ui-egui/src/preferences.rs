@@ -629,7 +629,7 @@ impl PreferencesDialog {
                         ui.set_width(width - 26.0);
                         ui.set_height(PAGE_HEIGHT);
                         match self.tab {
-                            PrefTab::General => self.general(ui),
+                            PrefTab::General => self.general(ui, app),
                             PrefTab::Video => self.video(ui, app),
                             PrefTab::PreviewDevice => self.preview_device(ui, app),
                             PrefTab::Audio => self.audio(ui),
@@ -731,7 +731,7 @@ impl PreferencesDialog {
 
     /// VEGAS's General page: the list of switches, the recent projects and
     /// the temporary files folder.
-    fn general(&mut self, ui: &mut Ui) {
+    fn general(&mut self, ui: &mut Ui, app: &mut BananaApp) {
         ui.label(tr("General preferences:"));
         egui::Frame::new()
             .fill(theme::panel())
@@ -772,14 +772,19 @@ impl PreferencesDialog {
         ui.label(tr("Temporary files folder:"));
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button(tr("Browse…")).clicked()
-                    && let Some(dir) = rfd::FileDialog::new()
-                        .set_title(crate::i18n::os_text(tr("Temporary files folder:")))
-                        .set_directory(self.draft.prefs.temp_dir())
-                        .pick_folder()
-                {
-                    self.free_space = bv_platform::free_space(&dir);
-                    self.draft.prefs.temp_folder = Some(dir);
+                if ui.button(tr("Browse…")).clicked() {
+                    app.ask_folder(
+                        crate::file_dialog::FileDialog::new()
+                            .set_title(crate::i18n::os_text(tr("Temporary files folder:")))
+                            .set_directory(self.draft.prefs.temp_dir()),
+                        "bv-fd-prefs-temp",
+                    );
+                }
+                if let Some(mut got) = app.take_files("bv-fd-prefs-temp") {
+                    if let Some(dir) = got.pop() {
+                        self.free_space = bv_platform::free_space(&dir);
+                        self.draft.prefs.temp_folder = Some(dir);
+                    }
                 }
                 let mut path = self.draft.prefs.temp_dir().display().to_string();
                 boxed(
@@ -1409,7 +1414,8 @@ impl PreferencesDialog {
         );
         ui.label(tr("Preferred audio editor:"));
         let pick = |current: &Option<std::path::PathBuf>, title: &str, programs: bool| {
-            let mut d = rfd::FileDialog::new().set_title(crate::i18n::os_text(title));
+            let mut d =
+                crate::file_dialog::FileDialog::new().set_title(crate::i18n::os_text(title));
             if programs {
                 d = d.add_filter(crate::i18n::os_text(tr("Programs")), &["exe"]);
             } else {
@@ -2124,7 +2130,7 @@ impl PreferencesDialog {
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let pick = |from: Option<&PathBuf>| {
-                    let mut d = rfd::FileDialog::new()
+                    let mut d = crate::file_dialog::FileDialog::new()
                         .set_title(crate::i18n::os_text(tr("VST search folders:")));
                     if let Some(dir) = from {
                         d = d.set_directory(dir);

@@ -464,15 +464,16 @@ fn locate(path: &str, beside: &Path) -> PathBuf {
 
 /// File › Import › VEG Project.
 pub(crate) fn import(app: &mut BananaApp) {
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import VEG Project")))
         .add_filter(crate::i18n::os_text(tr("VEG Project")), &["veg"])
         .add_filter(crate::i18n::os_text(tr("All Files")), &["*"])
-        .pick_file()
-    else {
-        return;
-    };
-    open(app, &path);
+        .pick_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            open(app, &path);
+        });
 }
 
 /// Opens `path` as a new, unsaved project, saying what did not come in.
@@ -623,18 +624,19 @@ pub(crate) fn export(app: &mut BananaApp) {
             || tr("Untitled").to_string(),
             |s| s.to_string_lossy().into_owned(),
         );
-    let Some(path) = rfd::FileDialog::new()
+    crate::file_dialog::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export VEG Project")))
         .add_filter(crate::i18n::os_text(tr("VEG Project")), &["veg"])
         .set_file_name(format!("{stem}.veg"))
-        .save_file()
-    else {
-        return;
-    };
-    match write_to(app, &path) {
-        Ok(()) => app.notify(trf!("Exported to {}", path.display())),
-        Err(e) => app.report_error(trf!("Could not export: {}", e)),
-    }
+        .save_file_then(app, move |app, path| {
+            let Some(path) = path else {
+                return;
+            };
+            match write_to(app, &path) {
+                Ok(()) => app.notify(trf!("Exported to {}", path.display())),
+                Err(e) => app.report_error(trf!("Could not export: {}", e)),
+            }
+        });
 }
 
 /// The project written as a `.veg` to `path` (File › Export › VEG

@@ -59,17 +59,18 @@ impl BananaApp {
     /// File › Import › Closed Captioning: a captioning file's captions as
     /// command markers, placed by its timecodes less the ruler's offset.
     pub(crate) fn import_closed_captioning(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Import Closed Captioning")))
             .add_filter(
                 crate::i18n::os_text(tr("Closed Captioning Files")),
                 &EXTENSIONS,
             )
-            .pick_file()
-        else {
-            return;
-        };
-        self.import_captions_file(&path);
+            .pick_file_then(self, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                app.import_captions_file(&path);
+            });
     }
 
     /// The captions of the file at `path` added to the project: how many.
@@ -161,21 +162,23 @@ impl BananaApp {
             return;
         }
         let ext = format.extension();
-        let Some(path) = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Export Closed Captioning")))
             .add_filter(crate::i18n::os_text(format.filter()), &[ext])
             .set_file_name(format!("{}.{ext}", tr("Captions")))
-            .save_file()
-        else {
-            return;
-        };
-        match self.write_captions(format, &path) {
-            Ok(files) => {
-                let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
-                self.notify(trf!("Saved to {}", names.join(", ")));
-            }
-            Err(e) => self.report_save_error(&path, &e),
-        }
+            .save_file_then(self, move |app, path| {
+                let Some(path) = path else {
+                    return;
+                };
+                match app.write_captions(format, &path) {
+                    Ok(files) => {
+                        let names: Vec<String> =
+                            files.iter().map(|f| f.display().to_string()).collect();
+                        app.notify(trf!("Saved to {}", names.join(", ")));
+                    }
+                    Err(e) => app.report_save_error(&path, &e),
+                }
+            });
     }
 
     /// Writes the project's captions as `format` at `path` (a channel a

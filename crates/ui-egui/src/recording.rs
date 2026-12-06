@@ -245,16 +245,17 @@ impl BananaApp {
             self.finish_recording();
             return;
         }
-        let picked = rfd::FileDialog::new()
+        crate::file_dialog::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Recorded files folder")))
             .set_directory(self.recorded_folder())
-            .pick_folder();
-        let Some(folder) = picked else {
-            return;
-        };
-        let folder = folder.to_string_lossy().to_string();
-        self.modify(move |p| p.recorded_folder = folder);
-        self.start_recording();
+            .pick_folder_then(self, move |app, folder| {
+                let Some(folder) = folder else {
+                    return;
+                };
+                let folder = folder.to_string_lossy().to_string();
+                app.modify(move |p| p.recorded_folder = folder);
+                app.start_recording();
+            });
     }
 
     fn start_recording(&mut self) {
