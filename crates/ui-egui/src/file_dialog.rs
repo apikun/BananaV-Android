@@ -136,19 +136,6 @@ impl FileDialog {
         }
     }
 
-    /// Files, at once (`None`: cancelled).
-    pub fn pick_files(self) -> Option<Vec<PathBuf>> {
-        #[cfg(not(target_os = "android"))]
-        {
-            system_dialog(self, Kind::Files).pick_files()
-        }
-        #[cfg(target_os = "android")]
-        {
-            let _ = self;
-            None
-        }
-    }
-
     /// A folder, at once.
     pub fn pick_folder(self) -> Option<PathBuf> {
         #[cfg(not(target_os = "android"))]
