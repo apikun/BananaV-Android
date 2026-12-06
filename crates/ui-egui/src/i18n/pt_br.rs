@@ -8519,6 +8519,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "No filter packages yet. An FX window's Save Plug-In Chain As Filter Package keeps its chain here, to apply to other events, tracks, media or the video output; Refresh finds packages copied into the folder.",
         "Nenhum pacote de filtros ainda. O botão Salvar cadeia de plug-ins como pacote de filtros de uma janela de efeitos guarda a cadeia dela aqui, para aplicar em outros eventos, trilhas, mídias ou na saída de vídeo; Atualizar encontra os pacotes copiados para a pasta.",
     ),
+    (
+        "No files of this kind here.",
+        "Não há arquivos deste tipo aqui.",
+    ),
     ("no frames", "sem quadros"),
     (
         "No glow, a glow spread around the picture, one inside its edge, one hugging its edge, or one around and inside.",
@@ -14015,6 +14019,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "This filter type comes in one slope only.",
         "Este tipo de filtro tem uma só inclinação.",
     ),
+    (
+        "This folder cannot be read. Give BananaV access to your files (Settings › Apps › BananaV › Permissions), or copy them into the app's folder.",
+        "Não foi possível ler esta pasta. Dê ao BananaV acesso aos seus arquivos (Configurações › Aplicativos › BananaV › Permissões) ou copie-os para a pasta do aplicativo.",
+    ),
     ("This format has no audio.", "Este formato não tem áudio."),
     ("This format has no video.", "Este formato não tem vídeo."),
     (
@@ -14875,6 +14883,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Use o formato da régua, HH:MM:SS;QQ ou segundos.",
     ),
     ("Use the Track's", "Usar os da trilha"),
+    ("Use this folder", "Usar esta pasta"),
     (
         "Use this track's settings as the defaults for new tracks:",
         "Usar as configurações desta trilha como padrão para as novas trilhas:",
@@ -16310,6 +16319,11 @@ pub(super) const PLURALS: &[(&str, &str, &[&str])] = &[
             "Linha do tempo aberta: {} evento.",
             "Linha do tempo aberta: {} eventos.",
         ],
+    ),
+    (
+        "Take 1 file",
+        "Take {} files",
+        &["Pegar 1 arquivo", "Pegar {} arquivos"],
     ),
     (
         "{} media file was not found: {}.",
