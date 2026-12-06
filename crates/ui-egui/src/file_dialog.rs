@@ -583,7 +583,7 @@ impl FilePick {
                             Kind::Folder => Some(tr("Use this folder").to_string()),
                             Kind::Files if !self.picked.is_empty() => Some(trn!(
                                 self.picked.len(),
-                                "Take 1 file",
+                                "Take {0} file",
                                 "Take {} files",
                                 self.picked.len()
                             )),

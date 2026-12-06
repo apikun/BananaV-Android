@@ -8514,14 +8514,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "No file in that folder has the name of a video file of the project.",
         "Nenhum arquivo dessa pasta tem o nome de um arquivo de vídeo do projeto.",
     ),
+    (
+        "No files of this kind here.",
+        "Não há arquivos deste tipo aqui.",
+    ),
     ("No filter packages yet.", "Nenhum pacote de filtros ainda."),
     (
         "No filter packages yet. An FX window's Save Plug-In Chain As Filter Package keeps its chain here, to apply to other events, tracks, media or the video output; Refresh finds packages copied into the folder.",
         "Nenhum pacote de filtros ainda. O botão Salvar cadeia de plug-ins como pacote de filtros de uma janela de efeitos guarda a cadeia dela aqui, para aplicar em outros eventos, trilhas, mídias ou na saída de vídeo; Atualizar encontra os pacotes copiados para a pasta.",
-    ),
-    (
-        "No files of this kind here.",
-        "Não há arquivos deste tipo aqui.",
     ),
     ("no frames", "sem quadros"),
     (
@@ -16321,9 +16321,9 @@ pub(super) const PLURALS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
-        "Take 1 file",
+        "Take {0} file",
         "Take {} files",
-        &["Pegar 1 arquivo", "Pegar {} arquivos"],
+        &["Pegar {0} arquivo", "Pegar {} arquivos"],
     ),
     (
         "{} media file was not found: {}.",
