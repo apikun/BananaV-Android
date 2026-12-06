@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BananaV on Android: the system's NativeActivity runs the Rust
+     library (libbananav.so, `android_main` in apps/bananav). MainActivity
+     asks for the permissions first, then starts it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The user's media (projects, videos, music, pictures) read in place
+         on the shared storage. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Older systems (before 13) read media with these. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <!-- Recording (Transport › Record) and the computer's sound capture. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The Internet: the MCP server for AI agents, and updates' checks. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/BananaVTheme"
+        android:hasCode="true"
+        android:allowBackup="true"
+        android:supportsRtl="true"
+        android:hardwareAccelerated="true">
+
+        <!-- The editor takes the whole screen and every kind of fold,
+             and does not start again when the keyboard folds out (the
+             interface handles the room it gets). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|smallestScreenSize"
+            android:resizeableActivity="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A project opened with BananaV from the system's file
+                 manager opens here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- The editor itself: the system starts it with libbananav.so's
+             android_main (the lib_name meta-data names the library). -->
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|smallestScreenSize"
+            android:resizeableActivity="true"
+            android:theme="@style/BananaVTheme">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="bananav" />
+        </activity>
+    </application>
+</manifest>

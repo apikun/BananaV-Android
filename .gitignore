@@ -1,6 +1,7 @@
 /target
-/test-media/generated
-*.bvproj.bak
-# Reference material of other programs, kept on the computer of whoever
-# studies them, never committed (AGENTS.md, "Clean-room code").
-/local-reference/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.apk.idsig

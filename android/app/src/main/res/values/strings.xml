@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BananaV</string>
+    <string name="app_running">BananaV is working.</string>
+</resources>

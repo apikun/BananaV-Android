@@ -9,7 +9,7 @@
 <h1 align="center">BananaV</h1>
 
 <p align="center">
-  <strong>A free and open-source video editor for Windows, macOS and Linux, written in Rust.</strong>
+  <strong>A free and open-source video editor for Windows, macOS, Linux and Android, written in Rust.</strong>
 </p>
 
 <p align="center">
@@ -63,6 +63,7 @@ Get the latest version from the
 | Windows, without installing | `BananaV-…-windows-x64.zip`, `…-windows-arm64.zip` | Unzip and run `BananaV.exe`. |
 | Linux, glibc 2.35 or newer (x64, ARM64) | `BananaV-…-linux-x64.AppImage`, `…-linux-arm64.AppImage` | `chmod +x` the AppImage and run it. |
 | macOS 11 or later (Apple's chips and Intel, one app) — **experimental** | `BananaV-…-macos-universal.dmg` | Open the disk image and drag BananaV into Applications. If macOS stops it the first time, open it anyway from System Settings › Privacy & Security. Not yet tried on our own Macs: tell us what works and what does not. |
+| Android 8 or later (arm64-v8a, x86_64) — **experimental** | `BananaV-android.apk` (CI's artifact) | Open the APK and install it; the interface is the desktop's, on the touch screen. See [docs/ANDROID.md](docs/ANDROID.md) for what the phone leaves out. |
 
 You need a graphics card with Direct3D 12, Vulkan or OpenGL. The builds are not
 signed yet: if Windows warns you, choose **More info**, then **Run anyway**. Each
@@ -133,13 +134,16 @@ cargo run --release -p bananav
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the details for Windows and Linux and
-the checks every change passes (`cargo xtask ci`).
+the checks every change passes (`cargo xtask ci`). Android's app builds
+with cargo-ndk and Gradle, and checks without either:
+[docs/ANDROID.md](docs/ANDROID.md) has the commands.
 
 ### Repository layout
 
 | Folder | What is there |
 |---|---|
 | `apps/bananav` | The application |
+| `android/` | The Android app (Gradle): the permissions, the NativeActivity, the icons |
 | `apps/ofx-bundle` | BananaV's effects as `BananaV.ofx`, for other OpenFX hosts |
 | `crates/core` | Time in ticks (254,016,000,000 per second), rates, frames |
 | `crates/timeline` | The project model, editing, undo, interchange |
