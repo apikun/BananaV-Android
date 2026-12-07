@@ -26,6 +26,7 @@
         android:hasCode="true"
         android:allowBackup="true"
         android:supportsRtl="true"
+        android:requestLegacyExternalStorage="true"
         android:hardwareAccelerated="true">
 
         <!-- The editor takes the whole screen and every kind of fold,

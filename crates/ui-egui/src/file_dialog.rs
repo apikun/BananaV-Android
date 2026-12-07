@@ -332,25 +332,41 @@ mod picker {
     /// `several` whether more than one may come back. `false` when it
     /// could not be asked, and BananaV's own dialog takes over.
     pub(super) fn launch(mimes: &[String], several: bool) -> bool {
-        let state = ndk_context::android_context();
-        if state.vm().is_null() || state.context().is_null() {
+        let Some(app) = crate::android_app() else {
+            return false;
+        };
+        let vm_raw = app.vm_as_ptr();
+        // The activity: the instance the window library keeps (its
+        // ANativeActivity's "clazz", the misnomer the NDK gives the
+        // instance reference) — the EditorActivity itself, whose `pick`
+        // this calls. ndk_context's context is the *Application*, and a
+        // pick asked of it finds no method.
+        let activity_raw = app.activity_as_ptr();
+        if vm_raw.is_null() || activity_raw.is_null() {
             return false;
         }
         // SAFETY: the virtual machine and the activity are the system's
         // own, alive for as long as the program is.
-        let vm = unsafe { jni::JavaVM::from_raw(state.vm().cast()) };
+        let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
         vm.attach_current_thread(|env| -> Result<(), jni::errors::Error> {
-            // SAFETY: the context is the activity this program runs in, a
-            // global reference the window library keeps.
-            let activity = unsafe { jni::objects::JObject::from_raw(env, state.context().cast()) };
+            // A leftover exception would refuse this call.
+            env.exception_clear();
+            // SAFETY: the activity instance the window library keeps.
+            let activity = unsafe { jni::objects::JObject::from_raw(env, activity_raw.cast()) };
             let mimes_j = env.new_string(mimes.join(","))?;
             let args = [jni::JValue::from(&mimes_j), jni::JValue::Bool(several)];
-            env.call_method(
+            let asked = env.call_method(
                 &activity,
                 jni_str!("pick"),
                 jni_sig!("(Ljava/lang/String;Z)V"),
                 &args,
-            )?;
+            );
+            if asked.is_err() {
+                // The exception the call left would poison every later
+                // JNI call on this thread.
+                env.exception_clear();
+            }
+            asked?;
             Ok(())
         })
         .is_ok()
@@ -374,6 +390,8 @@ mod picker {
         uris: jni::objects::JObjectArray<'caller>,
     ) {
         let _ = unowned_env.with_env(|env| {
+            // A leftover exception would refuse these calls.
+            env.exception_clear();
             let mut out = Vec::new();
             let len = uris.len(env).unwrap_or(0);
             for i in 0..len {
@@ -389,6 +407,7 @@ mod picker {
                 *a = Some(out);
             }
             bv_platform::wake();
+            env.exception_clear();
             Ok::<(), jni::errors::Error>(())
         });
     }
@@ -397,89 +416,108 @@ mod picker {
     /// name: the editor's readers take paths, and a `content://` address
     /// has none. The copy goes to the app's cache's "picked" folder.
     pub(super) fn copy_uri(uri: &str, index: usize) -> Option<PathBuf> {
-        let state = ndk_context::android_context();
-        if state.vm().is_null() || state.context().is_null() {
+        let app = crate::android_app()?;
+        let vm_raw = app.vm_as_ptr();
+        let activity_raw = app.activity_as_ptr();
+        if vm_raw.is_null() || activity_raw.is_null() {
             return None;
         }
         // SAFETY: the virtual machine and the activity are the system's
-        // own.
-        let vm = unsafe { jni::JavaVM::from_raw(state.vm().cast()) };
-        vm.attach_current_thread(|env| -> Result<Option<PathBuf>, jni::errors::Error> {
-            // SAFETY: as above, the activity this program runs in.
-            let activity = unsafe { jni::objects::JObject::from_raw(env, state.context().cast()) };
-            let uri_obj = uri_of(env, uri)?;
-            let resolver = env
-                .call_method(
-                    &activity,
-                    jni_str!("getContentResolver"),
-                    jni_sig!("()Landroid/content/ContentResolver;"),
-                    &[],
-                )?
-                .l()?;
-            let r_j = env.new_string("r")?;
-            let pfd = env
-                .call_method(
-                    &resolver,
-                    jni_str!("openFileDescriptor"),
-                    jni_sig!(
-                        "(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;"
-                    ),
-                    &[jni::JValue::from(&uri_obj), jni::JValue::from(&r_j)],
-                )?
-                .l()?;
-            let fd = env
-                .call_method(&pfd, jni_str!("getFd"), jni_sig!("()I"), &[])?
-                .i()?;
-            // The descriptor is the parcel's; ours is a copy of it,
-            // closed when the reading is done (the file's own drop).
-            // SAFETY: a descriptor number the system just handed out.
-            let mut source = unsafe { std::fs::File::from_raw_fd(libc::dup(fd)) };
-            let name =
-                display_name(env, &resolver, &uri_obj).unwrap_or_else(|| format!("picked-{index}"));
-            let dir = PathBuf::from(
-                std::env::var("XDG_CACHE_HOME").unwrap_or_else(|_| "/data/local/tmp".into()),
-            )
-            .join("picked");
-            if std::fs::create_dir_all(&dir).is_err() {
-                return Ok(None);
+        // own, alive for as long as the program is.
+        let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
+        let copied = vm.attach_current_thread(|env| {
+            let outcome = copy_one(env, activity_raw, uri, index);
+            // An exception a failed call left would refuse every later
+            // JNI call on this thread — the editor runs on it.
+            if outcome.is_err() {
+                env.exception_clear();
             }
-            let clean: String = name
-                .chars()
-                .map(|c| {
-                    if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ' ') {
-                        c
-                    } else {
-                        '_'
-                    }
-                })
-                .collect();
-            let mut target = dir.join(&clean);
-            let mut n = 2;
-            while target.exists() {
-                let stem = target
-                    .file_stem()
-                    .map_or(String::new(), |s| s.to_string_lossy().into_owned());
-                let ext = target
-                    .extension()
-                    .map_or(String::new(), |s| s.to_string_lossy().into_owned());
-                let renamed = if ext.is_empty() {
-                    format!("{stem}-{n}")
+            outcome
+        });
+        copied.ok().flatten()
+    }
+
+    /// One document's copy, the body of [`copy_uri`] (every failing call
+    /// here leaves the exception for the caller to clear).
+    fn copy_one<'local>(
+        env: &mut jni::Env<'local>,
+        activity_raw: *mut std::ffi::c_void,
+        uri: &str,
+        index: usize,
+    ) -> Result<Option<PathBuf>, jni::errors::Error> {
+        // SAFETY: the activity instance the window library keeps.
+        let activity = unsafe { jni::objects::JObject::from_raw(env, activity_raw.cast()) };
+        let uri_obj = uri_of(env, uri)?;
+        let resolver = env
+            .call_method(
+                &activity,
+                jni_str!("getContentResolver"),
+                jni_sig!("()Landroid/content/ContentResolver;"),
+                &[],
+            )?
+            .l()?;
+        let r_j = env.new_string("r")?;
+        let pfd = env
+            .call_method(
+                &resolver,
+                jni_str!("openFileDescriptor"),
+                jni_sig!("(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;"),
+                &[jni::JValue::from(&uri_obj), jni::JValue::from(&r_j)],
+            )?
+            .l()?;
+        let fd = env
+            .call_method(&pfd, jni_str!("getFd"), jni_sig!("()I"), &[])?
+            .i()?;
+        // The descriptor is the parcel's; ours is a copy of it, closed
+        // when the reading is done (the file's own drop).
+        // SAFETY: a descriptor number the system just handed out.
+        let mut source = unsafe { std::fs::File::from_raw_fd(libc::dup(fd)) };
+        // The document's name, if the media store tells one; the calls
+        // past here are the file system's, so a leftover exception does
+        // no harm (the caller clears it).
+        let name =
+            display_name(env, &resolver, &uri_obj).unwrap_or_else(|_| format!("picked-{index}"));
+        let dir = PathBuf::from(
+            std::env::var("XDG_CACHE_HOME").unwrap_or_else(|_| "/data/local/tmp".into()),
+        )
+        .join("picked");
+        if std::fs::create_dir_all(&dir).is_err() {
+            return Ok(None);
+        }
+        let clean: String = name
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ' ') {
+                    c
                 } else {
-                    format!("{stem}-{n}.{ext}")
-                };
-                target = dir.join(renamed);
-                n += 1;
-            }
-            let Ok(mut out) = std::fs::File::create(&target) else {
-                return Ok(None);
+                    '_'
+                }
+            })
+            .collect();
+        let mut target = dir.join(&clean);
+        let mut n = 2;
+        while target.exists() {
+            let stem = target
+                .file_stem()
+                .map_or(String::new(), |s| s.to_string_lossy().into_owned());
+            let ext = target
+                .extension()
+                .map_or(String::new(), |s| s.to_string_lossy().into_owned());
+            let renamed = if ext.is_empty() {
+                format!("{stem}-{n}")
+            } else {
+                format!("{stem}-{n}.{ext}")
             };
-            if std::io::copy(&mut source, &mut out).is_err() {
-                return Ok(None);
-            }
-            Ok(Some(target))
-        })
-        .ok()
-        .flatten()
+            target = dir.join(renamed);
+            n += 1;
+        }
+        let Ok(mut out) = std::fs::File::create(&target) else {
+            return Ok(None);
+        };
+        if std::io::copy(&mut source, &mut out).is_err() {
+            return Ok(None);
+        }
+        Ok(Some(target))
     }
 
     /// The document's name, as the system's media store knows it.
@@ -487,11 +525,9 @@ mod picker {
         env: &mut jni::Env<'local>,
         resolver: &jni::objects::JObject<'local>,
         uri_obj: &jni::objects::JObject<'local>,
-    ) -> Option<String> {
-        let col = env.new_string("_display_name").ok()?;
-        let columns = env
-            .new_object_array(1, jni_str!("java/lang/String"), &col)
-            .ok()?;
+    ) -> Result<String, jni::errors::Error> {
+        let col = env.new_string("_display_name")?;
+        let columns = env.new_object_array(1, jni_str!("java/lang/String"), &col)?;
         let null = jni::objects::JObject::null();
         let cursor = env
             .call_method(
@@ -505,17 +541,13 @@ mod picker {
                     jni::JValue::from(&null),
                     jni::JValue::from(&null),
                 ],
-            )
-            .ok()?
-            .l()
-            .ok()?;
+            )?
+            .l()?;
         if !env
-            .call_method(&cursor, jni_str!("moveToFirst"), jni_sig!("()Z"), &[])
-            .ok()?
-            .z()
-            .ok()?
+            .call_method(&cursor, jni_str!("moveToFirst"), jni_sig!("()Z"), &[])?
+            .z()?
         {
-            return None;
+            return Err(jni::errors::Error::JniCall(jni::errors::JniError::Unknown));
         }
         let name = env
             .call_method(
@@ -523,15 +555,11 @@ mod picker {
                 jni_str!("getString"),
                 jni_sig!("(I)Ljava/lang/String;"),
                 &[jni::JValue::Int(0)],
-            )
-            .ok()?
-            .l()
-            .ok()?;
+            )?
+            .l()?;
         let _ = env.call_method(&cursor, jni_str!("close"), jni_sig!("()V"), &[]);
-        let Ok(named) = env.cast_local::<jni::objects::JString<'_>>(name) else {
-            return None;
-        };
-        Some(named.to_string())
+        let named = env.cast_local::<jni::objects::JString<'_>>(name)?;
+        Ok(named.to_string())
     }
 }
 

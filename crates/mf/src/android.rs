@@ -85,6 +85,14 @@ unsafe extern "C" {
         extractor: *mut AMediaExtractor,
         location: *const c_char,
     ) -> media_status_t;
+    /// The descriptor way: `offset` and `length` name the file's range
+    /// (off64_t is 64 bits wide here).
+    fn AMediaExtractor_setDataSourceFd(
+        extractor: *mut AMediaExtractor,
+        fd: std::ffi::c_int,
+        offset: i64,
+        length: i64,
+    ) -> media_status_t;
     fn AMediaExtractor_getTrackCount(extractor: *mut AMediaExtractor) -> usize;
     fn AMediaExtractor_getTrackFormat(
         extractor: *mut AMediaExtractor,
@@ -191,6 +199,10 @@ impl Drop for TrackFormat {
 /// An open file's extractor, deleted when it goes out of scope.
 struct Extractor {
     extractor: *mut AMediaExtractor,
+    /// The file the extractor reads, when it was opened by descriptor
+    /// (the descriptor stays ours, and the extractor reads through it
+    /// for as long as it lives — the field is only kept, never read).
+    _file: Option<std::fs::File>,
 }
 
 // SAFETY: the handle is used from the reader's thread alone, as Media
@@ -203,17 +215,41 @@ impl Extractor {
         if extractor.is_null() {
             return Err(Error::Android("the extractor could not be made".into()));
         }
-        let extractor = Extractor { extractor };
+        // The descriptor way first: the program opens the file itself
+        // (the same access every other reader takes) and hands the
+        // descriptor over — the one way every device agrees on. A
+        // computer of paths can fail on shared storage (Android 10's
+        // rules) or on files a maker's libraries sniff badly.
+        let file = std::fs::File::open(path).ok();
+        if let Some(f) = &file {
+            let length = f.metadata().map_or(0, |m| m.len() as i64);
+            use std::os::fd::AsRawFd;
+            let status =
+                unsafe { AMediaExtractor_setDataSourceFd(extractor, f.as_raw_fd(), 0, length) };
+            if status == 0 {
+                return Ok(Extractor {
+                    extractor,
+                    _file: file,
+                });
+            }
+        }
+        // The path way, then: some containers only it sniffs (and some
+        // files it alone reaches).
         let Ok(source) = std::ffi::CString::new(path) else {
+            unsafe { AMediaExtractor_delete(extractor) };
             return Err(Error::Android("a path may not hold a NUL".into()));
         };
-        let status = unsafe { AMediaExtractor_setDataSource(extractor.extractor, source.as_ptr()) };
+        let status = unsafe { AMediaExtractor_setDataSource(extractor, source.as_ptr()) };
         if status != 0 {
+            unsafe { AMediaExtractor_delete(extractor) };
             return Err(Error::Android(format!(
                 "the file's container is not understood ({status})"
             )));
         }
-        Ok(extractor)
+        Ok(Extractor {
+            extractor,
+            _file: None,
+        })
     }
 
     fn track_count(&self) -> usize {

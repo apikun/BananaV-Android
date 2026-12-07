@@ -146,7 +146,7 @@ pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
 /// The app the activity started BananaV with (Android only: eframe asks
 /// for it in the window's options).
 #[cfg(target_os = "android")]
-fn android_app() -> Option<winit::platform::android::activity::AndroidApp> {
+pub(crate) fn android_app() -> Option<winit::platform::android::activity::AndroidApp> {
     ANDROID_APP.get().cloned()
 }
 

@@ -4,6 +4,28 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.3 — 2026-12-07
+
+For Android (arm64-v8a and x86_64), on top of 0.4.2: the system's
+picker actually opens now, and the files a phone's storage keeps are
+read through their descriptors.
+
+### Fixes
+
+- **The system's picker opens**: 0.4.2 asked the *Application* for the
+  picker (a call that finds no method there), so BananaV's own dialog
+  answered every ask instead. The ask now goes to the activity itself —
+  the instance the window library keeps — and an exception a failed
+  call leaves is cleared, where before it could refuse every later
+  JNI call on the editor's thread.
+- **Files from the phone's storage open**: the extractor takes the
+  file by descriptor first (the program opens it, as every reader
+  does) instead of by path, which some devices' libraries answer
+  "not understood" (-10002) to; the path remains as the second way.
+- Android 10's storage rules ask for the legacy flag
+  (`android:requestLegacyExternalStorage`), granted in the manifest,
+  for the paths BananaV's own dialog hands over.
+
 ## 0.4.2 — 2026-12-06
 
 For Android (arm64-v8a and x86_64), on top of 0.4.1.
