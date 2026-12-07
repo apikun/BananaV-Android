@@ -9,7 +9,7 @@
 <h1 align="center">BananaV</h1>
 
 <p align="center">
-  <strong>A free and open-source video editor for Windows, macOS, Linux and Android, written in Rust.</strong>
+  <strong>A free and open-source video editor for Android, written in Rust.</strong>
 </p>
 
 <p align="center">
