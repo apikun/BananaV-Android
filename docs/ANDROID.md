@@ -33,6 +33,14 @@ Everything of the editor itself:
   own MediaCodec encoders (see `crates/mf/src/mediacodec.rs`), muxed by
   BananaV's MP4 writer as on every other system; ProRes `.mov`, image
   sequences and audio files from BananaV's own encoders as well.
+- **Opening media from the phone**: the system's decoders through
+  MediaCodec (`crates/mf/src/android.rs`) — MP4 and MOV with H.264, HEVC
+  or AV1 and AAC sound are probed, decoded and played, phone footage
+  included. Files are picked with the system's own picker (the media
+  picker among them) through the activity, and the picked documents are
+  copied into the app's storage, where the editor reads them as ordinary
+  paths; folder picks and saves stay with the dialog of BananaV's own
+  (the system hands back no paths to write to).
 - The command line and the MCP server for AI agents, in the same process
   (no window on the side — `bananav`'s arguments arrive the same way).
 
@@ -43,16 +51,15 @@ feature answers `Unavailable` or stays desktop-only. Nothing crashes:
 the interface says what cannot be done, as it does on a computer without
 the hardware.
 
-- **The system's decoders** (H.264, HEVC, AV1, AAC, MP3; MP4/MOV/KMV/AVI
-  through them): on the desktop these come from Media Foundation or
-  FFmpeg. Android has MediaCodec, and BananaV uses it for **encoding**
-  (rendering to MP4 works, hardware-encoded); decoding is yet to come —
-  the build is made with `--cfg bv_no_ffmpeg`, as a Linux build without
-  FFmpeg is. Phone footage (H.264/AAC) does not open yet; ProRes and the
-  rest of BananaV's own formats above do. A MediaCodec *decoder* is the
-  first thing the roadmap should take (the encoder's shape shows the
-  way: see `crates/mf/src/mediacodec.rs` and `crates/mf`'s structure —
-  the platform backends are separate).
+- **The desktop file dialogs** (`rfd`): the system has no desktop-style
+  dialog a program may open; the system's picker and BananaV's own take
+  their place (see above).
+- **Wider decoding** (WMV, MPEG program streams, MKV, AVI, AC-3, MP3 and
+  friends): MediaCodec reads what a phone reads — MP4/MOV with H.264,
+  HEVC or AV1 and AAC —; the rest answers Unavailable, as a computer
+  without FFmpeg does. The build is made with `--cfg bv_no_ffmpeg`, as a
+  Linux build without FFmpeg is. ProRes and the rest of BananaV's own
+  formats work throughout.
 - **Disc burning** (DVD, Video CD, audio CD): no drive to burn to.
   `bv-platform::disc` answers without burners, as on a computer without
   one.

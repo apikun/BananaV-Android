@@ -269,7 +269,271 @@ fn ask(_app: &mut BananaApp, kind: Kind, d: FileDialog) -> Answer {
     }
 }
 
-// ---- Android: BananaV's own dialog ----------------------------------------
+// ---- Android: the system's picker ------------------------------------------
+
+/// The system's picker, asked through the activity and answered through
+/// JNI. Everything here runs on the interface's own thread.
+#[cfg(target_os = "android")]
+#[allow(unsafe_code)]
+mod picker {
+    use std::os::fd::FromRawFd;
+    use std::path::PathBuf;
+
+    use super::FileDialog;
+    use jni::{jni_sig, jni_str};
+
+    /// The kinds of files the ask's filters name, as the picker's mime
+    /// types take them ("video/*" and friends; anything the map misses
+    /// shows everything).
+    pub(super) fn mimes_of(spec: &FileDialog) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for (_, exts) in &spec.filters {
+            for e in exts {
+                let m = match e.to_ascii_lowercase().as_str() {
+                    "mp4" | "m4v" | "3gp" | "3gpp" | "3g2" | "mkv" | "webm" | "avi" | "wmv"
+                    | "flv" | "ts" | "m2ts" | "kmv" | "amv" => "video/*",
+                    "mov" => "video/quicktime",
+                    "wav" | "w64" | "aif" | "aiff" | "flac" | "mp3" | "m4a" | "aac" | "ogg"
+                    | "opus" | "ac3" | "amr" => "audio/*",
+                    "png" | "jpg" | "jpeg" | "tif" | "tiff" | "bmp" | "webp" | "gif" | "heic"
+                    | "avif" | "dpx" | "exr" => "image/*",
+                    _ => "*/*",
+                };
+                if !out.iter().any(|known| known == m) {
+                    out.push(m.into());
+                }
+            }
+        }
+        if out.is_empty() {
+            out.push("*/*".into());
+        }
+        out
+    }
+
+    /// The `content://` address of a pick, as the system's Uri object.
+    fn uri_of<'local>(
+        env: &mut jni::Env<'local>,
+        uri: &str,
+    ) -> jni::errors::Result<jni::objects::JObject<'local>> {
+        let uri_j = env.new_string(uri)?;
+        let uri_obj = env
+            .call_static_method(
+                jni_str!("android/net/Uri"),
+                jni_str!("parse"),
+                jni_sig!("(Ljava/lang/String;)Landroid/net/Uri;"),
+                &[jni::JValue::from(&uri_j)],
+            )?
+            .l()?;
+        Ok(uri_obj)
+    }
+
+    /// Asks the activity to open the system's picker of documents (the
+    /// media picker among them): `mimes` are the kinds of files to show,
+    /// `several` whether more than one may come back. `false` when it
+    /// could not be asked, and BananaV's own dialog takes over.
+    pub(super) fn launch(mimes: &[String], several: bool) -> bool {
+        let state = ndk_context::android_context();
+        if state.vm().is_null() || state.context().is_null() {
+            return false;
+        }
+        // SAFETY: the virtual machine and the activity are the system's
+        // own, alive for as long as the program is.
+        let vm = unsafe { jni::JavaVM::from_raw(state.vm().cast()) };
+        vm.attach_current_thread(|env| -> Result<(), jni::errors::Error> {
+            // SAFETY: the context is the activity this program runs in, a
+            // global reference the window library keeps.
+            let activity = unsafe { jni::objects::JObject::from_raw(env, state.context().cast()) };
+            let mimes_j = env.new_string(mimes.join(","))?;
+            let args = [jni::JValue::from(&mimes_j), jni::JValue::Bool(several)];
+            env.call_method(
+                &activity,
+                jni_str!("pick"),
+                jni_sig!("(Ljava/lang/String;Z)V"),
+                &args,
+            )?;
+            Ok(())
+        })
+        .is_ok()
+    }
+
+    /// The picker's answer, read once: the content addresses of the
+    /// documents picked (an empty list when it was cancelled), or `None`
+    /// while the picker is still open.
+    pub(super) fn take_picked() -> Option<Vec<String>> {
+        ANSWER.lock().ok()?.take()
+    }
+
+    static ANSWER: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
+
+    /// The activity's answer to the picker, arriving through JNI from the
+    /// system (`EditorActivity.onActivityResult`).
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_acasoq_bananav_EditorActivity_nativePicked<'caller>(
+        mut unowned_env: jni::EnvUnowned<'caller>,
+        _class: jni::objects::JClass<'caller>,
+        uris: jni::objects::JObjectArray<'caller>,
+    ) {
+        let _ = unowned_env.with_env(|env| {
+            let mut out = Vec::new();
+            let len = uris.len(env).unwrap_or(0);
+            for i in 0..len {
+                let Ok(o) = uris.get_element(env, i) else {
+                    continue;
+                };
+                let Ok(string) = env.cast_local::<jni::objects::JString<'_>>(o) else {
+                    continue;
+                };
+                out.push(string.to_string());
+            }
+            if let Ok(mut a) = ANSWER.lock() {
+                *a = Some(out);
+            }
+            bv_platform::wake();
+            Ok::<(), jni::errors::Error>(())
+        });
+    }
+
+    /// Copies a picked document into the app's own storage, keeping its
+    /// name: the editor's readers take paths, and a `content://` address
+    /// has none. The copy goes to the app's cache's "picked" folder.
+    pub(super) fn copy_uri(uri: &str, index: usize) -> Option<PathBuf> {
+        let state = ndk_context::android_context();
+        if state.vm().is_null() || state.context().is_null() {
+            return None;
+        }
+        // SAFETY: the virtual machine and the activity are the system's
+        // own.
+        let vm = unsafe { jni::JavaVM::from_raw(state.vm().cast()) };
+        vm.attach_current_thread(|env| -> Result<Option<PathBuf>, jni::errors::Error> {
+            // SAFETY: as above, the activity this program runs in.
+            let activity = unsafe { jni::objects::JObject::from_raw(env, state.context().cast()) };
+            let uri_obj = uri_of(env, uri)?;
+            let resolver = env
+                .call_method(
+                    &activity,
+                    jni_str!("getContentResolver"),
+                    jni_sig!("()Landroid/content/ContentResolver;"),
+                    &[],
+                )?
+                .l()?;
+            let r_j = env.new_string("r")?;
+            let pfd = env
+                .call_method(
+                    &resolver,
+                    jni_str!("openFileDescriptor"),
+                    jni_sig!(
+                        "(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;"
+                    ),
+                    &[jni::JValue::from(&uri_obj), jni::JValue::from(&r_j)],
+                )?
+                .l()?;
+            let fd = env
+                .call_method(&pfd, jni_str!("getFd"), jni_sig!("()I"), &[])?
+                .i()?;
+            // The descriptor is the parcel's; ours is a copy of it,
+            // closed when the reading is done (the file's own drop).
+            // SAFETY: a descriptor number the system just handed out.
+            let mut source = unsafe { std::fs::File::from_raw_fd(libc::dup(fd)) };
+            let name =
+                display_name(env, &resolver, &uri_obj).unwrap_or_else(|| format!("picked-{index}"));
+            let dir = PathBuf::from(
+                std::env::var("XDG_CACHE_HOME").unwrap_or_else(|_| "/data/local/tmp".into()),
+            )
+            .join("picked");
+            if std::fs::create_dir_all(&dir).is_err() {
+                return Ok(None);
+            }
+            let clean: String = name
+                .chars()
+                .map(|c| {
+                    if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ' ') {
+                        c
+                    } else {
+                        '_'
+                    }
+                })
+                .collect();
+            let mut target = dir.join(&clean);
+            let mut n = 2;
+            while target.exists() {
+                let stem = target
+                    .file_stem()
+                    .map_or(String::new(), |s| s.to_string_lossy().into_owned());
+                let ext = target
+                    .extension()
+                    .map_or(String::new(), |s| s.to_string_lossy().into_owned());
+                let renamed = if ext.is_empty() {
+                    format!("{stem}-{n}")
+                } else {
+                    format!("{stem}-{n}.{ext}")
+                };
+                target = dir.join(renamed);
+                n += 1;
+            }
+            let Ok(mut out) = std::fs::File::create(&target) else {
+                return Ok(None);
+            };
+            if std::io::copy(&mut source, &mut out).is_err() {
+                return Ok(None);
+            }
+            Ok(Some(target))
+        })
+        .ok()
+        .flatten()
+    }
+
+    /// The document's name, as the system's media store knows it.
+    fn display_name<'local>(
+        env: &mut jni::Env<'local>,
+        resolver: &jni::objects::JObject<'local>,
+        uri_obj: &jni::objects::JObject<'local>,
+    ) -> Option<String> {
+        let col = env.new_string("_display_name").ok()?;
+        let columns = env
+            .new_object_array(1, jni_str!("java/lang/String"), &col)
+            .ok()?;
+        let null = jni::objects::JObject::null();
+        let cursor = env
+            .call_method(
+                resolver,
+                jni_str!("query"),
+                jni_sig!("(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;"),
+                &[
+                    jni::JValue::from(uri_obj),
+                    jni::JValue::from(&columns),
+                    jni::JValue::from(&null),
+                    jni::JValue::from(&null),
+                    jni::JValue::from(&null),
+                ],
+            )
+            .ok()?
+            .l()
+            .ok()?;
+        if !env
+            .call_method(&cursor, jni_str!("moveToFirst"), jni_sig!("()Z"), &[])
+            .ok()?
+            .z()
+            .ok()?
+        {
+            return None;
+        }
+        let name = env
+            .call_method(
+                &cursor,
+                jni_str!("getString"),
+                jni_sig!("(I)Ljava/lang/String;"),
+                &[jni::JValue::Int(0)],
+            )
+            .ok()?
+            .l()
+            .ok()?;
+        let _ = env.call_method(&cursor, jni_str!("close"), jni_sig!("()V"), &[]);
+        let Ok(named) = env.cast_local::<jni::objects::JString<'_>>(name) else {
+            return None;
+        };
+        Some(named.to_string())
+    }
+}
 
 /// The work a dialog's answer carries: the app, and the files picked (an
 /// empty list when cancelled).
@@ -289,6 +553,10 @@ pub struct FilePick {
     tag: Option<String>,
     /// Where the answer goes.
     run: Option<FileWork>,
+    /// Android: the system's picker is on its way (the media picker,
+    /// over the editor); nothing is drawn here until it answers.
+    #[cfg(target_os = "android")]
+    system: bool,
     /// The folder whose entries are listed.
     dir: PathBuf,
     /// The folder's entries (folders first), read again when `dirty`.
@@ -330,12 +598,24 @@ impl FilePick {
             .filter(|p| p.is_dir())
             .or_else(start_dir)
             .unwrap_or_else(|| PathBuf::from("/"));
+        // The asks for files go to the system's picker (the media picker
+        // among them); folders and saves stay with the dialog of
+        // BananaV's own, for the system hands back no paths to write to.
+        #[cfg(target_os = "android")]
+        let system = match kind {
+            Kind::File | Kind::Files => {
+                picker::launch(&picker::mimes_of(&spec), kind == Kind::Files)
+            }
+            _ => false,
+        };
         Self {
             name: spec.file_name.clone().unwrap_or_default(),
             spec,
             kind,
             tag: None,
             run: None,
+            #[cfg(target_os = "android")]
+            system,
             dir,
             entries: Vec::new(),
             dirty: true,
@@ -451,6 +731,12 @@ impl FilePick {
 
     /// Shows the dialog; false once it closed (its answer ran).
     pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+        // The system's picker is over the editor: it draws itself, and
+        // the answer is copied in and delivered when it comes.
+        #[cfg(target_os = "android")]
+        if self.system {
+            return self.show_system(app);
+        }
         if self.dirty {
             self.read_entries();
         }
@@ -631,6 +917,33 @@ impl FilePick {
             return false;
         }
         true
+    }
+
+    /// The system's picker's wait and answer: nothing is drawn while the
+    /// user is in it (it covers the editor), and the documents it hands
+    /// back are copied into the app's storage, to be delivered as the
+    /// paths the editor reads everywhere.
+    #[cfg(target_os = "android")]
+    fn show_system(&mut self, app: &mut BananaApp) -> bool {
+        let Some(picked) = picker::take_picked() else {
+            // Still in the system's picker.
+            return true;
+        };
+        let mut paths = Vec::new();
+        for (i, uri) in picked.iter().enumerate() {
+            if let Some(p) = picker::copy_uri(uri, i) {
+                paths.push(p);
+            }
+        }
+        // The fallback state (the picker could not be asked): the dialog
+        // of BananaV's own takes over on the next frame.
+        self.system = false;
+        if let Some(tag) = self.tag.clone() {
+            app.dialogs.file_answers.push((tag, paths));
+        } else if let Some(run) = self.run.take() {
+            run(app, paths);
+        }
+        false
     }
 }
 

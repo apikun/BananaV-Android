@@ -4,6 +4,39 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.2 — 2026-12-06
+
+For Android (arm64-v8a and x86_64), on top of 0.4.1.
+
+### Highlights
+
+- **Phone footage opens**: the phone's own MediaCodec decoders — fed by
+  the system's MediaExtractor — read MP4 and MOV with H.264, HEVC or AV1
+  video and AAC sound, the recordings a phone makes. They are probed,
+  decoded and played like any media the desktop's system codecs read,
+  seeking through the keyframes as the timeline asks. Wider containers
+  and codecs (WMV, MKV, AVI, AC-3, MP3 and friends) are still to come.
+- **The system's picker**: asks for files open the system's own picker
+  (the media picker among them) through the activity, instead of the
+  dialog of BananaV's own; the picked documents are copied into the
+  app's storage and handed to the editor as ordinary paths, so every
+  reader works as it does. Folder picks and saves stay with BananaV's
+  dialog — the system's picker hands back no paths to write to — and it
+  takes over when the system picker cannot be asked.
+
+### Everything that changed
+
+- The decoders (`crates/mf/src/android.rs`): MediaExtractor demuxes the
+  file, MediaCodec decodes its pictures and sound, and the output goes
+  through the same `probe`, `VideoDecoder`, `AudioDecoder` and
+  `PacketReader` surface the desktop's Media Foundation and FFmpeg
+  implement — imports, thumbnails, playback and smart rendering all
+  reach them without changes.
+- The picker (`crates/ui-egui/src/file_dialog.rs`, `EditorActivity`):
+  the activity launches `ACTION_OPEN_DOCUMENT` with the ask's kinds of
+  files (one document or several), and its answers are copied into the
+  app's storage under the documents' own names.
+
 ## 0.4.1 — 2026-12-06
 
 For Android (arm64-v8a and x86_64), on top of the port of 0.4.0.

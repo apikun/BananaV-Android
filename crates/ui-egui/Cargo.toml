@@ -45,6 +45,11 @@ eframe = { version = "0.36", default-features = false, features = ["wgpu", "defa
 # The window library itself, for the activity's app (eframe takes it in
 # its window options; the type comes from winit's own Android module).
 winit = { version = "0.30", default-features = false, features = ["android-native-activity"] }
+# The system's picker of files (the media picker) through the activity
+# (JNI), and the picked documents copied into the app's storage.
+jni = "0.22"
+ndk-context = "0.1"
+libc = "0.2"
 
 [lints]
 workspace = true

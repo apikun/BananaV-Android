@@ -450,9 +450,9 @@ pub fn set_wake(wake: impl Fn() + Send + Sync + 'static) {
     let _ = WAKE.set(Box::new(wake));
 }
 
-/// Wakes the interface up (the system asked something of it).
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn wake() {
+/// Wakes the interface up (the system asked something of it — Android's
+/// picker answering, macOS's events).
+pub fn wake() {
     if let Some(w) = WAKE.get() {
         w();
     }

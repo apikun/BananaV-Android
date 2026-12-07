@@ -14,6 +14,7 @@
 
 #[cfg(not(any(
     windows,
+    target_os = "android",
     all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
 )))]
 use bv_core::AudioBuffer;
@@ -604,6 +605,15 @@ mod mediacodec;
 #[cfg(target_os = "android")]
 pub use mediacodec::{AudioEncoder, VideoEncoder, encoders};
 
+// The phone's decoders (and its probe): MediaExtractor demuxes, MediaCodec
+// decodes — see android.rs.
+#[cfg(target_os = "android")]
+#[allow(unsafe_code)]
+mod android;
+
+#[cfg(target_os = "android")]
+pub use android::{AudioDecoder, PacketReader, VideoDecoder, probe};
+
 /// Every encoder of the system: none without a media framework.
 #[cfg(not(any(
     windows,
@@ -636,6 +646,7 @@ pub fn read_still(_path: &str) -> Result<Still> {
 
 #[cfg(not(any(
     windows,
+    target_os = "android",
     all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
 )))]
 mod imp_stub {
@@ -843,8 +854,3 @@ pub use asf_stub::AsfWriter;
     all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
 )))]
 pub use imp_stub::{AudioDecoder, AudioEncoder, PacketReader, VideoDecoder, VideoEncoder, probe};
-
-// The phone's decoders stay without a media framework (MediaCodec's
-// decoding is yet to come); its encoders are mediacodec's.
-#[cfg(target_os = "android")]
-pub use imp_stub::{AudioDecoder, PacketReader, VideoDecoder, probe};
