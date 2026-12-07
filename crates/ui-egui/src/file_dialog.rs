@@ -381,6 +381,10 @@ mod picker {
 
     static ANSWER: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
 
+    /// The content addresses another app dropped on the window, waiting
+    /// for the editor's frame to take them.
+    pub(crate) static DROPPED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
     /// The activity's answer to the picker, arriving through JNI from the
     /// system (`EditorActivity.onActivityResult`).
     #[unsafe(no_mangle)]
@@ -392,17 +396,7 @@ mod picker {
         let _ = unowned_env.with_env(|env| {
             // A leftover exception would refuse these calls.
             env.exception_clear();
-            let mut out = Vec::new();
-            let len = uris.len(env).unwrap_or(0);
-            for i in 0..len {
-                let Ok(o) = uris.get_element(env, i) else {
-                    continue;
-                };
-                let Ok(string) = env.cast_local::<jni::objects::JString<'_>>(o) else {
-                    continue;
-                };
-                out.push(string.to_string());
-            }
+            let out = collect_uris(env, &uris);
             if let Ok(mut a) = ANSWER.lock() {
                 *a = Some(out);
             }
@@ -412,10 +406,50 @@ mod picker {
         });
     }
 
+    /// The documents another app dropped on the window, arriving through
+    /// JNI from the system (`EditorActivity.onDragEvent`).
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_acasoq_bananav_EditorActivity_nativeDropped<'caller>(
+        mut unowned_env: jni::EnvUnowned<'caller>,
+        _class: jni::objects::JClass<'caller>,
+        uris: jni::objects::JObjectArray<'caller>,
+    ) {
+        let _ = unowned_env.with_env(|env| {
+            // A leftover exception would refuse these calls.
+            env.exception_clear();
+            let out = collect_uris(env, &uris);
+            if let Ok(mut d) = DROPPED.lock() {
+                d.extend(out);
+            }
+            bv_platform::wake();
+            env.exception_clear();
+            Ok::<(), jni::errors::Error>(())
+        });
+    }
+
+    /// The strings of a JNI array of them, one per entry.
+    fn collect_uris<'local>(
+        env: &mut jni::Env<'local>,
+        uris: &jni::objects::JObjectArray<'local>,
+    ) -> Vec<String> {
+        let mut out = Vec::new();
+        let len = uris.len(env).unwrap_or(0);
+        for i in 0..len {
+            let Ok(o) = uris.get_element(env, i) else {
+                continue;
+            };
+            let Ok(string) = env.cast_local::<jni::objects::JString<'_>>(o) else {
+                continue;
+            };
+            out.push(string.to_string());
+        }
+        out
+    }
+
     /// Copies a picked document into the app's own storage, keeping its
     /// name: the editor's readers take paths, and a `content://` address
     /// has none. The copy goes to the app's cache's "picked" folder.
-    pub(super) fn copy_uri(uri: &str, index: usize) -> Option<PathBuf> {
+    pub(crate) fn copy_uri(uri: &str, index: usize) -> Option<PathBuf> {
         let app = crate::android_app()?;
         let vm_raw = app.vm_as_ptr();
         let activity_raw = app.activity_as_ptr();
@@ -445,6 +479,8 @@ mod picker {
         uri: &str,
         index: usize,
     ) -> Result<Option<PathBuf>, jni::errors::Error> {
+        // A leftover exception would refuse these calls.
+        env.exception_clear();
         // SAFETY: the activity instance the window library keeps.
         let activity = unsafe { jni::objects::JObject::from_raw(env, activity_raw.cast()) };
         let uri_obj = uri_of(env, uri)?;
@@ -472,15 +508,19 @@ mod picker {
         // when the reading is done (the file's own drop).
         // SAFETY: a descriptor number the system just handed out.
         let mut source = unsafe { std::fs::File::from_raw_fd(libc::dup(fd)) };
-        // The document's name, if the media store tells one; the calls
-        // past here are the file system's, so a leftover exception does
-        // no harm (the caller clears it).
-        let name =
-            display_name(env, &resolver, &uri_obj).unwrap_or_else(|_| format!("picked-{index}"));
-        let dir = PathBuf::from(
-            std::env::var("XDG_CACHE_HOME").unwrap_or_else(|_| "/data/local/tmp".into()),
-        )
-        .join("picked");
+        // The document's name, if the media store tells one. A failure
+        // of the asking leaves the exception in place; it is cleared
+        // here, or it would refuse every later JNI call on this thread.
+        let name = match display_name(env, &resolver, &uri_obj) {
+            Ok(n) => n,
+            Err(_) => {
+                env.exception_clear();
+                format!("picked-{index}")
+            }
+        };
+        let Some(dir) = bv_platform::cache_dir().map(|d| d.join("picked")) else {
+            return Ok(None);
+        };
         if std::fs::create_dir_all(&dir).is_err() {
             return Ok(None);
         }
@@ -561,6 +601,19 @@ mod picker {
         let named = env.cast_local::<jni::objects::JString<'_>>(name)?;
         Ok(named.to_string())
     }
+}
+
+/// The documents another app dropped on the window (Android's drag and
+/// drop, `EditorActivity.onDragEvent`): each content address copied into
+/// the app's storage — real paths, ready to import — and the queue
+/// drained. Called once a frame, on the editor's thread.
+#[cfg(target_os = "android")]
+pub fn take_dropped() -> Vec<PathBuf> {
+    let uris = std::mem::take(&mut *picker::DROPPED.lock().unwrap_or_else(|e| e.into_inner()));
+    uris.into_iter()
+        .enumerate()
+        .filter_map(|(i, uri)| picker::copy_uri(&uri, i))
+        .collect()
 }
 
 /// The work a dialog's answer carries: the app, and the files picked (an

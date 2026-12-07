@@ -109,6 +109,12 @@ pub(crate) fn crash_log() -> Option<PathBuf> {
     Some(folder()?.join("Crash.log"))
 }
 
+/// The last panic's one-line note, for the editor to show when it
+/// starts again (the whole story stays in `Crash.log`).
+pub(crate) fn last_panic_note() -> Option<PathBuf> {
+    Some(folder()?.join("Last-panic.txt"))
+}
+
 /// Notes `text` down in `Crash.log` (lines after the first indented).
 pub(crate) fn crash(text: &str) {
     let Some(path) = crash_log() else {

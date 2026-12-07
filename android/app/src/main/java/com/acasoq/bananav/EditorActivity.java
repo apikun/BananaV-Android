@@ -1,9 +1,12 @@
 package com.acasoq.bananav;
 
 import android.app.NativeActivity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.MediaStore;
+import android.view.DragEvent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -72,19 +75,88 @@ public class EditorActivity extends NativeActivity {
         return super.onKeyDown(code, event);
     }
 
-    /** Opens the system's picker of documents (the media picker among
-     *  them): `mimesCsv` holds the kinds of files to show, `several`
+    /** Opens the system's picker: asks of pictures and videos alone go
+     *  to the photo picker (Android 13's system grid of the phone's
+     *  media — nothing of the storage asked of the user), everything
+     *  else (sound, mixed asks, saves, folders) to the picker of
+     *  documents. `mimesCsv` holds the kinds of files to show, `several`
      *  whether more than one may come back. The answers reach the editor
      *  through {@link #nativePicked}. */
     public void pick(String mimesCsv, boolean several) {
+        String[] mimes = mimesCsv.isEmpty() ? new String[0] : mimesCsv.split(",");
+        boolean mediaOnly = mimes.length > 0;
+        for (String m : mimes) {
+            if (!m.startsWith("video/") && !m.startsWith("image/")) {
+                mediaOnly = false;
+                break;
+            }
+        }
+        if (mediaOnly && Build.VERSION.SDK_INT >= 33) {
+            // The photo picker: without a narrowed type it shows
+            // pictures and videos both; with one, that kind alone.
+            Intent photo = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            if (mimes.length == 1) {
+                photo.setType(mimes[0]);
+            } else {
+                photo.setType("*/*");
+            }
+            if (several) {
+                photo.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX,
+                    MediaStore.getPickImagesMaxLimit());
+            }
+            try {
+                startActivityForResult(photo, PICK);
+                return;
+            } catch (Exception noPhotoPicker) {
+                // This device offers none: the picker of documents takes
+                // over.
+            }
+        }
         Intent want = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         want.addCategory(Intent.CATEGORY_OPENABLE);
         want.setType("*/*");
-        if (!mimesCsv.isEmpty()) {
-            want.putExtra(Intent.EXTRA_MIME_TYPES, mimesCsv.split(","));
+        if (mimes.length > 0) {
+            want.putExtra(Intent.EXTRA_MIME_TYPES, mimes);
         }
         want.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, several);
         startActivityForResult(want, PICK);
+    }
+
+    /** Files dragged from another app — a files' app, a gallery — onto
+     *  the editor: the drag is accepted when it carries documents, and a
+     *  drop hands them to the editor's library (which copies them into
+     *  its own storage and imports them), through {@link #nativeDropped}. */
+    @Override
+    public boolean onDragEvent(DragEvent event) {
+        switch (event.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                // The rest of the drag's events reach this window only
+                // when the start is accepted.
+                return clipUris(event).length > 0;
+            case DragEvent.ACTION_DROP:
+                nativeDropped(clipUris(event));
+                return true;
+            default:
+                // Entered, located, exited: the drop may still come.
+                return true;
+        }
+    }
+
+    /** The content addresses a drag or a drop carries (none when the
+     *  clipboard holds something else). */
+    private static String[] clipUris(DragEvent event) {
+        ClipData clip = event.getClipData();
+        if (clip == null) {
+            return new String[0];
+        }
+        java.util.ArrayList<String> uris = new java.util.ArrayList<>();
+        for (int i = 0; i < clip.getItemCount(); i++) {
+            Uri u = clip.getItemAt(i).getUri();
+            if (u != null) {
+                uris.add(u.toString());
+            }
+        }
+        return uris.toArray(new String[0]);
     }
 
     /** The picker's answer: the documents picked (none when it was
@@ -114,4 +186,8 @@ public class EditorActivity extends NativeActivity {
     /** The picker's answers, handed to the editor's library (see
      *  file_dialog.rs's picker module). */
     private static native void nativePicked(String[] uris);
+
+    /** A drop's documents from another app, handed to the editor's
+     *  library the same way (see file_dialog.rs's picker module). */
+    private static native void nativeDropped(String[] uris);
 }

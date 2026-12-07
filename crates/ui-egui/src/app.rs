@@ -614,6 +614,10 @@ pub struct BananaApp {
     /// Media info of dragged files (probed once), so the timeline can show
     /// where and how long they will be.
     drag_probe: std::collections::HashMap<PathBuf, Option<MediaInfo>>,
+    /// The last run's panic (noted by the hook), shown once with the way
+    /// to copy the whole report — the maker asks for it when the phone
+    /// crashes.
+    pub(crate) last_panic: Option<String>,
 }
 
 #[cfg(test)]
@@ -881,6 +885,7 @@ impl BananaApp {
                 crate::keymap::Keymap::load()
             },
             drag_probe: std::collections::HashMap::new(),
+            last_panic: crate::safe_start::last_panic(),
             key_focus: crate::keymap::Context::TrackView,
             selected_track: None,
             track_picks: Vec::new(),
@@ -3016,7 +3021,10 @@ impl BananaApp {
 
     /// Reads files hovering over / dropped on the window from the system.
     fn update_os_drag(&mut self, ctx: &egui::Context) {
-        let (hovered, dropped): (Vec<PathBuf>, Vec<PathBuf>) = ctx.input(|i| {
+        // Android's drops join the list after the system's (below); a
+        // desktop's never do.
+        #[cfg_attr(not(target_os = "android"), allow(unused_mut))]
+        let (hovered, mut dropped): (Vec<PathBuf>, Vec<PathBuf>) = ctx.input(|i| {
             (
                 i.raw
                     .hovered_files
@@ -3030,6 +3038,11 @@ impl BananaApp {
                     .collect(),
             )
         });
+        // A drop from another app (Android's drag and drop, the phone's
+        // files' app or gallery over the editor): the documents copied
+        // into the app's storage, then down this same path.
+        #[cfg(target_os = "android")]
+        dropped.extend(crate::file_dialog::take_dropped());
         // The OS cursor is in physical pixels on the screen; the window's
         // inner rect is in points on the screen.
         let pointer_now = || {
@@ -3097,6 +3110,44 @@ impl BananaApp {
                 }
             }
             self.drag_probe.clear();
+        }
+    }
+
+    /// The last run's panic, if there was one, in a window of its own:
+    /// what happened, and the report to copy and tell the maker (the
+    /// phone's storage keeps the log files from the user's hands).
+    fn show_last_panic(&mut self, ctx: &egui::Context) {
+        let Some(report) = self.last_panic.clone() else {
+            return;
+        };
+        let line = report.lines().next().unwrap_or("").to_owned();
+        let mut forget = false;
+        egui::Window::new(trf!("BananaV crashed last time"))
+            .resizable(false)
+            .collapsible(false)
+            .show(ctx, |ui| {
+                ui.label(trf!(
+                    "The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed."
+                ));
+                ui.add_space(6.0);
+                egui::ScrollArea::vertical()
+                    .max_height(160.0)
+                    .show(ui, |ui| {
+                        ui.label(egui::RichText::new(&line).monospace());
+                    });
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if ui.button(trf!("Copy the report")).clicked() {
+                        self.to_clipboard = Some(report.clone());
+                    }
+                    if ui.button(trf!("Forget it")).clicked() {
+                        forget = true;
+                    }
+                });
+            });
+        if forget {
+            crate::safe_start::forget_panic();
+            self.last_panic = None;
         }
     }
 
@@ -4920,6 +4971,7 @@ impl BananaApp {
         self.dialogs = dialogs;
         self.follow_modal(&ctx);
         self.finish_os_drop();
+        self.show_last_panic(&ctx);
         let mut menu_dialogs = std::mem::take(&mut self.menu_dialogs);
         menu_dialogs.show(&ctx, self);
         // The windows those windows opened (Burn Disc's job, Customize

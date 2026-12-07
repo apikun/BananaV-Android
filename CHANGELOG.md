@@ -4,6 +4,33 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.4 — 2026-12-07
+
+For Android (arm64-v8a and x86_64), on top of 0.4.3: the photo picker,
+drag and drop from other apps, and a crash the user can actually read.
+
+### New
+
+- **The photo picker**: asks of pictures and videos alone (the media
+  generator's images, a video-only import) open Android 13's own grid
+  of the phone's media, the way the user suggested — no storage asked
+  of anyone. Asks that also take sound or project files (Import Media)
+  keep the picker of documents, which the photo picker does not serve.
+- **Drag and drop from other apps**: footage dragged from a files' app
+  or a gallery over the editor lands in the project's media — the same
+  way a desktop's explorer drops do (a project file dropped opens).
+
+### Fixes
+
+- An exception a document's copy could leave behind (its name asked of
+  the media store in vain) is cleared now; it would have refused every
+  later call the editor makes to the system.
+- **Crashes come with their story**: a run that ends on a fault leaves
+  the panic's line and trace behind, and the editor shows it at its
+  next start with a "Copy the report" button — the phone's own storage
+  keeps the log files from a file manager's reach, so the report now
+  reaches the person who can read it.
+
 ## 0.4.3 — 2026-12-07
 
 For Android (arm64-v8a and x86_64), on top of 0.4.2: the system's

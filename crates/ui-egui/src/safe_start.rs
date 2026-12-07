@@ -287,9 +287,36 @@ fn note_panics() {
                 "Panic on thread '{name}' at {at}: {message}\n{}",
                 trace.join("\n")
             ));
+            // The note the editor shows at its next start (the phone's
+            // storage keeps the logs from the user's eyes): the panic's
+            // line, then the trace for the copy of the whole report.
+            if let Some(note) = crate::logs::last_panic_note() {
+                let _ = std::fs::write(
+                    &note,
+                    format!(
+                        "Panic on thread '{name}' at {at}: {message}\n{}",
+                        trace.join("\n")
+                    ),
+                );
+            }
         }
         previous(info);
     }));
+}
+
+/// The last run's panic, as the hook noted it down, for the editor to
+/// show when it starts (the user may then tell it to the maker): the
+/// first line is the panic, the rest the trace of the copy.
+pub(crate) fn last_panic() -> Option<String> {
+    let note = crate::logs::last_panic_note()?;
+    std::fs::read_to_string(note).ok().filter(|s| !s.is_empty())
+}
+
+/// Forgets the last panic's note (the user read it).
+pub(crate) fn forget_panic() {
+    if let Some(note) = crate::logs::last_panic_note() {
+        let _ = std::fs::remove_file(note);
+    }
 }
 
 /// `Crash.log` past a megabyte becomes `Crash.old.log` (the one before
