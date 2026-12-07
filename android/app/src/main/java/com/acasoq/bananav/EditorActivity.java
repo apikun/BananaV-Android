@@ -1,12 +1,10 @@
 package com.acasoq.bananav;
 
 import android.app.NativeActivity;
-import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
-import android.view.DragEvent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -122,41 +120,52 @@ public class EditorActivity extends NativeActivity {
         startActivityForResult(want, PICK);
     }
 
-    /** Files dragged from another app — a files' app, a gallery — onto
-     *  the editor: the drag is accepted when it carries documents, and a
-     *  drop hands them to the editor's library (which copies them into
-     *  its own storage and imports them), through {@link #nativeDropped}. */
+    /** The editor as a share's target: another app hands documents over
+     *  ("Share" in a files' app or a gallery — Android's way of getting a
+     *  file from one app to another; a drag between windows is a View
+     *  mechanism this native window has no views for). The documents
+     *  reach the editor's library through {@link #nativeDropped}, which
+     *  copies them into its own storage and imports them. */
     @Override
-    public boolean onDragEvent(DragEvent event) {
-        switch (event.getAction()) {
-            case DragEvent.ACTION_DRAG_STARTED:
-                // The rest of the drag's events reach this window only
-                // when the start is accepted.
-                return clipUris(event).length > 0;
-            case DragEvent.ACTION_DROP:
-                nativeDropped(clipUris(event));
-                return true;
-            default:
-                // Entered, located, exited: the drop may still come.
-                return true;
-        }
+    protected void onCreate(android.os.Bundle state) {
+        super.onCreate(state);
+        handedOver(getIntent());
     }
 
-    /** The content addresses a drag or a drop carries (none when the
-     *  clipboard holds something else). */
-    private static String[] clipUris(DragEvent event) {
-        ClipData clip = event.getClipData();
-        if (clip == null) {
-            return new String[0];
+    /** A share arriving while the editor runs (the activity is single):
+     *  it comes to the front and takes the documents. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handedOver(intent);
+    }
+
+    /** The documents a share carried (none for a plain start). */
+    private void handedOver(Intent intent) {
+        if (intent == null) {
+            return;
         }
+        String action = intent.getAction();
         java.util.ArrayList<String> uris = new java.util.ArrayList<>();
-        for (int i = 0; i < clip.getItemCount(); i++) {
-            Uri u = clip.getItemAt(i).getUri();
-            if (u != null) {
-                uris.add(u.toString());
+        if (Intent.ACTION_SEND.equals(action)) {
+            android.os.Parcelable carried = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (carried instanceof Uri) {
+                uris.add(carried.toString());
+            }
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            java.util.ArrayList<? extends android.os.Parcelable> carried =
+                intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (carried != null) {
+                for (android.os.Parcelable p : carried) {
+                    if (p instanceof Uri) {
+                        uris.add(p.toString());
+                    }
+                }
             }
         }
-        return uris.toArray(new String[0]);
+        if (!uris.isEmpty()) {
+            nativeDropped(uris.toArray(new String[0]));
+        }
     }
 
     /** The picker's answer: the documents picked (none when it was

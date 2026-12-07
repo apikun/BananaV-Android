@@ -1703,6 +1703,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "BananaV could not look for updates: {}.",
         "O BananaV não conseguiu procurar atualizações: {}.",
     ),
+    ("BananaV crashed last time",
+        "O BananaV fechou com erro da última vez"),
     (
         "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
         "O BananaV não foi fechado normalmente da última vez. Abrir a cópia de {} que ele salvou automaticamente?",
@@ -3022,6 +3024,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Copiar snapshot para a área de transferência",
     ),
     ("Copy source media", "Copiar a mídia de origem"),
+    ("Copy the report",
+        "Copiar o relatório"),
     ("Copy to:", "Copiar para:"),
     ("Copy.bvproj", "Cópia.bvproj"),
     ("Copying Generated Media", "Cópia de mídia gerada"),
@@ -5059,6 +5063,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ),
     ("Foreground Scaled", "Primeiro plano reduzido"),
     ("Forest", "Floresta"),
+    ("Forget it",
+        "Descartar"),
     ("Format", "Formato"),
     (
         "Format not supported by BananaV yet",
@@ -12735,6 +12741,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The iris's sides: below 3 it is round.",
         "Os lados da íris: abaixo de 3 ela é redonda.",
     ),
+    ("The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "A última execução terminou com uma falha. Copie o relatório e conte ao criador — ele diz exatamente o que falhou."),
     (
         "The last start of BananaV ended early on {}; it now draws through {}. Crash.log in the logs folder says what happened.",
         "A última abertura do BananaV terminou antes da hora no {}; agora ele desenha pelo {}. O Crash.log na pasta de logs diz o que houve.",

@@ -54,13 +54,25 @@
         <!-- The editor itself: the system starts it with libbananav.so's
              android_main (the lib_name meta-data names the library). The
              activity is BananaV's own (EditorActivity): the whole screen,
-             the system's bars hidden, and the screen kept awake. -->
+             the system's bars hidden, and the screen kept awake. It is
+             single (a share while it runs comes to it, not to a copy) and
+             a share's target: files' apps and galleries hand documents
+             over, and the editor imports them. -->
         <activity
             android:name=".EditorActivity"
-            android:exported="false"
+            android:exported="true"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|smallestScreenSize"
             android:resizeableActivity="true"
             android:theme="@style/BananaVTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="bananav" />

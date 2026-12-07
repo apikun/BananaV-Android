@@ -279,6 +279,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "BananaV 无法在 {} 中保存文件:{}",
     ),
     ("BananaV Community…", "BananaV 社区…"),
+    ("BananaV crashed last time",
+        "BananaV 上次崩溃了"),
     (
         "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
         "BananaV 上次未正常关闭。是否打开其自动保存的 {} 副本?",
@@ -481,6 +483,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Copy Here", "复制到此处"),
     ("Copy Media with Project", "随项目复制媒体"),
     ("Copy Snapshot to Clipboard", "复制快照到剪贴板"),
+    ("Copy the report",
+        "复制报告"),
     ("Copy.bvproj", "副本.bvproj"),
     ("Copyright:", "版权:"),
     ("Could not copy the file: {}", "无法复制文件:{}"),
@@ -924,6 +928,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "For donors in Brazil: a donation through PIX helps BananaV go on.",
         "给巴西的捐赠者:通过 PIX 捐赠有助于 BananaV 持续发展。",
     ),
+    ("Forget it",
+        "忽略"),
     ("Format", "格式"),
     (
         "Format not supported by BananaV yet",
@@ -2077,6 +2083,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The Dynamic RAM Preview holds {} of {} frames (Options › Preferences › Video: Dynamic RAM Preview max).",
         "动态内存预览已存入 {} / {} 帧(选项 › 首选项 › 视频:动态内存预览上限)。",
     ),
+    ("The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "上次运行因故障结束。复制报告并告诉制作者——它说明了确切的原因。"),
     (
         "The look applies with a view transform, in 32-bit floating point (full range) compositing in linear light.",
         "该外观通过视图变换应用,在 32 位浮点(全范围)线性光合成中生效。",

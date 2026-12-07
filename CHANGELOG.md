@@ -16,9 +16,13 @@ drag and drop from other apps, and a crash the user can actually read.
   of the phone's media, the way the user suggested — no storage asked
   of anyone. Asks that also take sound or project files (Import Media)
   keep the picker of documents, which the photo picker does not serve.
-- **Drag and drop from other apps**: footage dragged from a files' app
-  or a gallery over the editor lands in the project's media — the same
-  way a desktop's explorer drops do (a project file dropped opens).
+- **Shared from other apps**: a video or a picture "shared" from a
+  files' app or a gallery (Android's way of handing a file from one
+  app to another) lands in the project's media — BananaV appears in
+  the share sheet, and the document is copied into its own storage and
+  imported. (A drag between windows is a View mechanism a native
+  window has no views for; the share sheet is what Android gives
+  instead, and it works from every app.)
 
 ### Fixes
 

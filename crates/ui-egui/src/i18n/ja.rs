@@ -321,6 +321,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "BananaV は {} にファイルを保存できません: {}",
     ),
     ("BananaV Community…", "BananaV コミュニティ…"),
+    ("BananaV crashed last time",
+        "BananaV が前回クラッシュしました"),
     (
         "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
         "BananaV は前回正常に終了しませんでした。自動保存された {} のコピーを開きますか?",
@@ -550,6 +552,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Copy Snapshot to Clipboard",
         "スナップショットをクリップボードにコピー",
     ),
+    ("Copy the report",
+        "レポートをコピー"),
     ("Copy.bvproj", "コピー.bvproj"),
     ("Copyright:", "著作権:"),
     (
@@ -1083,6 +1087,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "For donors in Brazil: a donation through PIX helps BananaV go on.",
         "ブラジルの寄付者の方へ: PIX での寄付が BananaV の継続を支えます。",
     ),
+    ("Forget it",
+        "破棄"),
     ("Format", "フォーマット"),
     (
         "Format not supported by BananaV yet",
@@ -2419,6 +2425,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The Dynamic RAM Preview holds {} of {} frames (Options › Preferences › Video: Dynamic RAM Preview max).",
         "ダイナミック RAM プレビューには {} / {} フレームが保持されています (オプション › 環境設定 › ビデオ: ダイナミック RAM プレビューの最大値)。",
     ),
+    ("The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "前回の実行は障害で終わりました。レポートをコピーして制作者に伝えてください——何が失敗したかが正確に書かれています。"),
     (
         "The look applies with a view transform, in 32-bit floating point (full range) compositing in linear light.",
         "ルックはビュートランスフォームで適用され、リニアライトの 32 ビット浮動小数点 (フルレンジ) コンポジットで処理されます。",

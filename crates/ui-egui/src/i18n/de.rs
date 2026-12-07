@@ -333,6 +333,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "BananaV kann in {} keine Dateien speichern: {}",
     ),
     ("BananaV Community…", "BananaV-Community…"),
+    ("BananaV crashed last time",
+        "BananaV ist beim letzten Mal abgestürzt"),
     (
         "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
         "BananaV wurde beim letzten Mal nicht normal beendet. Die automatisch gespeicherte Kopie von {} öffnen?",
@@ -565,6 +567,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Copy Snapshot to Clipboard",
         "Snapshot in die Zwischenablage kopieren",
     ),
+    ("Copy the report",
+        "Bericht kopieren"),
     ("Copy.bvproj", "Kopie.bvproj"),
     ("Copyright:", "Copyright:"),
     (
@@ -1119,6 +1123,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "For donors in Brazil: a donation through PIX helps BananaV go on.",
         "Für Spender in Brasilien: Eine Spende über PIX hilft BananaV, weiterzumachen.",
     ),
+    ("Forget it",
+        "Vergessen"),
     ("Format", "Format"),
     (
         "Format not supported by BananaV yet",
@@ -2467,6 +2473,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The Dynamic RAM Preview holds {} of {} frames (Options › Preferences › Video: Dynamic RAM Preview max).",
         "Die dynamische RAM-Vorschau enthält {} von {} Frames (Optionen › Einstellungen › Video: Maximum der dynamischen RAM-Vorschau).",
     ),
+    ("The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "Der letzte Lauf endete mit einem Fehler. Kopiere den Bericht und teile ihn dem Hersteller mit — er sagt genau, was fehlgeschlagen ist."),
     (
         "The look applies with a view transform, in 32-bit floating point (full range) compositing in linear light.",
         "Der Look wird nur mit einer Ansichtstransformation angewendet, beim Compositing in linearem Licht mit 32-Bit-Gleitkomma (voller Bereich).",
