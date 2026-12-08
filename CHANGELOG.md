@@ -6,6 +6,16 @@ downloads, and each release's notes say how to install it.
 
 ## 0.4.10 — 2026-12-08
 
+### Added
+
+- **The video preview listens to the fingers, as the Pan/Crop
+  workspace does**: two fingers pinch the picture (toward the point
+  between them) and drag it round; one finger drags it when it is
+  larger than the window; a double tap shows the whole frame again.
+  The Transform mode's box, Motion Tracking's region and the Color
+  Grading's picker keep their own drags, as the left button does on
+  the desktop.
+
 ### Fixed
 
 - **Projects and renders save where the user looks for them on the

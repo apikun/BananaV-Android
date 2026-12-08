@@ -528,19 +528,35 @@ fn navigate(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, area: Rect
         {
             let from = p.shown_zoom();
             let to = clamp_zoom(from as f32 + whole * if fine { 1.0 } else { 10.0 });
-            // The point under the pointer stays under it.
-            let (before, _) = place_frame(area, fit * from as f32 / 100.0, p.center);
-            let u = (at - before.min) / before.size();
-            let size = fit * to as f32 / 100.0;
-            p.center = pos2(
-                (area.center().x - at.x) / size.x + u.x,
-                (area.center().y - at.y) / size.y + u.y,
-            );
-            p.zoom = to;
+            zoom_toward(p, area, fit, at, to);
             p.bypass_zoom = false;
         }
     } else {
         p.wheel_rest = 0.0;
+    }
+    // The fingers (a phone's), like the crop workspace's drag and zoom:
+    // two pinch the picture toward the point between them and drag it
+    // round; one drags it when it is larger than the window. What draws
+    // over the picture takes its own drags first (the Transform mode's
+    // box, Motion Tracking's region, a picker's click), as the left
+    // button does on the desktop.
+    let picture_free =
+        !p.split.on && !p.transform && !app.motion.open && app.color_panel.picking.is_none();
+    if picture_free
+        && let Some(t) = ui.input(|i| i.multi_touch())
+        && nav.rect.contains(t.center_pos)
+    {
+        let from = p.shown_zoom();
+        let to = clamp_zoom(from as f32 * t.zoom_delta);
+        if to != from {
+            zoom_toward(p, area, fit, t.center_pos, to);
+            p.bypass_zoom = false;
+        }
+        let size = fit * p.shown_zoom() as f32 / 100.0;
+        p.center -= vec2(
+            t.translation_delta.x / size.x.max(1.0),
+            t.translation_delta.y / size.y.max(1.0),
+        );
     }
     let (dragging, d) = ui.input(|i| {
         let held = i.pointer.button_down(middle)
@@ -548,6 +564,21 @@ fn navigate(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, area: Rect
         (held, i.pointer.delta())
     });
     if dragging {
+        let size = fit * p.shown_zoom() as f32 / 100.0;
+        p.center -= vec2(d.x / size.x.max(1.0), d.y / size.y.max(1.0));
+    }
+    // One finger pans the zoomed picture (a phone's). The pinch's two
+    // fingers drive the pointer too: theirs is the zoom, and the pan
+    // waits for them to leave.
+    if picture_free
+        && p.shown_zoom() > 100
+        && ui.input(|i| i.any_touches() && i.multi_touch().is_none())
+        && ui.input(|i| {
+            i.pointer.button_down(egui::PointerButton::Primary)
+                && i.pointer.press_origin().is_some_and(|o| area.contains(o))
+        })
+    {
+        let d = ui.input(|i| i.pointer.delta());
         let size = fit * p.shown_zoom() as f32 / 100.0;
         p.center -= vec2(d.x / size.x.max(1.0), d.y / size.y.max(1.0));
     }
@@ -567,6 +598,20 @@ fn navigate(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, area: Rect
     if let Some(c) = view_cursor(dragging, larger, over) {
         crate::cursors::set(ui.ctx(), c);
     }
+}
+
+/// The zoom to `to` (a percent of the fit), the point `at` kept under
+/// the pointer that put it there.
+fn zoom_toward(p: &mut PreviewState, area: Rect, fit: egui::Vec2, at: Pos2, to: u32) {
+    let from = p.shown_zoom();
+    let (before, _) = place_frame(area, fit * from as f32 / 100.0, p.center);
+    let u = (at - before.min) / before.size();
+    let size = fit * to as f32 / 100.0;
+    p.center = pos2(
+        (area.center().x - at.x) / size.x + u.x,
+        (area.center().y - at.y) / size.y + u.y,
+    );
+    p.zoom = to;
 }
 
 /// The Video Preview's pointer, as VEGAS's: dragged with the wheel held
