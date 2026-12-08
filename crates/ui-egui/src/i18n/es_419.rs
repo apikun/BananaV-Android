@@ -339,8 +339,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "BananaV no puede guardar archivos en {}: {}",
     ),
     ("BananaV Community…", "Comunidad de BananaV…"),
-    ("BananaV crashed last time",
-        "BananaV se cerró con un error la última vez"),
+    (
+        "BananaV crashed last time",
+        "BananaV se cerró con un error la última vez",
+    ),
     (
         "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
         "BananaV no se cerró correctamente la última vez. ¿Abrir la copia de {} que guardó automáticamente?",
@@ -570,8 +572,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Copy Snapshot to Clipboard",
         "Copiar instantánea al portapapeles",
     ),
-    ("Copy the report",
-        "Copiar el informe"),
+    ("Copy the report", "Copiar el informe"),
     ("Copy.bvproj", "Copia.bvproj"),
     ("Copyright:", "Derechos de autor:"),
     (
@@ -1122,8 +1123,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "For donors in Brazil: a donation through PIX helps BananaV go on.",
         "Para donantes en Brasil: una donación por PIX ayuda a que BananaV continúe.",
     ),
-    ("Forget it",
-        "Olvidar"),
+    ("Forget it", "Olvidar"),
     ("Format", "Formato"),
     (
         "Format not supported by BananaV yet",
@@ -2520,8 +2520,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The Dynamic RAM Preview holds {} of {} frames (Options › Preferences › Video: Dynamic RAM Preview max).",
         "La vista previa dinámica en RAM contiene {} de {} fotogramas (Opciones › Preferencias › Video: máximo de vista previa dinámica en RAM).",
     ),
-    ("The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
-        "La última ejecución terminó con una falla. Copia el informe y díselo al creador — dice exactamente qué falló."),
+    (
+        "The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "La última ejecución terminó con una falla. Copia el informe y díselo al creador — dice exactamente qué falló.",
+    ),
     (
         "The look applies with a view transform, in 32-bit floating point (full range) compositing in linear light.",
         "El aspecto se aplica con una transformación de visualización, en punto flotante de 32 bits (rango completo) con composición en luz lineal.",
