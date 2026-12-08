@@ -29,6 +29,12 @@ bv-mp4.workspace = true
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 bv-ofx.workspace = true
 
+# The phone's cache folder, whose copies the system's extractor reads
+# when it refuses the shared storage's files themselves (see lib.rs's
+# copy_for_extractor).
+[target.'cfg(target_os = "android")'.dependencies]
+bv-platform.workspace = true
+
 [dev-dependencies]
 # Gzipped SVG drawings made for the tests.
 bv-deflate.workspace = true

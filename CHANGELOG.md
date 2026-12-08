@@ -4,6 +4,23 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.7 — 2026-12-08
+
+For Android (arm64-v8a and x86_64), on top of 0.4.6: the same fix,
+where the layers want it, and the readers remember the copy.
+
+### Changed
+
+- The stubborn file's copy (0.4.6's way into the system's extractor)
+  is made by the media layer now, which may reach the app's folders,
+  and the readers are told of it once, at the import: every open
+  after — the timeline's, the thumbnails', the proxy's — reads the
+  copy straight away, instead of asking the extractor's refused ways
+  each time first. The project keeps the file's own path, as with a
+  removable drive's copy. bv-mf (a layer 1 crate) keeps only the
+  extractor and its error, which says what the descriptor way and the
+  path way answered and what the file's first bytes read.
+
 ## 0.4.6 — 2026-12-08
 
 For Android (arm64-v8a and x86_64), on top of 0.4.5: the files the

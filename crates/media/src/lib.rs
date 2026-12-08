@@ -167,7 +167,33 @@ pub fn probe_file(path: &str) -> Result<MediaInfo> {
     if nested::is_project(path) {
         return nested::probe(path);
     }
-    let mut info = files::probe(path)?;
+    let p = local(path);
+    let mut info = match files::probe(&p) {
+        Ok(info) => info,
+        Err(e) => {
+            // Only the file's own path earns a copy (a registered copy
+            // that will not open will not open copied again).
+            let made = if p == path {
+                copy_for_extractor(path, &e)
+            } else {
+                None
+            };
+            match made {
+                Some(copy) => {
+                    let mut info = files::probe(&copy)?;
+                    use_local_copy(&p, &copy);
+                    // The project keeps the file's own path; the copy is
+                    // read through `local` from now on, as a removable
+                    // drive's is.
+                    info.source = bv_timeline::MediaSource::File {
+                        path: path.to_string(),
+                    };
+                    info
+                }
+                None => return Err(e),
+            }
+        }
+    };
     info.markers = markers::read_markers(path);
     Ok(info)
 }
@@ -211,6 +237,72 @@ pub fn forget_local_copies() {
     if let Ok(mut m) = LOCAL_COPIES.lock() {
         m.clear();
     }
+}
+
+/// The phone's shared storage, whose files the system's extractor
+/// refuses by descriptor and by path (bv-mf's error says what every way
+/// answered): a copy in the app's own folder — a plain descriptor —
+/// opens. The copy keeps its name from what the file is (its path, size
+/// and date), so it is made once, and every later ask finds it made
+/// already; a copy still being written is never taken (the bytes land
+/// in a temporary first, then are renamed). `None` for the errors a
+/// copy cannot mend (everything but the extractor's refusal of the ways
+/// it was handed the file), and when no copy can be made.
+#[cfg(target_os = "android")]
+fn copy_for_extractor(path: &str, e: &MediaError) -> Option<String> {
+    let MediaError::Unsupported(s) = e else {
+        return None;
+    };
+    if !s.contains("container is not understood") {
+        return None;
+    }
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static COPIES: AtomicU64 = AtomicU64::new(0);
+    let meta = std::fs::metadata(path).ok()?;
+    let mut h = DefaultHasher::new();
+    path.hash(&mut h);
+    meta.len().hash(&mut h);
+    if let Ok(t) = meta.modified()
+        && let Ok(d) = t.duration_since(std::time::UNIX_EPOCH)
+    {
+        d.as_secs().hash(&mut h);
+    }
+    let hash = h.finish();
+    let p = std::path::Path::new(path);
+    let stem: String = p.file_stem().map_or("media".into(), |s| {
+        s.to_string_lossy()
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .take(40)
+            .collect::<String>()
+    });
+    let ext = p
+        .extension()
+        .map_or(String::new(), |e| e.to_string_lossy().to_string());
+    let name = if ext.is_empty() {
+        format!("import-{hash:x}-{stem}")
+    } else {
+        format!("import-{hash:x}-{stem}.{ext}")
+    };
+    let dir = bv_platform::cache_dir()?.join("import");
+    std::fs::create_dir_all(&dir).ok()?;
+    let to = dir.join(name);
+    if !to.exists() {
+        let n = COPIES.fetch_add(1, Ordering::Relaxed);
+        let part = dir.join(format!(".{hash:x}-{n}.part"));
+        std::fs::copy(path, &part).ok()?;
+        std::fs::rename(&part, &to).ok()?;
+    }
+    Some(to.to_string_lossy().into_owned())
+}
+
+/// The other systems' readers take the file itself: no copies.
+#[cfg(not(target_os = "android"))]
+fn copy_for_extractor(_path: &str, _e: &MediaError) -> Option<String> {
+    None
 }
 
 /// Proxies: smaller copies of large media files that previews read instead
