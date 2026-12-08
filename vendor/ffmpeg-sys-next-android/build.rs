@@ -1760,4 +1760,33 @@ fn main() {
         let patched = content.replace(target, replacement);
         fs::write(&bindings_path, patched).expect("Failed to write patched bindings.rs");
     }
+
+    // The scaling flags are plain defines the header has carried since
+    // forever, but the bindings came out without them (the parse of the
+    // release/7.1 head's swscale.h keeps the colorspace details and drops
+    // these); the values are the API's own and stable, so they are
+    // written in by hand when the bindings lack them.
+    let mut content = fs::read_to_string(&bindings_path).expect("Failed to read bindings.rs");
+    for (name, value) in [
+        ("SWS_FAST_BILINEAR", "1"),
+        ("SWS_BILINEAR", "2"),
+        ("SWS_BICUBIC", "4"),
+        ("SWS_X", "8"),
+        ("SWS_POINT", "16"),
+        ("SWS_AREA", "32"),
+        ("SWS_BICUBLIN", "64"),
+        ("SWS_GAUSS", "128"),
+        ("SWS_SINC", "256"),
+        ("SWS_LANCZOS", "512"),
+        ("SWS_SPLINE", "1024"),
+        ("SWS_ACCURATE_RND", "262144"),
+        ("SWS_FULL_CHR_H_INT", "8192"),
+        ("SWS_FULL_CHR_H_INP", "16384"),
+        ("SWS_BITEXACT", "524288"),
+    ] {
+        if !content.contains(&format!("pub const {name}:")) {
+            content.push_str(&format!("\npub const {name}: libc::c_uint = {value};\n"));
+        }
+    }
+    fs::write(&bindings_path, content).expect("Failed to write patched bindings.rs");
 }
