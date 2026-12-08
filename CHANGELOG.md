@@ -4,6 +4,30 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.5 — 2026-12-08
+
+For Android (arm64-v8a and x86_64), on top of 0.4.4: the system's
+picker is retired, and BananaV's own file dialog answers every ask.
+
+### Fixed
+
+- **Picking a file no longer kills the app**: coming back from the
+  system's picker ended BananaV with nothing said — no panic, no
+  report, no dialog (a death below the panics the last build could
+  catch). The system's picker is not asked any more: every ask —
+  Import Media, Open, Save, a folder — opens BananaV's own file
+  dialog, which lists the phone's shared storage in place (the
+  Storage, Movies, Music, Pictures, DCIM and Download buttons at the
+  top) and hands the editor real paths. Nothing is copied through the
+  system, and nothing comes back from outside to trip the editor.
+- **Files the dialog lists open**: media files (videos, music,
+  pictures) read with the media permissions the first start asked
+  for; projects and other files (a .bvproj kept in Download, say)
+  read once "All files access" is given — a toggle under Settings ›
+  Apps › BananaV, which the dialog's message names when a folder
+  cannot be read. The manifest declares it now, so the toggle exists
+  to be turned.
+
 ## 0.4.4 — 2026-12-07
 
 For Android (arm64-v8a and x86_64), on top of 0.4.3: the photo picker,
