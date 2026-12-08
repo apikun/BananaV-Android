@@ -742,7 +742,9 @@ fn bin_row(
         Some(MediaDrag::Media(id) | MediaDrag::MediaPart(id, _)) if drop_target => Some(id),
         _ => None,
     };
-    let pointer = ui.input(|i| i.pointer.latest_pos());
+    // On a touch the pointer is gone on the frame the finger lifts — that
+    // frame is the drop's, and its position is the last known one.
+    let pointer = ui.input(|i| i.pointer.latest_pos()).or(app.last_pointer);
     let under = dragging.is_some() && pointer.is_some_and(|p| rect.contains(p));
     // Whatever else is dragged over it can't go in: the system's "no",
     // as VEGAS's Project Media shows.

@@ -5049,9 +5049,12 @@ fn drop_media(
         return;
     };
     // Files dragged in from the system: the OS tells where the mouse is.
+    // On a touch, the pointer is gone on the frame the finger lifts (egui
+    // wipes it) — that frame is the drop's, and its position is the last
+    // known one.
     let pointer = match &app.os_drag {
         Some(d) => d.pointer,
-        None => pointer,
+        None => pointer.or(app.last_pointer),
     };
     let Some(pos) = pointer.filter(|p| l.lanes.contains(*p)) else {
         if app.media_drag.is_some() {

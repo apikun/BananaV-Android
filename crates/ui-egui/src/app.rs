@@ -258,6 +258,11 @@ pub struct BananaApp {
     /// The media drag began with the right mouse button: letting it go
     /// on the timeline asks how to add it (Add as Takes among the ways).
     pub(crate) media_drag_secondary: bool,
+    /// The pointer's last known position: egui wipes the pointer on a
+    /// touch's lift (no hover effects without a mouse), and the drop
+    /// targets still want where the finger lifted, so the last position
+    /// stands.
+    pub(crate) last_pointer: Option<egui::Pos2>,
     pub(crate) clipboard: Option<ClipboardData>,
     pub(crate) timeline: TimelineView,
     pub(crate) preview: PreviewState,
@@ -722,6 +727,7 @@ impl BananaApp {
             edit_mode: Tool::Edit,
             media_drag: None,
             media_drag_secondary: false,
+            last_pointer: None,
             clipboard: None,
             timeline: TimelineView::default(),
             preview: PreviewState::default(),
@@ -4734,6 +4740,9 @@ impl BananaApp {
         let ctx = ui.ctx().clone();
         let window = ui.max_rect();
         let rendering = self.dialogs.rendering.is_some();
+        // The pointer's last known position: Some stands while the finger
+        // is on the glass (None answers a lift), read on the drop frames.
+        self.last_pointer = ui.input(|i| i.pointer.latest_pos()).or(self.last_pointer);
         crate::floating::set_modal(&ctx, &self.modal_dialogs());
         self.system_requests();
         self.pass = ctx.cumulative_pass_nr_for(egui::ViewportId::ROOT);

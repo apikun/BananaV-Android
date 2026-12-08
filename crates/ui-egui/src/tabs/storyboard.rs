@@ -280,7 +280,9 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
     let mut moved: Option<(usize, usize)> = None;
     let mut dropped: Option<(usize, bool)> = None;
     let mut action: Option<Later> = None;
-    let pointer = ui.input(|i| i.pointer.latest_pos());
+    // On a touch the pointer is gone on the frame the finger lifts — that
+    // frame is the drop's, and its position is the last known one.
+    let pointer = ui.input(|i| i.pointer.latest_pos()).or(app.last_pointer);
     let released = ui.input(|i| i.pointer.any_released());
     let alt = ui.input(|i| i.modifiers.alt);
     let taken = app
