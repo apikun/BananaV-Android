@@ -160,7 +160,11 @@ fn search() -> PathBuf {
 fn fetch() -> io::Result<()> {
     let output_base_path = output();
     let clone_dest_dir = format!("ffmpeg-{}", version());
-    if output_base_path.join(&clone_dest_dir).join("configure").exists() {
+    if output_base_path
+        .join(&clone_dest_dir)
+        .join("configure")
+        .exists()
+    {
         return Ok(());
     }
     let _ = std::fs::remove_dir_all(output_base_path.join(&clone_dest_dir));
@@ -667,7 +671,10 @@ fi
         .status()?
         .success()
     {
-        return Err(io::Error::new(io::ErrorKind::Other, "make install-libs install-headers failed"));
+        return Err(io::Error::new(
+            io::ErrorKind::Other,
+            "make install-libs install-headers failed",
+        ));
     }
 
     Ok(())
