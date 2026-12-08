@@ -342,6 +342,9 @@ pub struct BananaApp {
     pub(crate) agents: agents::AgentState,
     /// Waiting for the "Save changes?" answer before doing this.
     confirm: Option<Pending>,
+    /// Android: the text edit's keys, on the bar over everything (the
+    /// phone's keyboard does not send them).
+    pub(crate) text_bar: crate::text_edit_bar::TextEditBar,
     /// A question waiting for its answer (see `ask.rs`), and the ones
     /// asked after it.
     pub(crate) ask: Option<crate::ask::Ask>,
@@ -773,6 +776,7 @@ impl BananaApp {
             status: None,
             agents: agents::AgentState::default(),
             confirm: None,
+            text_bar: Default::default(),
             ask: None,
             asks_later: std::collections::VecDeque::new(),
             autosave: crate::autosave::Autosave::default(),
@@ -4743,6 +4747,8 @@ impl BananaApp {
         // The pointer's last known position: Some stands while the finger
         // is on the glass (None answers a lift), read on the drop frames.
         self.last_pointer = ui.input(|i| i.pointer.latest_pos()).or(self.last_pointer);
+        // The text edit bar's keys asked for last frame, into egui.
+        self.text_bar.press_pending(&ctx);
         crate::floating::set_modal(&ctx, &self.modal_dialogs());
         self.system_requests();
         self.pass = ctx.cumulative_pass_nr_for(egui::ViewportId::ROOT);
@@ -5109,6 +5115,7 @@ impl BananaApp {
             self.engine.close_source_view();
         }
         // Over everything: the window's edges size it.
+        self.text_bar.show(ui);
         crate::title_bar::resize_edges(ui, window);
     }
 

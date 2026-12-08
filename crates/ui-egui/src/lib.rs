@@ -105,6 +105,7 @@ mod surface;
 mod sync;
 mod tabs;
 mod takes;
+mod text_edit_bar;
 mod theme;
 mod timefmt;
 mod timeline;
