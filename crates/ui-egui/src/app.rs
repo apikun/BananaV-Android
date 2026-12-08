@@ -342,6 +342,11 @@ pub struct BananaApp {
     pub(crate) agents: agents::AgentState,
     /// Waiting for the "Save changes?" answer before doing this.
     confirm: Option<Pending>,
+    /// The save the "Save changes?" answer asked for, on the phone: its
+    /// dialog answers late, and `pending` performs when the file is
+    /// saved (`save_then_perform`).
+    #[cfg(target_os = "android")]
+    save_then: Option<Pending>,
     /// Android: the text edit's keys, on the bar over everything (the
     /// phone's keyboard does not send them).
     pub(crate) text_bar: crate::text_edit_bar::TextEditBar,
@@ -776,6 +781,8 @@ impl BananaApp {
             status: None,
             agents: agents::AgentState::default(),
             confirm: None,
+            #[cfg(target_os = "android")]
+            save_then: None,
             text_bar: Default::default(),
             ask: None,
             asks_later: std::collections::VecDeque::new(),
@@ -2677,18 +2684,45 @@ impl BananaApp {
         let path = match (&self.project_path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
-                let Some(p) = crate::file_dialog::FileDialog::new()
+                let file_name = self
+                    .project_path
+                    .as_ref()
+                    .and_then(|p| p.file_name())
+                    .map_or_else(
+                        || tr("Untitled.bvproj").to_string(),
+                        |n| n.to_string_lossy().to_string(),
+                    );
+                let dialog = crate::file_dialog::FileDialog::new()
                     .set_title(crate::i18n::os_text(tr("Save Project")))
                     .add_filter(crate::i18n::os_text(tr("BananaV Project")), &["bvproj"])
-                    .set_file_name(tr("Untitled.bvproj"))
-                    .save_file()
-                else {
+                    .set_file_name(file_name);
+                // On the phone the dialog answers later; the save carries
+                // on there (what waits for it, see `save_then_perform`).
+                #[cfg(target_os = "android")]
+                {
+                    dialog.save_file_then(self, move |app, path| {
+                        if let Some(path) = path {
+                            app.save_to(path, asked);
+                        }
+                        app.after_save();
+                    });
                     return false;
-                };
-                p
+                }
+                #[cfg(not(target_os = "android"))]
+                {
+                    let Some(p) = dialog.save_file() else {
+                        return false;
+                    };
+                    p
+                }
             }
         };
-        // Whole or not at all, the last save kept beside it (`.bak`).
+        self.save_to(path, asked)
+    }
+
+    /// The project's JSON to `path`, whole or not at all (the last save
+    /// kept beside it, `.bak`), and its place remembered.
+    fn save_to(&mut self, path: std::path::PathBuf, asked: bool) -> bool {
         match crate::safe_file::save(&path, self.project().to_json().as_bytes()) {
             Ok(()) => {
                 self.set_saved(self.project().clone());
@@ -2709,6 +2743,42 @@ impl BananaApp {
                 self.report_save_error(&path, &e);
                 false
             }
+        }
+    }
+
+    /// What a saved file carries on with: the phone's save answers late,
+    /// and an exit, an open or a new project that waited performs now.
+    #[cfg(target_os = "android")]
+    fn after_save(&mut self) {
+        if let Some(pending) = self.save_then.take() {
+            self.perform(pending);
+        }
+    }
+
+    /// Saves the project, and when the file is saved, performs `pending`
+    /// (New, Open, Exit and the like asked for the save first). Whether it
+    /// was performed now (on the phone it happens when the save answers).
+    pub(crate) fn save_then_perform(&mut self, pending: Pending) -> bool {
+        if let Some(p) = self.project_path.clone() {
+            let saved = self.save_to(p, false);
+            if saved {
+                self.perform(pending);
+            }
+            return saved;
+        }
+        #[cfg(target_os = "android")]
+        {
+            self.save_then = Some(pending);
+            self.save(false);
+            false
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let saved = self.save(false);
+            if saved {
+                self.perform(pending);
+            }
+            saved
         }
     }
 
@@ -3256,9 +3326,7 @@ impl BananaApp {
         match choice {
             Some(0) => {
                 self.confirm = None;
-                if self.save(false) {
-                    self.perform(pending);
-                }
+                self.save_then_perform(pending);
             }
             Some(1) => {
                 self.confirm = None;

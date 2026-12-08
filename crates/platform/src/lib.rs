@@ -341,6 +341,19 @@ pub fn controlled_folder_access() -> bool {
     imp::controlled_folder_access()
 }
 
+/// The phone's shared Documents folder: where a save starts and where a
+/// render goes, so the files are where the phone's own file manager and
+/// the user look for them (the app's private folders no one sees). It
+/// needs the all-files permission the app asks for; `None` elsewhere, or
+/// while the folder is not there.
+pub fn shared_documents() -> Option<std::path::PathBuf> {
+    if !cfg!(target_os = "android") {
+        return None;
+    }
+    let documents = std::path::PathBuf::from("/storage/emulated/0/Documents");
+    documents.is_dir().then_some(documents)
+}
+
 /// `path` (a file or a folder) moved to the Recycle Bin — on Linux the
 /// desktop's trash, as freedesktop.org's Trash specification says — from
 /// where it can be put back. Never deleted for good: on Windows, when it

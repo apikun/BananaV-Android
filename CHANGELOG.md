@@ -4,6 +4,23 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.10 — 2026-12-08
+
+### Fixed
+
+- **Projects and renders save where the user looks for them on the
+  phone**: the Documents folder of the phone's shared storage. Save
+  Project started at the storage's root (and, asked from the "Save
+  changes?" answer, answered nothing at all — the dialog the desktop
+  opens at once is one the phone's answers late, and the save went
+  nowhere): the save dialog answers now, it starts in Documents, and
+  what waited for the save (an exit, an open, a new project) carries
+  on when the file is saved.
+- **A render lands in Documents too**, unless its folder says
+  otherwise (the phone's own file manager shows it; the app's private
+  folders do not). Recorded audio joins it, as VEGAS's Documents
+  habit.
+
 ## 0.4.9 — 2026-12-08
 
 ### Fixed

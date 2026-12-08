@@ -687,7 +687,12 @@ impl FilePick {
             .directory
             .clone()
             .filter(|p| p.is_dir())
-            .or_else(start_dir)
+            .or_else(|| match kind {
+                // A save starts in the phone's Documents folder: the
+                // folder the user looks in for what the program made.
+                Kind::Save => bv_platform::shared_documents().or_else(start_dir),
+                _ => start_dir(),
+            })
             .unwrap_or_else(|| PathBuf::from("/"));
         // The system's picker is not used: coming back from it killed the
         // app on some phones (a death with nothing reported — no panic, no

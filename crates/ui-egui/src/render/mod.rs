@@ -309,6 +309,9 @@ impl RenderDialog {
                     .as_ref()
                     .and_then(|p| p.parent().map(|d| d.display().to_string()))
             })
+            // On the phone the render goes to the shared Documents folder,
+            // where the user looks for it — not an app folder of its own.
+            .or_else(|| bv_platform::shared_documents().map(|d| d.display().to_string()))
             .or_else(|| {
                 bv_platform::user_dir(bv_platform::UserDir::Videos).map(|d| d.display().to_string())
             })

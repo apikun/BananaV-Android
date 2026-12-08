@@ -165,9 +165,11 @@ fn parse_cutoff(text: &str) -> Option<u32> {
 }
 
 /// Where recorded audio goes unless the project says otherwise (VEGAS uses
-/// the Documents folder).
+/// the Documents folder; on the phone, the shared one the user looks in).
 pub(crate) fn default_recorded_folder() -> PathBuf {
-    bv_platform::user_dir(bv_platform::UserDir::Documents).unwrap_or_else(std::env::temp_dir)
+    bv_platform::shared_documents()
+        .or_else(|| bv_platform::user_dir(bv_platform::UserDir::Documents))
+        .unwrap_or_else(std::env::temp_dir)
 }
 
 /// The folder as the project stores it: empty when it is the default.
