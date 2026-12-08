@@ -4,6 +4,18 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.9 — 2026-12-08
+
+### Fixed
+
+- **Dropping media on a touch screen**: a drag showed the drop's
+  highlight, and lifting the finger added nothing. egui wipes the
+  pointer on a touch's lift (no hover effects without a mouse), and
+  the drop's frame asked where the pointer is after it was gone — the
+  answer was nothing, so the timeline, the bins and the storyboards
+  dropped nowhere. The last known position stands now: the app keeps
+  it each frame, and a drop lands where the finger lifted.
+
 ## 0.4.8 — 2026-12-08
 
 For Android (arm64-v8a and x86_64), on top of 0.4.7: the phone's
