@@ -15,6 +15,14 @@ downloads, and each release's notes say how to install it.
   answer was nothing, so the timeline, the bins and the storyboards
   dropped nowhere. The last known position stands now: the app keeps
   it each frame, and a drop lands where the finger lifted.
+- **Typing on a touch screen**: a text edit's Backspace and Enter did
+  not arrive on the phone (since apps target Android 9, the framework
+  hands those keys to the keyboard's own text connection, and a
+  program with none hears nothing of them — the keyboard's letters
+  still come as key events, which is why typing worked and deleting
+  did not). While a field has the keys, a bar over everything asks for
+  them: Backspace, Delete, the cursor's arrows and Enter, a hold
+  repeating. Every field edits as it does on a computer.
 
 ## 0.4.8 — 2026-12-08
 
