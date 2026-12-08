@@ -209,6 +209,74 @@ struct Extractor {
 // Foundation's readers are.
 unsafe impl Send for Extractor {}
 
+/// A copy of the file in the app's cache, for the extractor to read
+/// ([`Extractor::open`]'s last way). The name comes from what the file
+/// is (its path, size and date), so the same file is copied once, and
+/// every later open finds its copy made; a copy still being written is
+/// never taken (the bytes land in a temporary first, then are renamed).
+fn copy_for_extractor(path: &str) -> std::io::Result<std::fs::File> {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static COPIES: AtomicU64 = AtomicU64::new(0);
+    let meta = std::fs::metadata(path)?;
+    let mut h = DefaultHasher::new();
+    path.hash(&mut h);
+    meta.len().hash(&mut h);
+    if let Ok(t) = meta.modified()
+        && let Ok(d) = t.duration_since(std::time::UNIX_EPOCH)
+    {
+        d.as_secs().hash(&mut h);
+    }
+    let hash = h.finish();
+    let p = std::path::Path::new(path);
+    let stem: String = p
+        .file_stem()
+        .map_or("media".into(), |s| {
+            s.to_string_lossy()
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+                .take(40)
+                .collect::<String>()
+        });
+    let ext = p
+        .extension()
+        .map_or(String::new(), |e| e.to_string_lossy().to_string());
+    let name = if ext.is_empty() {
+        format!("import-{hash:x}-{stem}")
+    } else {
+        format!("import-{hash:x}-{stem}.{ext}")
+    };
+    let dir = bv_platform::cache_dir()
+        .ok_or_else(|| std::io::Error::other("no cache folder"))?
+        .join("import");
+    std::fs::create_dir_all(&dir)?;
+    let to = dir.join(name);
+    if !to.exists() {
+        let n = COPIES.fetch_add(1, Ordering::Relaxed);
+        let part = dir.join(format!(".{hash:x}-{n}.part"));
+        std::fs::copy(path, &part)?;
+        std::fs::rename(&part, &to)?;
+    }
+    std::fs::File::open(to)
+}
+
+/// The file's first bytes, as text a report may carry (anything not a
+/// plain character becomes a dot): the container's own signature says
+/// what the file really is, where the system's extractor only says a
+/// number.
+fn head_text(path: &str) -> String {
+    let mut head = [0u8; 16];
+    let n = std::fs::File::open(path)
+        .and_then(|mut f| std::io::Read::read(&mut f, &mut head))
+        .unwrap_or(0);
+    head[..n]
+        .iter()
+        .map(|&b| if (0x20..0x7f).contains(&b) { b as char } else { '.' })
+        .collect()
+}
+
 impl Extractor {
     fn open(path: &str) -> Result<Extractor> {
         let extractor = unsafe { AMediaExtractor_new() };
@@ -221,6 +289,7 @@ impl Extractor {
         // computer of paths can fail on shared storage (Android 10's
         // rules) or on files a maker's libraries sniff badly.
         let file = std::fs::File::open(path).ok();
+        let mut descriptor = "the file could not be opened".to_string();
         if let Some(f) = &file {
             let length = f.metadata().map_or(0, |m| m.len() as i64);
             use std::os::fd::AsRawFd;
@@ -232,24 +301,55 @@ impl Extractor {
                     _file: file,
                 });
             }
+            descriptor = format!("{status}");
         }
         // The path way, then: some containers only it sniffs (and some
         // files it alone reaches).
-        let Ok(source) = std::ffi::CString::new(path) else {
-            unsafe { AMediaExtractor_delete(extractor) };
-            return Err(Error::Android("a path may not hold a NUL".into()));
-        };
-        let status = unsafe { AMediaExtractor_setDataSource(extractor, source.as_ptr()) };
-        if status != 0 {
-            unsafe { AMediaExtractor_delete(extractor) };
-            return Err(Error::Android(format!(
-                "the file's container is not understood ({status})"
-            )));
+        let mut by_path = "the name may not hold a NUL".to_string();
+        if let Ok(source) = std::ffi::CString::new(path) {
+            let status = unsafe { AMediaExtractor_setDataSource(extractor, source.as_ptr()) };
+            if status == 0 {
+                return Ok(Extractor {
+                    extractor,
+                    _file: None,
+                });
+            }
+            by_path = format!("{status}");
         }
-        Ok(Extractor {
-            extractor,
-            _file: None,
-        })
+        // The copy way, last: the shared storage's files the extractor
+        // refuses by descriptor (the system's service reads the app's
+        // file through its own view of the storage, and some devices'
+        // views do not meet) and by path open from the app's own folder,
+        // whose descriptor is a plain one — the way the system's picks
+        // went until now, copied first and read after. The copy keeps
+        // its name from what the file is (its path, size and date), so
+        // the same file is copied once, and the next open — the
+        // readers', the thumbnails' — finds it made already.
+        let of_copy = match copy_for_extractor(path) {
+            Ok(copy) => {
+                let length = copy.metadata().map_or(0, |m| m.len() as i64);
+                use std::os::fd::AsRawFd;
+                let status = unsafe {
+                    AMediaExtractor_setDataSourceFd(extractor, copy.as_raw_fd(), 0, length)
+                };
+                if status == 0 {
+                    return Ok(Extractor {
+                        extractor,
+                        _file: Some(copy),
+                    });
+                }
+                format!("{status}")
+            }
+            Err(e) => format!("none ({e})"),
+        };
+        unsafe { AMediaExtractor_delete(extractor) };
+        // What each way said, for the report: the maker's library speaks
+        // in numbers (unsupported is -10002), and the file's first bytes
+        // say what the container really is.
+        Err(Error::Android(format!(
+            "the file's container is not understood (descriptor {descriptor}, path {by_path}, copy {of_copy}; the file's head reads \"{}\")",
+            head_text(path)
+        )))
     }
 
     fn track_count(&self) -> usize {

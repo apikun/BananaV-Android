@@ -4,6 +4,30 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.6 — 2026-12-08
+
+For Android (arm64-v8a and x86_64), on top of 0.4.5: the files the
+file dialog lists open now, and go to the timeline.
+
+### Fixed
+
+- **Phone footage imports**: the system's extractor refused the
+  shared storage's files every way the program could hand them over —
+  by descriptor (the system's service reads the app's file through
+  its own view of the storage, and some devices' views do not meet)
+  and by path (some makers' libraries sniff no path at all) — so the
+  probe said "not understood (-10002)" and the import left nothing to
+  drag. The extractor's last way now copies the file into the app's
+  own folder — a plain descriptor, the way the system's picks were
+  read until now — and opens that; the copy keeps its name from what
+  the file is (its path, size and date), so it is made once, and
+  every reader after (the timeline's, the thumbnails', the proxy's)
+  reads the copy made already. The first import of a file makes the
+  copy, and that takes the copy's time.
+- **The error tells everything**: what each way answered (descriptor,
+  path, copy) and the file's first bytes, so a container the system
+  truly cannot read reports itself honestly instead of a bare number.
+
 ## 0.4.5 — 2026-12-08
 
 For Android (arm64-v8a and x86_64), on top of 0.4.4: the system's

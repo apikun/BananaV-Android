@@ -52,8 +52,11 @@ libc = "0.2"
 # The phone's encoders (H.264, HEVC, AV1, AAC) through the NDK's
 # libmediandk; `media` is what brings AMediaCodec and AMediaFormat in.
 # The api level comes with android-activity's own `ndk` (the two merge).
+# bv-platform: the cache folder the extractor's stubborn files are
+# copied into (see android.rs's copy_for_extractor).
 [target.'cfg(target_os = "android")'.dependencies]
 ndk = { version = "0.9", features = ["media"] }
+bv-platform.workspace = true
 
 [lints]
 workspace = true
