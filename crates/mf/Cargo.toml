@@ -49,10 +49,25 @@ ffmpeg-sys-next = { version = "9", default-features = false, features = [
 ] }
 libc = "0.2"
 
-# The phone's encoders (H.264, HEVC, AV1, AAC) through the NDK's
-# libmediandk; `media` is what brings AMediaCodec and AMediaFormat in.
-# The api level comes with android-activity's own `ndk` (the two merge).
+# FFmpeg's libraries on the phone too: the system's extractor refuses the
+# shared storage's fragmented MP4 files (and other containers) on some
+# devices ("not understood (-10002)"), where FFmpeg's own demuxer reads
+# everything. The fork's `build` feature compiles FFmpeg from source in
+# build.rs (statically, into the app's one library) through cargo-ndk's
+# environment; `build` implies `static`. Building needs libclang (for the
+# bindings) and nasm (for the x86_64's assembler) on the builder.
+#
+# The phone's encoders (H.264, HEVC, AV1, AAC) stay MediaCodec's, through
+# the NDK's libmediandk; `media` is what brings AMediaCodec and
+# AMediaFormat in. The api level comes with android-activity's own `ndk`
+# (the two merge).
 [target.'cfg(target_os = "android")'.dependencies]
+ffmpeg-sys-next-android = { path = "../../vendor/ffmpeg-sys-next-android", features = [
+    "build",
+    "avformat",
+    "swscale",
+    "swresample",
+] }
 ndk = { version = "0.9", features = ["media"] }
 
 [lints]

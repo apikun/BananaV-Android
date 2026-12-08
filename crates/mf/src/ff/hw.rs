@@ -38,6 +38,14 @@ pub(crate) fn cards() -> &'static [Card] {
     CARDS.get_or_init(list)
 }
 
+/// No graphics-card decoding on a phone: the cards' APIs (VA-API, NVDEC,
+/// VideoToolbox) are computers'; the phone's MediaCodec engine is driven
+/// through its own decoders, not these.
+#[cfg(target_os = "android")]
+fn list() -> Vec<Card> {
+    Vec::new()
+}
+
 /// The Mac's media engine, named after its chip ("Apple M2 Pro"; an Intel
 /// Mac's is its graphics', named by what drives it).
 #[cfg(target_os = "macos")]

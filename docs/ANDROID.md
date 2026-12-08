@@ -33,14 +33,19 @@ Everything of the editor itself:
   own MediaCodec encoders (see `crates/mf/src/mediacodec.rs`), muxed by
   BananaV's MP4 writer as on every other system; ProRes `.mov`, image
   sequences and audio files from BananaV's own encoders as well.
-- **Opening media from the phone**: the system's decoders through
-  MediaCodec (`crates/mf/src/android.rs`) — MP4 and MOV with H.264, HEVC
-  or AV1 and AAC sound are probed, decoded and played, phone footage
+- **Opening media from the phone**: FFmpeg's own demuxers and decoders,
+  compiled from source into the app (`crates/mf/src/ff`) — MP4 and MOV
+  with H.264, HEVC or AV1 and AAC sound are probed, decoded and played,
+  phone footage included, fragmented MP4 files and every container the
+  system's extractor refuses on some devices ("not understood (-10002)")
   included. Files are picked with the system's own picker (the media
   picker among them) through the activity, and the picked documents are
   copied into the app's storage, where the editor reads them as ordinary
   paths; folder picks and saves stay with the dialog of BananaV's own
-  (the system hands back no paths to write to).
+  (the system hands back no paths to write to). Files on the shared
+  storage read through the dialog open directly; a file the system's
+  extractor refuses (a build without FFmpeg) opens from a copy in the
+  app's folder instead.
 - The command line and the MCP server for AI agents, in the same process
   (no window on the side — `bananav`'s arguments arrive the same way).
 

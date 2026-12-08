@@ -4,6 +4,35 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.8 — 2026-12-08
+
+For Android (arm64-v8a and x86_64), on top of 0.4.7: the phone's
+footage opens with FFmpeg's own demuxers, so every container — the
+fragmented MP4 files included — reaches the timeline.
+
+### Changed
+
+- **FFmpeg reads the phone's footage**: 0.4.5–0.4.7's dialogs could
+  hand the file over, but the system's extractor refused some of the
+  shared storage's files by every way it was handed them (the
+  fragmented MP4 files the recording and download apps write among
+  them — the phone said "not understood (-10002)", and the drag into
+  the timeline answered "the media has no stream for these tracks").
+  The desktop's FFmpeg readers are on the phone now: FFmpeg's
+  libraries are compiled from source into the app (statically, by
+  bv-mf's vendored `ffmpeg-sys-next-android`, whose `build` feature
+  drives FFmpeg's own build through cargo-ndk; FFmpeg's release/7.1
+  branch, its own decoders and encoders only, LGPL), and their demuxer
+  reads the file as ordinary bytes — every container, every codec the
+  processor decodes. The system's extractor and its MediaCodec
+  decoders stand behind `--cfg bv_no_ffmpeg` builds only; the phone's
+  MediaCodec encoders go on rendering the MP4s. (The copy of stubborn
+  files into the app's folder, 0.4.6 and 0.4.7's way, remains behind
+  them.)
+- The graphics-card list stays empty on the phone (the cards' APIs are
+  computers'); WebP, AVIF and the other pictures FFmpeg reads open as
+  stills there now, as on the desktop.
+
 ## 0.4.7 — 2026-12-08
 
 For Android (arm64-v8a and x86_64), on top of 0.4.6: the same fix,

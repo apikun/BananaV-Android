@@ -2,13 +2,15 @@
 # (cargo-ndk) and wrapped in the Gradle app (see android/ and
 # docs/ANDROID.md). Runs on pushes to main and on version tags.
 #
-# Without FFmpeg's libraries there is no H.264/HEVC/AAC decoding on the
-# phone (`--cfg bv_no_ffmpeg`, as BananaV's Linux builds without FFmpeg
-# do): phone footage does not open yet. Rendering to MP4 works through
-# the phone's own MediaCodec encoders (bv-mf's mediacodec.rs), and
-# BananaV's own formats (ProRes, QuickTime Animation, PNG, JPEG, TIFF,
-# WAV, FLAC, AIFF…) work throughout. See docs/ANDROID.md for what that
-# means.
+# FFmpeg's libraries are built from source here (bv-mf's vendored
+# ffmpeg-sys-next-android, the `build` feature: static, into the app's one
+# library) and take the reading and the decoding over: the system's
+# extractor refuses the shared storage's fragmented MP4 files (and other
+# containers) on some devices ("not understood (-10002)"), where FFmpeg's
+# own demuxer reads everything. Rendering to MP4 works through the phone's
+# own MediaCodec encoders (bv-mf's mediacodec.rs), and BananaV's own
+# formats (ProRes, QuickTime Animation, PNG, JPEG, TIFF, WAV, FLAC,
+# AIFF…) work throughout. See docs/ANDROID.md for what that means.
 
 name: Android
 
@@ -22,10 +24,6 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  # The Android build leaves the system's decoders out (no FFmpeg there):
-  # phone footage does not open yet; rendering to MP4 goes through the
-  # phone's MediaCodec encoders, and BananaV's own formats keep working.
-  RUSTFLAGS: --cfg bv_no_ffmpeg
 
 jobs:
   apk:
@@ -71,7 +69,9 @@ jobs:
       - name: Check the desktop build too (the dialogs' shared code)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev pkg-config libclang-dev
+          sudo apt-get install -y libasound2-dev pkg-config libclang-dev \
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+            libswresample-dev nasm
           cargo check --workspace
 
       - name: Build the Rust library for Android

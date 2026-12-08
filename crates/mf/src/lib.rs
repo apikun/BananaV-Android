@@ -1,13 +1,14 @@
-//! The system's codecs: Media Foundation on Windows, FFmpeg on Linux and
-//! macOS.
+//! The system's codecs: Media Foundation on Windows, FFmpeg on Linux,
+//! macOS and Android.
 //!
-//! Reads any file the system can open (MP4/MOV with H.264 or HEVC, AAC,
-//! MP3, WMV, AVI, MKV…), giving pictures as [`VideoFrame`]s (Y′CbCr planes
-//! of 8 or 10 bits) and sound as floats, decoded on the graphics card when
-//! it can; and encodes with the system's encoders, the processor's and the
-//! graphics cards' (NVENC, AMD, Quick Sync on Windows; x264, x265,
-//! SVT-AV1, NVENC and VA-API on Linux; VideoToolbox, the Mac's own, on
-//! macOS).
+//! Reads any file the system can open (MP4/MOV — the phone's fragmented
+//! MP4 files included, which the system's extractor refuses on some
+//! devices — with H.264 or HEVC, AAC, MP3, WMV, AVI, MKV…), giving
+//! pictures as [`VideoFrame`]s (Y′CbCr planes of 8 or 10 bits) and sound
+//! as floats, decoded on the graphics card when it can; and encodes with
+//! the system's encoders, the processor's and the graphics cards' (NVENC,
+//! AMD, Quick Sync on Windows; x264, x265, SVT-AV1, NVENC and VA-API on
+//! Linux; VideoToolbox, the Mac's own, on macOS; MediaCodec on Android).
 //!
 //! Elsewhere, and on Linux or macOS built with `--cfg bv_no_ffmpeg`, every
 //! function returns [`Error::Unavailable`].
@@ -428,11 +429,17 @@ pub mod camera;
 
 #[cfg(any(
     windows,
-    all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
+    all(
+        any(target_os = "linux", target_os = "macos", target_os = "android"),
+        not(bv_no_ffmpeg)
+    )
 ))]
 mod common;
 
-#[cfg(all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg)))]
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos", target_os = "android"),
+    not(bv_no_ffmpeg)
+))]
 #[allow(unsafe_code)]
 mod ff;
 
@@ -560,13 +567,19 @@ pub fn decode_adapters() -> Vec<String> {
     {
         dxva::adapters()
     }
-    #[cfg(all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg)))]
+    #[cfg(all(
+        any(target_os = "linux", target_os = "macos", target_os = "android"),
+        not(bv_no_ffmpeg)
+    ))]
     {
         ff::hw::adapters()
     }
     #[cfg(not(any(
         windows,
-        all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
+        all(
+            any(target_os = "linux", target_os = "macos", target_os = "android"),
+            not(bv_no_ffmpeg)
+        )
     )))]
     {
         Vec::new()
@@ -598,6 +611,12 @@ pub use ff::{
     read_still, still_size,
 };
 
+// On the phone FFmpeg reads and decodes; MediaCodec encodes (the re-export
+// below): the encoders must not be taken from FFmpeg, whose list would
+// clash with MediaCodec's.
+#[cfg(target_os = "android")]
+pub use ff::{AudioDecoder, PacketReader, VideoDecoder, probe, read_still, still_size};
+
 #[cfg(target_os = "android")]
 #[allow(unsafe_code)]
 mod mediacodec;
@@ -605,13 +624,15 @@ mod mediacodec;
 #[cfg(target_os = "android")]
 pub use mediacodec::{AudioEncoder, VideoEncoder, encoders};
 
-// The phone's decoders (and its probe): MediaExtractor demuxes, MediaCodec
-// decodes — see android.rs.
-#[cfg(target_os = "android")]
+// The phone's own decoders (and its probe): MediaExtractor demuxes,
+// MediaCodec decodes — see android.rs. They stand only in a build with
+// `--cfg bv_no_ffmpeg`; with FFmpeg in, its readers take over (the
+// extractor refuses some containers the demuxer reads).
+#[cfg(all(target_os = "android", bv_no_ffmpeg))]
 #[allow(unsafe_code)]
 mod android;
 
-#[cfg(target_os = "android")]
+#[cfg(all(target_os = "android", bv_no_ffmpeg))]
 pub use android::{AudioDecoder, PacketReader, VideoDecoder, probe};
 
 /// Every encoder of the system: none without a media framework.
