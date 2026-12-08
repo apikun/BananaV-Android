@@ -2313,6 +2313,28 @@ impl FxWindow {
             self.pan.zoom_at(rect, k0, src, p, 0.5);
         }
 
+        // The fingers (a phone's): two pinch the workspace toward the
+        // point between them and drag it round — what the wheel does at
+        // a desk, and what stayed on the tool's tiny button otherwise.
+        if let Some(t) = ui.input(|i| i.multi_touch())
+            && rect.contains(t.center_pos)
+        {
+            // The fingers mean the view: a box's drag the first finger
+            // took (a pinch's start lands where it lands) lets go.
+            if t.num_touches > 1 && !matches!(self.pan.drag, None | Some(Drag::View { .. })) {
+                self.pan.drag = None;
+            }
+            if t.zoom_delta != 1.0 {
+                self.pan.zoom_at(rect, k0, src, t.center_pos, t.zoom_delta);
+            }
+            // The two fingers' drag pans the view; a view drag of the
+            // pointer's own (the pointer follows the first finger) has
+            // it already.
+            if !matches!(self.pan.drag, Some(Drag::View { .. })) {
+                self.pan.offset += t.translation_delta;
+            }
+        }
+
         // Arrastos.
         if resp.drag_started()
             && let Some(o) = ui.input(|i| i.pointer.press_origin())

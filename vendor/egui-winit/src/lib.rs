@@ -1218,7 +1218,7 @@ impl State {
             }
 
             profiling::scope!("set_ime_allowed");
-            window.set_ime_allowed(allow_ime);
+            set_soft_input(window, allow_ime);
         }
 
         if let Some(ime) = ime {
@@ -1226,8 +1226,8 @@ impl State {
                 // TODO(umajho): use a more proper way to interrupt composition
                 // if `winit` provides one in the future.
 
-                window.set_ime_allowed(false);
-                window.set_ime_allowed(true);
+                set_soft_input(window, false);
+                set_soft_input(window, true);
             }
 
             if ime.purpose != self.old_ime_purpose {
@@ -1963,7 +1963,7 @@ fn process_viewport_command(
                 ),
             );
         }
-        ViewportCommand::IMEAllowed(v) => window.set_ime_allowed(v),
+        ViewportCommand::IMEAllowed(v) => set_soft_input(window, v),
         ViewportCommand::IMEPurpose(p) => window.set_ime_purpose(to_winit_ime_purpose(p)),
         ViewportCommand::Focus => {
             if !window.has_focus() {
@@ -2030,6 +2030,24 @@ fn to_winit_ime_purpose(purpose: egui::IMEPurpose) -> winit::window::ImePurpose 
         egui::IMEPurpose::Password => winit::window::ImePurpose::Password,
         egui::IMEPurpose::Terminal => winit::window::ImePurpose::Terminal,
         egui::IMEPurpose::Normal => winit::window::ImePurpose::Normal,
+    }
+}
+
+/// Whether the system's keyboard shows.
+///
+/// On Android a NativeActivity hears nothing of the keyboard's text: what
+/// the IME writes goes through the system's text connection, and the
+/// NativeActivity has none of it (winit's Android backend carries key
+/// events alone). The keyboard would cover half the screen for nothing —
+/// the program keeps a keyboard of its own instead, and the system's
+/// only hides.
+fn set_soft_input(window: &winit::window::Window, allow: bool) {
+    if cfg!(target_os = "android") {
+        if !allow {
+            window.set_ime_allowed(false);
+        }
+    } else {
+        window.set_ime_allowed(allow);
     }
 }
 

@@ -4,6 +4,30 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.11 — 2026-12-08
+
+### Added
+
+- **A keyboard of the program's own, on the phone**: while a field has
+  the keys, the rows at the screen's bottom put the letters in as text
+  and ask egui for the rest — every field edits as it does on a
+  computer. The phone's own keyboard gives a NativeActivity nothing
+  (its letters go through the system's text connection, and a
+  NativeActivity has none of it — the letters arrived on some
+  keyboards alone, and Backspace and Enter on none), which is why
+  typing into the Titles & Text's page, a track's name and the like
+  wrote nothing. The system's keyboard, which covered half the screen
+  for nothing, does not show any more.
+- **Two fingers pinch the Pan/Crop workspace** toward the point
+  between them and drag it round — what the wheel does at a desk, and
+  what stayed on the zoom tool's tiny button otherwise. A pinch whose
+  first finger landed on the box lets the box go: the fingers mean the
+  view.
+- **An event's edges on the timeline take a finger from further
+  away**: the reach a finger's press gets (three times the mouse's,
+  still a quarter of a small event) — the edges were a hair to grab,
+  and trimming an event meant catching six points.
+
 ## 0.4.10 — 2026-12-08
 
 ### Added

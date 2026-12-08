@@ -346,6 +346,10 @@ pub(crate) const TITLE_H: f32 = 14.0;
 const MIN_RATE: f64 = 0.25;
 const MAX_RATE: f64 = 4.0;
 const EDGE_PX: f32 = 6.0;
+/// An edge's reach to a finger's press: a finger lands where it lands,
+/// and 6 points is a hair for it (the events' own edges stay a quarter
+/// of an event wide, so the small ones keep theirs).
+const EDGE_TOUCH_PX: f32 = 20.0;
 
 pub(crate) fn clip_rect(
     view: &TimelineView,
@@ -697,7 +701,16 @@ pub(crate) fn clip_buttons(
         .collect()
 }
 
+/// What the pointer at `pos` is over, the mouse's edges (a finger's grab
+/// is wider: [`hit_with`]).
 fn hit(view: &TimelineView, l: &Layout, project: &Project, pos: Pos2) -> Hit {
+    hit_with(view, l, project, pos, false)
+}
+
+/// What the pointer at `pos` is over, an event's edges in reach when
+/// `touch` (a finger lands where it lands: an edge's band a finger can
+/// hit, three times the mouse's).
+fn hit_with(view: &TimelineView, l: &Layout, project: &Project, pos: Pos2, touch: bool) -> Hit {
     if !l.lanes.contains(pos) {
         return Hit::Nothing;
     }
@@ -764,7 +777,9 @@ fn hit(view: &TimelineView, l: &Layout, project: &Project, pos: Pos2) -> Hit {
         Zone::FadeOut
     } else if on_flag {
         Zone::SnapOffset
-    } else if let Some((clip, zone)) = edge_at(view, l, row, track, project.auto_crossfade, pos) {
+    } else if let Some((clip, zone)) =
+        edge_at(view, l, row, track, project.auto_crossfade, pos, touch)
+    {
         return Hit::Clip { clip, zone };
     } else if ((pos.y - level_y(r, clip.level)).abs() <= 4.0
         && (level_from..=level_to).contains(&pos.x))
@@ -801,10 +816,12 @@ fn edge_at(
     track: &bv_timeline::Track,
     auto_crossfade: bool,
     pos: Pos2,
+    touch: bool,
 ) -> Option<(bv_timeline::ClipId, Zone)> {
     // The events at the pointer's height around it.
     let t = view.time_at(l, pos.x);
-    let slack = Tick(((EDGE_PX + 4.0) as f64 * view.ticks_per_px).ceil() as i64);
+    let reach = if touch { EDGE_TOUCH_PX } else { EDGE_PX };
+    let slack = Tick(((reach + 4.0) as f64 * view.ticks_per_px).ceil() as i64);
     let near: Vec<(usize, Rect)> = track
         .clips
         .iter()
@@ -816,7 +833,7 @@ fn edge_at(
     let mut best: Option<(f32, bv_timeline::ClipId, Zone)> = None;
     for &(i, r) in &near {
         let c = &track.clips[i];
-        let reach = EDGE_PX.min(r.width() / 4.0);
+        let reach = reach.min(r.width() / 4.0);
         for (x, way, zone) in [(r.left(), 1.0, Zone::Start), (r.right(), -1.0, Zone::End)] {
             let hidden = near.iter().any(|&(j, o)| {
                 j > i
@@ -2348,6 +2365,9 @@ pub(crate) fn interact(
         // events in its rectangle (a right-click still opens the menu).
         let right = ui.input(|i| i.pointer.button_down(egui::PointerButton::Secondary));
         view.right_drag = right;
+        // A finger's press: an event's edge is reached from further away
+        // (the finger lands where it lands).
+        let touch = ui.input(|i| i.any_touches());
         // A double-click held on an envelope's line and dragged, as
         // VEGAS's: the point goes there at the second press, and the drag
         // pulls it (the users').
@@ -2365,7 +2385,7 @@ pub(crate) fn interact(
         {
             app.seek(at);
             let now = app.project_snapshot();
-            start_drag(view, app, l, &now, origin, modifiers, right);
+            start_drag(view, app, l, &now, origin, modifiers, right, touch);
         }
         // The event clicked just before, pressed again and dragged: the
         // selection grows from it (its time selected first, as a
@@ -2407,7 +2427,7 @@ pub(crate) fn interact(
                 add: modifiers.command,
                 shape: BoxShape::Free,
             });
-        } else if start_drag(view, app, l, &project, origin, modifiers, right) {
+        } else if start_drag(view, app, l, &project, origin, modifiers, right, touch) {
             // A scrub: its mark where it began.
             ui.ctx()
                 .data_mut(|m| m.insert_temp(scrub_origin_id(), origin));
@@ -2766,13 +2786,14 @@ fn start_drag(
     origin: Pos2,
     m: egui::Modifiers,
     right: bool,
+    touch: bool,
 ) -> bool {
     let (add, shift, alt) = (m.command, m.shift, m.alt);
     let t = view.time_at(l, origin.x).max(Tick::ZERO);
     if let Hit::Clip {
         zone: Zone::Button(_),
         ..
-    } = hit(view, l, project, origin)
+    } = hit_with(view, l, project, origin, touch)
     {
         return false;
     }
@@ -2788,11 +2809,11 @@ fn start_drag(
     if !on_point {
         view.env_picks = None;
     }
-    let over_event = matches!(hit(view, l, project, origin), Hit::Clip { .. });
+    let over_event = matches!(hit_with(view, l, project, origin, touch), Hit::Clip { .. });
     // An event's handles (edges, fades, level) come first: after a split
     // at the cursor its new edges are trimmed there; and an envelope's
     // points and line, as the pointer over them shows.
-    let handle = on_handle(hit(view, l, project, origin))
+    let handle = on_handle(hit_with(view, l, project, origin, touch))
         || (matches!(app.tool, Tool::Edit | Tool::Envelope)
             && env_hit(view, l, project, origin).is_some());
     if !right && !shift && !alt && matches!(app.tool, Tool::Edit | Tool::Envelope) {
@@ -2911,7 +2932,7 @@ fn start_drag(
             project,
             origin.x,
             m,
-            hit(view, l, project, origin),
+            hit_with(view, l, project, origin, touch),
         )
     {
         view.drag = Some(Drag::TimeSelect { anchor });
@@ -2920,7 +2941,7 @@ fn start_drag(
     let kind = match app.tool {
         // The press picked them: a drag from one moves them all
         // (Alt+Shift: their groups left).
-        Tool::TrackSelect { .. } => match hit(view, l, project, origin) {
+        Tool::TrackSelect { .. } => match hit_with(view, l, project, origin, touch) {
             Hit::Clip { clip, .. } if !right && app.selection.contains(&clip) => {
                 project.clip(clip).map(|c| Drag::Move {
                     clip,
@@ -2942,7 +2963,7 @@ fn start_drag(
         | Tool::Slip
         | Tool::Slide
         | Tool::Stretch
-        | Tool::SplitTrim => match hit(view, l, project, origin) {
+        | Tool::SplitTrim => match hit_with(view, l, project, origin, touch) {
             // Ctrl+Shift+drag on an event's middle: a time selection, the
             // event staying, like VEGAS's (its edges trim).
             Hit::Clip {
@@ -7734,6 +7755,7 @@ mod edge_tests {
             at_end,
             egui::Modifiers::NONE,
             false,
+            false,
         );
         assert!(matches!(view.drag, Some(Drag::TrimEnd { .. })));
         let past = pos2(l.lanes.right() + 40.0, at_end.y);
@@ -7812,7 +7834,16 @@ mod edge_tests {
         };
         let drag = |view: &mut TimelineView, app: &mut BananaApp, to: Pos2| {
             let project = app.project().clone();
-            start_drag(view, app, &l, &project, from, egui::Modifiers::NONE, false);
+            start_drag(
+                view,
+                app,
+                &l,
+                &project,
+                from,
+                egui::Modifiers::NONE,
+                false,
+                false,
+            );
             update_drag(view, app, &l, to, false);
             finish_drag(view, app, &l, Some(to));
         };
@@ -7972,6 +8003,7 @@ mod edge_tests {
             six,
             egui::Modifiers::NONE,
             false,
+            false,
         );
         assert!(matches!(view.drag, Some(Drag::EnvPoints { .. })));
         let to = six + vec2(50.0, r.height() / 4.0);
@@ -8067,6 +8099,7 @@ mod edge_tests {
             from,
             egui::Modifiers::NONE,
             false,
+            false,
         );
         update_drag(&mut view, &mut app, &l, to, false);
         finish_drag(&mut view, &mut app, &l, Some(to));
@@ -8150,7 +8183,7 @@ mod edge_tests {
         let from = spot(&view, &l, audio, 12.0);
         let to = spot(&view, &l, video, 6.0);
         assert!(matches!(hit(&view, &l, &project, from), Hit::Track { .. }));
-        start_drag(&mut view, &mut app, &l, &project, from, none, false);
+        start_drag(&mut view, &mut app, &l, &project, from, none, false, false);
         assert!(matches!(
             view.drag,
             Some(Drag::Marquee {
@@ -8174,7 +8207,7 @@ mod edge_tests {
         );
         // With the right button: a time selection.
         let (from, to) = (spot(&view, &l, audio, 11.0), spot(&view, &l, audio, 13.0));
-        start_drag(&mut view, &mut app, &l, &project, from, none, true);
+        start_drag(&mut view, &mut app, &l, &project, from, none, true, false);
         assert!(matches!(view.drag, Some(Drag::TimeSelect { .. })));
         update_drag(&mut view, &mut app, &l, to, false);
         finish_drag(&mut view, &mut app, &l, Some(to));

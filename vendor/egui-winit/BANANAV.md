@@ -30,6 +30,16 @@ A copy of [egui-winit](https://github.com/emilk/egui/tree/main/crates/egui-winit
   moved, a keyframe at every step). A release goes where the pointer was
   last seen (`last_pointer_pos_in_points`, kept when it leaves).
 
+- `IME allowed` (the frame's input pass, the `IMEAllowed` command and the
+  window's making): the system's keyboard never shows on Android, and it
+  hides when the field lets the keys go. A NativeActivity hears nothing
+  of the keyboard's text — what the IME writes goes through the system's
+  text connection, and the NativeActivity has none of it (winit's Android
+  backend carries key events alone) — so the keyboard covered half the
+  screen for nothing. The program keeps a keyboard of its own
+  (`text_edit_bar.rs`): the helper `set_soft_input` hides the system's
+  and never shows it.
+
 Everything else is as published. To update it: the changes as a patch are
 `diff -ru <the published 0.36.2's src> vendor/egui-winit/src` (one file,
 `lib.rs`) — copy the new release's `src/`, `Cargo.toml` and `README.md`
