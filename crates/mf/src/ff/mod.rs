@@ -41,6 +41,13 @@ pub(crate) const HNS: ff::AVRational = ff::AVRational {
     den: 10_000_000,
 };
 
+/// The scaling flags sws_getContext takes, as swscale.h fixes them (some
+/// systems' bindings leave them out): bilinear, accurate rounding, full
+/// chroma interpolation.
+const SWS_BILINEAR: c_int = 2;
+const SWS_ACCURATE_RND: c_int = 262_144;
+const SWS_FULL_CHR_H_INT: c_int = 8_192;
+
 /// FFmpeg tells only what goes wrong: its warnings would fill the terminal.
 /// `BV_FFMPEG_LOG` (`quiet`, `error`, `warning`, `info`, `debug`) changes it.
 fn init() {
@@ -403,7 +410,7 @@ impl Converter {
                     w as c_int,
                     h as c_int,
                     to,
-                    ff::SWS_BILINEAR | ff::SWS_ACCURATE_RND | ff::SWS_FULL_CHR_H_INT,
+                    SWS_BILINEAR | SWS_ACCURATE_RND | SWS_FULL_CHR_H_INT,
                     ptr::null_mut(),
                     ptr::null_mut(),
                     ptr::null(),
