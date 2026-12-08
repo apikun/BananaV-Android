@@ -231,15 +231,13 @@ fn copy_for_extractor(path: &str) -> std::io::Result<std::fs::File> {
     }
     let hash = h.finish();
     let p = std::path::Path::new(path);
-    let stem: String = p
-        .file_stem()
-        .map_or("media".into(), |s| {
-            s.to_string_lossy()
-                .chars()
-                .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
-                .take(40)
-                .collect::<String>()
-        });
+    let stem: String = p.file_stem().map_or("media".into(), |s| {
+        s.to_string_lossy()
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .take(40)
+            .collect::<String>()
+    });
     let ext = p
         .extension()
         .map_or(String::new(), |e| e.to_string_lossy().to_string());
@@ -273,7 +271,13 @@ fn head_text(path: &str) -> String {
         .unwrap_or(0);
     head[..n]
         .iter()
-        .map(|&b| if (0x20..0x7f).contains(&b) { b as char } else { '.' })
+        .map(|&b| {
+            if (0x20..0x7f).contains(&b) {
+                b as char
+            } else {
+                '.'
+            }
+        })
         .collect()
 }
 
