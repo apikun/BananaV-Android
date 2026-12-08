@@ -12,8 +12,13 @@ android {
         // with Android 8.
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.4.4"
+        // The version, from the workspace's Cargo.toml: the one version
+        // everywhere, and it cannot drift.
+        versionCode = 9
+        versionName = rootDir.parentFile.resolve("Cargo.toml").readText()
+            .lineSequence().firstOrNull { it.startsWith("version = ") }
+            ?.trim().removePrefix("version = \"").removeSuffix("\"")
+            ?: error("the workspace's Cargo.toml has no version")
 
         // The library is built for these (see .github/workflows/android.yml);
         // a device or emulator of another kind finds no library and the
