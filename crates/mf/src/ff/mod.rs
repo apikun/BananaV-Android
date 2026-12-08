@@ -20,7 +20,12 @@ use bv_core::{
     ColorInfo, ColorPrimaries, ColorRange, FrameRate, MatrixCoefficients, TICKS_PER_SECOND, Tick,
     TransferCharacteristic,
 };
+// FFmpeg's libraries, under their crate's name here (the phone's copy
+// stands renamed beside the desktop's, see crates/mf/Cargo.toml).
+#[cfg(not(target_os = "android"))]
 use ffmpeg_sys_next as ff;
+#[cfg(target_os = "android")]
+use ffmpeg_sys_next_android as ff;
 
 use crate::{Error, Probe, Result, codec};
 

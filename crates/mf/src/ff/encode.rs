@@ -13,7 +13,12 @@ use std::ptr;
 use std::sync::OnceLock;
 
 use bv_core::{FrameRate, VideoFrame};
+// FFmpeg's libraries, under their crate's name here (the phone's copy
+// stands renamed beside the desktop's, see crates/mf/Cargo.toml).
+#[cfg(not(target_os = "android"))]
 use ffmpeg_sys_next as ff;
+#[cfg(target_os = "android")]
+use ffmpeg_sys_next_android as ff;
 
 use super::hw::{self, Api};
 use super::{

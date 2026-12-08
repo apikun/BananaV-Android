@@ -12,7 +12,12 @@ use std::path::PathBuf;
 use std::ptr;
 use std::sync::{Arc, Mutex, OnceLock};
 
+// FFmpeg's libraries, under their crate's name here (the phone's copy
+// stands renamed beside the desktop's, see crates/mf/Cargo.toml).
+#[cfg(not(target_os = "android"))]
 use ffmpeg_sys_next as ff;
+#[cfg(target_os = "android")]
+use ffmpeg_sys_next_android as ff;
 
 use super::BufferRef;
 use crate::{HardwareDecoding, Vendor};

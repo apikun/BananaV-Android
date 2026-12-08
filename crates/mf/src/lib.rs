@@ -646,20 +646,24 @@ pub fn encoders() -> &'static [EncoderInfo] {
 }
 
 /// The size of a picture the system reads (outside Windows, which reads
-/// them with its Imaging Component).
+/// them with its Imaging Component): on the phone only in a build without
+/// FFmpeg, whose readers take it otherwise.
 #[cfg(not(any(
     windows,
-    all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
+    all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg)),
+    all(target_os = "android", not(bv_no_ffmpeg))
 )))]
 pub fn still_size(_path: &str) -> Result<(u32, u32)> {
     Err(Error::Unavailable)
 }
 
 /// A picture the system reads (outside Windows, which reads them with its
-/// Imaging Component).
+/// Imaging Component): on the phone only in a build without FFmpeg, whose
+/// readers take it otherwise.
 #[cfg(not(any(
     windows,
-    all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg))
+    all(any(target_os = "linux", target_os = "macos"), not(bv_no_ffmpeg)),
+    all(target_os = "android", not(bv_no_ffmpeg))
 )))]
 pub fn read_still(_path: &str) -> Result<Still> {
     Err(Error::Unavailable)

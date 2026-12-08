@@ -9,7 +9,12 @@ use std::ffi::c_int;
 use std::ptr;
 
 use bv_core::{AudioBuffer, ChannelLayout, SampleRate};
+// FFmpeg's libraries, under their crate's name here (the phone's copy
+// stands renamed beside the desktop's, see crates/mf/Cargo.toml).
+#[cfg(not(target_os = "android"))]
 use ffmpeg_sys_next as ff;
+#[cfg(target_os = "android")]
+use ffmpeg_sys_next_android as ff;
 
 use super::video::packet_time;
 use super::{
