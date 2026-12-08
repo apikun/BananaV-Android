@@ -16,8 +16,11 @@ android {
         // everywhere, and it cannot drift.
         versionCode = 9
         versionName = rootDir.parentFile.resolve("Cargo.toml").readText()
-            .lineSequence().firstOrNull { it.startsWith("version = ") }
-            ?.trim().removePrefix("version = \"").removeSuffix("\"")
+            .lineSequence()
+            .firstOrNull { it.startsWith("version = ") }
+            ?.trim()
+            ?.removePrefix("version = \"")
+            ?.removeSuffix("\"")
             ?: error("the workspace's Cargo.toml has no version")
 
         // The library is built for these (see .github/workflows/android.yml);
