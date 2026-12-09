@@ -841,10 +841,7 @@ mod staging {
             .iter()
             .position(|(batch, _)| *batch != 0)
             .unwrap_or(g.ready.len());
-        g.ready
-            .drain(..taken)
-            .filter_map(|(_, p)| p)
-            .collect()
+        g.ready.drain(..taken).filter_map(|(_, p)| p).collect()
     }
 
     /// A pick batch's copies, when every document of the batch is done
@@ -857,10 +854,8 @@ mod staging {
         if mine != g.counts.get(&batch).copied().unwrap_or(0)? {
             return None;
         }
-        let (of_the_batch, rest): (Vec<_>, Vec<_>) = g
-            .ready
-            .drain(..)
-            .partition(|(b, _)| *b == batch);
+        let (of_the_batch, rest): (Vec<_>, Vec<_>) =
+            g.ready.drain(..).partition(|(b, _)| *b == batch);
         g.ready = rest;
         g.counts.remove(&batch);
         Some(of_the_batch.into_iter().filter_map(|(_, p)| p).collect())
@@ -872,24 +867,26 @@ mod staging {
         WORKER.get_or_init(|| {
             let _ = std::thread::Builder::new()
                 .name("bananav-staging".into())
-                .spawn(|| loop {
-                    let job = {
+                .spawn(|| {
+                    loop {
+                        let job = {
+                            let shared = stage();
+                            let mut g = shared.m.lock().unwrap_or_else(|e| e.into_inner());
+                            loop {
+                                if let Some(job) = g.pending.pop_front() {
+                                    break job;
+                                }
+                                g = shared.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+                            }
+                        };
+                        let (batch, index, uri) = job;
+                        let copied = stage_one(index, &uri);
                         let shared = stage();
                         let mut g = shared.m.lock().unwrap_or_else(|e| e.into_inner());
-                        loop {
-                            if let Some(job) = g.pending.pop_front() {
-                                break job;
-                            }
-                            g = shared.cv.wait(g).unwrap_or_else(|e| e.into_inner());
-                        }
-                    };
-                    let (batch, index, uri) = job;
-                    let copied = stage_one(index, &uri);
-                    let shared = stage();
-                    let mut g = shared.m.lock().unwrap_or_else(|e| e.into_inner());
-                    g.ready.push((batch, copied));
-                    drop(g);
-                    bv_platform::wake();
+                        g.ready.push((batch, copied));
+                        drop(g);
+                        bv_platform::wake();
+                    }
                 });
         });
     }

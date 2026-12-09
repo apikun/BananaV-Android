@@ -40,12 +40,18 @@ Everything of the editor itself:
   system's extractor refuses on some devices ("not understood (-10002)")
   included. Files are picked with the system's own picker (the media
   picker among them) through the activity, and the picked documents are
-  copied into the app's storage, where the editor reads them as ordinary
-  paths; folder picks and saves stay with the dialog of BananaV's own
-  (the system hands back no paths to write to). Files on the shared
-  storage read through the dialog open directly; a file the system's
-  extractor refuses (a build without FFmpeg) opens from a copy in the
-  app's folder instead.
+  staged: each is copied once into the app's own storage (the files
+  folder, which the system does not empty the way it empties the cache),
+  the copy kept in a mapping beside it — a document asked again answers
+  from the copy it already has, and a restarted program finds its copies
+  still — and the copying runs on a thread of its own, so a video the
+  size of a film never holds the editor's frames (the system reads a
+  frozen program as a dead one). The staged copies are where the editor
+  reads them as ordinary paths; folder picks and saves stay with the
+  dialog of BananaV's own (the system hands back no paths to write to).
+  Files on the shared storage read through the dialog open directly; a
+  file the system's extractor refuses (a build without FFmpeg) opens
+  from a copy in the app's folder instead.
 - The command line and the MCP server for AI agents, in the same process
   (no window on the side — `bananav`'s arguments arrive the same way).
 
@@ -125,11 +131,16 @@ this folder" for folders. Every file ask goes through one module:
 
 The media files a phone keeps are read in place on the shared storage
 (`/storage/emulated/0`): the app asks for `READ_MEDIA_VIDEO`,
-`READ_MEDIA_AUDIO` and `READ_MEDIA_IMAGES` at first start (older systems
-get `READ_EXTERNAL_STORAGE`), and the microphone for Transport › Record.
-Projects and renders live in the app's folder (`HOME` points there), and
-files put there by the user (from a computer over USB, say) are always
-visible.
+`READ_MEDIA_AUDIO` and `READ_MEDIA_IMAGES` (older systems get
+`READ_EXTERNAL_STORAGE`), and the microphone for Transport › Record.
+The media read is asked at every opening of the editor until it stands
+— a "no" at the first start left the phone's folders dark for good
+before — and the explorer of BananaV's own offers its places (Storage,
+DCIM, Download and the rest) whatever the read says, with a word of the
+ask in the dialog while it waits and the way in (the system's settings)
+when it was refused. Projects and renders live in the app's folder
+(`HOME` points there), and files put there by the user (from a computer
+over USB, say) are always visible.
 
 ## The app
 
