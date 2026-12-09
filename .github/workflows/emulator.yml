@@ -22,6 +22,8 @@ jobs:
 
       - name: Boot, install, launch granted and refused — the crash on the record
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 33
           target: google_apis
