@@ -422,7 +422,7 @@ mod picker {
     ) {
         let _ = unowned_env.with_env(|_env| {
             if let Ok(mut g) = GRANTED.lock() {
-                *g = Some(granted != 0);
+                *g = Some(granted);
             }
             bv_platform::wake();
             Ok::<(), jni::errors::Error>(())
@@ -851,7 +851,10 @@ mod staging {
         let s = stage();
         let mut g = s.m.lock().unwrap_or_else(|e| e.into_inner());
         let mine = g.ready.iter().filter(|(b, _)| *b == batch).count();
-        if mine != g.counts.get(&batch).copied().unwrap_or(0)? {
+        let Some(&want) = g.counts.get(&batch) else {
+            return None;
+        };
+        if mine != want {
             return None;
         }
         let (of_the_batch, rest): (Vec<_>, Vec<_>) =
