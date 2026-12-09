@@ -4,6 +4,30 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.13 — 2026-12-09
+
+### Changed
+
+- **The system's keyboard does the typing now** (Android): a text
+  field's focus opens the phone's own keyboard, the field's blur closes
+  it, and its keys arrive as ordinary key events — FilmCraft's way (its
+  Android port lets winit open the soft input the same way). The
+  keyboard BananaV drew itself (0.4.11's rows of keys, 0.4.12's wider
+  ones) is gone; it could never reach the keyboard's own words.
+- **The system's picker imports the files again** (Android): a pick of
+  files — the media import among them — opens the phone's own picker
+  (Android 13's photo picker for pictures and videos, the picker of
+  documents otherwise), as every Android editor does. The picker was
+  retired in 0.4.5 after some phones lost the app coming back from it;
+  the answer is a queue now — the activity only enqueues the documents'
+  addresses, and the interface's frame thread takes them and copies
+  them in, so nothing of the editor's state is touched from the
+  system's thread. A save or a folder keeps BananaV's own dialog.
+- The editor's window resizes above the keyboard (`adjustResize`,
+  FilmCraft's launcher does the same), and lifecycle breadcrumbs go to
+  logcat — if a phone ever dies coming back from the picker again, the
+  last line says where it was.
+
 ## 0.4.12 — 2026-12-09
 
 ### Fixed

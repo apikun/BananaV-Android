@@ -2035,20 +2035,16 @@ fn to_winit_ime_purpose(purpose: egui::IMEPurpose) -> winit::window::ImePurpose 
 
 /// Whether the system's keyboard shows.
 ///
-/// On Android a NativeActivity hears nothing of the keyboard's text: what
-/// the IME writes goes through the system's text connection, and the
-/// NativeActivity has none of it (winit's Android backend carries key
-/// events alone). The keyboard would cover half the screen for nothing —
-/// the program keeps a keyboard of its own instead, and the system's
-/// only hides.
+/// On Android winit's own answer shows and hides the soft input with the
+/// call (`AndroidWindow::set_ime_allowed` asks the activity's
+/// `show_soft_input`/`hide_soft_input`): a text field's focus opens the
+/// keyboard, the field's blur closes it, and the keys the IME writes
+/// come back as ordinary key events, which the window carries (they
+/// reach egui as `Event::Text` and `Event::Key`). The keyboard of the
+/// program's own is gone: the system's does the work, as FilmCraft's
+/// shell does.
 fn set_soft_input(window: &winit::window::Window, allow: bool) {
-    if cfg!(target_os = "android") {
-        if !allow {
-            window.set_ime_allowed(false);
-        }
-    } else {
-        window.set_ime_allowed(allow);
-    }
+    window.set_ime_allowed(allow);
 }
 
 /// Build and intitlaize a window.

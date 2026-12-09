@@ -23,10 +23,28 @@ public class EditorActivity extends NativeActivity {
     /** The code the picker's answers come back under. */
     private static final int PICK = 2;
 
+    /** The tag of the lifecycle's breadcrumbs (logcat): if a phone ever
+     *  dies coming back from the picker again, the last line says where
+     *  it was (0.4.x lost the app this way once, with nothing said). */
+    private static final String TAG = "BananaV";
+
     @Override
     protected void onResume() {
         super.onResume();
+        android.util.Log.i(TAG, "editor onResume");
         hideBars();
+    }
+
+    @Override
+    protected void onPause() {
+        android.util.Log.i(TAG, "editor onPause");
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        android.util.Log.i(TAG, "editor onDestroy");
+        super.onDestroy();
     }
 
     @Override
@@ -172,6 +190,7 @@ public class EditorActivity extends NativeActivity {
      *  cancelled), handed to the editor's library. */
     @Override
     public void onActivityResult(int code, int answer, Intent data) {
+        android.util.Log.i(TAG, "picker came back: " + code + " / " + answer);
         super.onActivityResult(code, answer, data);
         if (code != PICK) {
             return;

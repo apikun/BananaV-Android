@@ -285,9 +285,6 @@ mod picker {
     /// The kinds of files the ask's filters name, as the picker's mime
     /// types take them ("video/*" and friends; anything the map misses
     /// shows everything).
-    // The system's picker is not asked any more (see `FilePick::new`);
-    // its code stays for when coming back from it is understood.
-    #[allow(dead_code)]
     pub(super) fn mimes_of(spec: &FileDialog) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for (_, exts) in &spec.filters {
@@ -334,9 +331,6 @@ mod picker {
     /// media picker among them): `mimes` are the kinds of files to show,
     /// `several` whether more than one may come back. `false` when it
     /// could not be asked, and BananaV's own dialog takes over.
-    // Not asked any more (see `FilePick::new`): kept for when coming
-    // back from it is understood.
-    #[allow(dead_code)]
     pub(super) fn launch(mimes: &[String], several: bool) -> bool {
         let Some(app) = crate::android_app() else {
             return false;
@@ -381,14 +375,10 @@ mod picker {
     /// The picker's answer, read once: the content addresses of the
     /// documents picked (an empty list when it was cancelled), or `None`
     /// while the picker is still open.
-    // Nothing reads the answer while the picker is not asked; kept for
-    // when coming back from it is understood (see `FilePick::new`).
-    #[allow(dead_code)]
     pub(super) fn take_picked() -> Option<Vec<String>> {
         ANSWER.lock().ok()?.take()
     }
 
-    #[allow(dead_code)]
     static ANSWER: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
 
     /// The content addresses another app dropped on the window, waiting
@@ -694,13 +684,19 @@ impl FilePick {
                 _ => start_dir(),
             })
             .unwrap_or_else(|| PathBuf::from("/"));
-        // The system's picker is not used: coming back from it killed the
-        // app on some phones (a death with nothing reported — no panic, no
-        // report file). Every ask now shows the dialog of BananaV's own,
-        // which reads the shared storage in place once the media
-        // permissions are granted, and always reads the app's folder.
+        // The system's picker is asked for the picks of files (the
+        // media import among them: FilmCraft's way — the phone's own
+        // grid, no folders to walk). 0.4.x once lost the app coming
+        // back from it on some phones; the answer is a queue now: the
+        // activity's callback only enqueues the documents' addresses,
+        // and the interface's frame thread takes them and copies them
+        // in (nothing of the editor's state is touched from the
+        // system's thread). A save or a folder keeps BananaV's own
+        // dialog: the picker of documents opens for reading, not for
+        // naming a new file.
         #[cfg(target_os = "android")]
-        let system = false;
+        let system = matches!(kind, Kind::File | Kind::Files)
+            && picker::launch(&picker::mimes_of(&spec), kind == Kind::Files);
         Self {
             name: spec.file_name.clone().unwrap_or_default(),
             spec,
@@ -1016,10 +1012,7 @@ impl FilePick {
     /// user is in it (it covers the editor), and the documents it hands
     /// back are copied into the app's storage, to be delivered as the
     /// paths the editor reads everywhere.
-    // The picker is not asked any more (see `FilePick::new`): kept for
-    // when coming back from it is understood.
     #[cfg(target_os = "android")]
-    #[allow(dead_code)]
     fn show_system(&mut self, app: &mut BananaApp) -> bool {
         let Some(picked) = picker::take_picked() else {
             // Still in the system's picker.
