@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: The SDK, the emulator and the KVM check
+      - name: The SDK on the runner's path, the emulator and the KVM check
+        uses: android-actions/setup-android@v3
+      - name: The emulator's image and a device
         run: |
           sudo apt-get -qq update >/dev/null
           sudo kvm-ok || true
