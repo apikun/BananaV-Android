@@ -103,22 +103,16 @@ public class EditorActivity extends NativeActivity {
         return super.onKeyDown(code, event);
     }
 
-    /** The storage read, granted already or asked of the user now:
-     *  the phone's folders (DCIM, Download and the rest) list only with
-     *  it, whatever the manifest declares. Answers true when the read
-     *  stands (and reports it to the editor at once), false while the
-     *  ask is up; the answer reaches the editor through
-     *  {@link #nativePermission}. */
+    /** The storage read, asked of the user when it does not stand: the
+     *  phone's folders (DCIM, Download and the rest) list only with it,
+     *  whatever the manifest declares. Answers true when the read
+     *  stands, false while the ask is up. Nothing is called back into
+     *  the editor's library from here — the editor's dialogs ask the
+     *  state themselves ({@link #storageState}) — a call into the
+     *  library this early, before its event loop runs, is what a
+     *  program is not to do. */
     public boolean askStorage() {
-        String[] want;
-        if (Build.VERSION.SDK_INT >= 33) {
-            want = new String[] {
-                android.Manifest.permission.READ_MEDIA_VIDEO,
-                android.Manifest.permission.READ_MEDIA_IMAGES,
-                android.Manifest.permission.READ_MEDIA_AUDIO };
-        } else {
-            want = new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE };
-        }
+        String[] want = mediaReads();
         for (String w : want) {
             if (checkSelfPermission(w) != PackageManager.PERMISSION_GRANTED) {
                 if (!storageAsked) {
@@ -128,8 +122,31 @@ public class EditorActivity extends NativeActivity {
                 return false;
             }
         }
-        nativePermission(true);
         return true;
+    }
+
+    /** The read kinds the system takes: the media three on Android 13
+     *  and up, the storage read before that. */
+    private String[] mediaReads() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return new String[] {
+                android.Manifest.permission.READ_MEDIA_VIDEO,
+                android.Manifest.permission.READ_MEDIA_IMAGES,
+                android.Manifest.permission.READ_MEDIA_AUDIO };
+        }
+        return new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE };
+    }
+
+    /** The storage read's state, asked of the editor's dialogs (they
+     *  call it once, from their own frames): 0 granted, 1 the ask up,
+     *  2 refused. No ask is raised here. */
+    public int storageState() {
+        for (String w : mediaReads()) {
+            if (checkSelfPermission(w) != PackageManager.PERMISSION_GRANTED) {
+                return storageAsked ? 1 : 2;
+            }
+        }
+        return 0;
     }
 
     /** The storage read's answer: granted (any one kind of the media on

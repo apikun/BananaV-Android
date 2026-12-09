@@ -439,6 +439,44 @@ mod picker {
 
     static GRANTED: std::sync::Mutex<Option<bool>> = std::sync::Mutex::new(None);
 
+    /// Asks the activity how the storage read stands and keeps the
+    /// answer (0 granted, 1 the ask up, 2 refused). The dialogs call it
+    /// once, from their own frames — the editor's thread, not the
+    /// activity's startup —; a panel's own answer (`nativePermission`)
+    /// still outranks it.
+    pub(crate) fn refresh_storage_state() {
+        let Some(app) = crate::android_app() else {
+            return;
+        };
+        let vm_raw = app.vm_as_ptr();
+        let activity_raw = app.activity_as_ptr();
+        if vm_raw.is_null() || activity_raw.is_null() {
+            return;
+        }
+        // SAFETY: the virtual machine and the activity are the system's
+        // own, alive for as long as the program is.
+        let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
+        let _ = vm.attach_current_thread(|env| -> Result<(), jni::errors::Error> {
+            env.exception_clear();
+            // SAFETY: the activity instance the window library keeps.
+            let activity = unsafe { jni::objects::JObject::from_raw(env, activity_raw.cast()) };
+            let state = env
+                .call_method(&activity, jni_str!("storageState"), jni_sig!("()I"), &[])?
+                .i()?;
+            if let Ok(mut g) = GRANTED.lock()
+                && g.is_none()
+            {
+                if state == 0 {
+                    *g = Some(true);
+                } else if state == 2 {
+                    *g = Some(false);
+                }
+            }
+            env.exception_clear();
+            Ok(())
+        });
+    }
+
     /// The activity's answer to the picker, arriving through JNI from the
     /// system (`EditorActivity.onActivityResult`).
     #[unsafe(no_mangle)]
@@ -925,6 +963,10 @@ pub struct FilePick {
     /// between frames re-reads the folder shown.
     #[cfg(target_os = "android")]
     granted_seen: Option<bool>,
+    /// Whether this dialog has asked the activity for the read's state
+    /// (once; a panel's answer keeps it fresh afterwards).
+    #[cfg(target_os = "android")]
+    storage_queried: bool,
     /// The folder whose entries are listed.
     dir: PathBuf,
     /// The folder's entries (folders first), read again when `dirty`.
@@ -996,6 +1038,8 @@ impl FilePick {
             batch: None,
             #[cfg(target_os = "android")]
             granted_seen: None,
+            #[cfg(target_os = "android")]
+            storage_queried: false,
             dir,
             entries: Vec::new(),
             dirty: true,
@@ -1139,9 +1183,13 @@ impl FilePick {
         let granted_now = if self.system {
             None
         } else {
-            // The storage read as it stands now: the grant landing
-            // between frames (the ask answered over the editor) re-reads
-            // the folder shown here.
+            // The read's state, asked of the activity once (its answer
+            // arrives again on its own when a panel closes): the grant
+            // landing between frames re-reads the folder shown here.
+            if !self.storage_queried {
+                self.storage_queried = true;
+                picker::refresh_storage_state();
+            }
             let now = picker::storage_granted();
             if now != self.granted_seen {
                 self.granted_seen = now;
