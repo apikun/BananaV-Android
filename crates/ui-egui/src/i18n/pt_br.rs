@@ -1687,6 +1687,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Banana & Night", "Banana e noite"),
     ("Banana Pop", "Banana pop"),
     (
+        "BananaV asked to read your files — the phone's folders open once you tap Allow.",
+        "O BananaV pediu para ler seus arquivos — as pastas do celular abrem quando você toca em Permitir.",
+    ),
+    (
         "BananaV always renders the sound before burning.",
         "O BananaV sempre renderiza o som antes de gravar.",
     ),
@@ -15658,6 +15662,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wipe, Out, Center", "Cortina, para fora, centro"),
     ("Wipes", "Cortinas"),
     ("Wires", "Arames"),
+    (
+        "Without the read the phone's folders stay dark — grant it in the system's settings (Apps › BananaV › Permissions), or use the system's picker, which needs no permission.",
+        "Sem a permissão as pastas do celular ficam escuras — conceda-a nas configurações do sistema (Apps › BananaV › Permissões), ou use o seletor do sistema, que não pede permissão.",
+    ),
     ("Wobble", "Tremido"),
     ("Wood", "Madeira"),
     ("Woodcut", "Xilogravura"),
