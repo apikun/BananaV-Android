@@ -1,6 +1,7 @@
-# Boots an emulator, installs the released APK, and launches it — with the
-# media read granted and with it refused — to catch a startup crash on the
-# record (the sandbox has no Android, and CI only ever built, never ran).
+# Boots an emulator (the runner action handles the AVD and the KVM-or-not),
+# installs the released APK, and launches it — with the media read granted
+# and with it refused — to catch a startup crash on the record (the sandbox
+# has no Android, and CI only ever built, never ran).
 name: Emulator
 
 on:
@@ -9,32 +10,8 @@ on:
 jobs:
   boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
-      - name: The emulator's image and a device (the runner's own SDK, on the path)
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          sudo apt-get -qq update >/dev/null
-          sudo kvm-ok || true
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null
-          avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_5 --force
-
-      - name: Boot (KVM, no window, no sound)
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          emulator -avd phone -no-window -no-audio -no-boot-anim \
-            -gpu swiftshader_indirect -no-snapshot -accel on \
-            -qemu -machine type=q35,accel=kvm:tcg &
-          adb wait-for-device
-          for i in $(seq 1 60); do
-            b=$(adb shell getprop sys.boot_completed | tr -d '\r')
-            [ "$b" = "1" ] && break
-            sleep 5
-          done
-          echo "boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')"
-
       - name: Fetch the released APK (v0.4.15)
         run: |
           mkdir -p dist
@@ -43,47 +20,41 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Install and launch — the media read GRANTED
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb install -r dist/BananaV-android.apk
-          adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
-          adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
-          adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
-          adb shell pm grant com.acasoq.bananav android.permission.RECORD_AUDIO || true
-          adb logcat -c
-          adb shell am start -n com.acasoq.bananav/.MainActivity
-          sleep 30
-          echo "=== granted: pid (empty = dead) ==="
-          adb shell pidof com.acasoq.bananav || true
-          adb shell "dumpsys window | grep mCurrentFocus" || true
-          adb logcat -d -s AndroidRuntime:E BananaV:I > dist/granted-crash.log || true
-          tail -60 dist/granted-crash.log
-
-      - name: Force-stop, revoke, open the editor directly — the media read REFUSED
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb shell am force-stop com.acasoq.bananav
-          adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
-          adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
-          adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
-          adb logcat -c
-          adb shell am start -n com.acasoq.bananav/.EditorActivity
-          sleep 45
-          echo "=== refused: pid (empty = dead) ==="
-          adb shell pidof com.acasoq.bananav || true
-          adb shell "dumpsys window | grep mCurrentFocus" || true
-          adb logcat -d -s AndroidRuntime:E BananaV:I > dist/refused-crash.log || true
-          tail -60 dist/refused-crash.log
-
-      - name: Full logs, whatever happened
-        if: always()
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          mkdir -p dist
-          adb logcat -d -b crash > dist/crash-buffer.log || true
-          adb logcat -d > dist/logcat-full.log || true
-          head -100 dist/crash-buffer.log || true
+      - name: Boot, install, launch granted and refused — the crash on the record
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: |
+            adb install -r dist/BananaV-android.apk
+            echo "=== phase 1: the media read GRANTED ==="
+            adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
+            adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
+            adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
+            adb shell pm grant com.acasoq.bananav android.permission.RECORD_AUDIO || true
+            adb logcat -c
+            adb shell am start -n com.acasoq.bananav/.MainActivity
+            sleep 30
+            echo "=== granted: pid (empty = dead) ==="
+            adb shell pidof com.acasoq.bananav || true
+            adb shell "dumpsys window | grep mCurrentFocus" || true
+            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -60 || true
+            echo "=== phase 2: the media read REFUSED ==="
+            adb shell am force-stop com.acasoq.bananav
+            adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
+            adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
+            adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
+            adb logcat -c
+            adb shell am start -n com.acasoq.bananav/.EditorActivity
+            sleep 45
+            echo "=== refused: pid (empty = dead) ==="
+            adb shell pidof com.acasoq.bananav || true
+            adb shell "dumpsys window | grep mCurrentFocus" || true
+            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -80 || true
+            adb logcat -d -b crash > dist/crash-buffer.log || true
+            adb logcat -d > dist/logcat-full.log || true
 
       - uses: actions/upload-artifact@v4
         if: always()
