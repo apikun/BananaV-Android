@@ -4830,7 +4830,7 @@ impl BananaApp {
             });
             if interacted {
                 if let Some(app) = crate::android_app() {
-                    app.native_activity().show_soft_input(false);
+                    app.show_soft_input(false);
                 }
             }
             ctx.request_repaint_after(std::time::Duration::from_millis(16));
