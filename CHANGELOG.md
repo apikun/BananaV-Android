@@ -4,6 +4,57 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.16 — 2026-12-09
+
+### Fixed
+
+- **The app opens again.** The 0.4.15 build died at the opening on
+  every phone where the media read already stood: the activity asked
+  the editor's library whether the read stands *at the opening* — and
+  a call into `libbananav.so` made that early resolves by no rule,
+  because NativeActivity loads its library with a bare `dlopen`,
+  which never puts the library in the classloader's table of native
+  libraries (the emulator's record: `UnsatisfiedLinkError: No
+  implementation found for void
+  com.acasoq.bananav.EditorActivity.nativePermission(boolean)`, the
+  symbol present in the file yet found by nothing; with the read
+  refused the ask goes up instead and the program lived). Two changes,
+  each enough alone: the library is loaded by Java's own hand too
+  (`System.loadLibrary` in the editor's activity), which registers it
+  and every native call resolves; and nothing calls into the library
+  at the opening any more — the activity raises the ask of the read
+  and nothing else, and the dialogs ask the read's state from their
+  own frames, once each (a panel's answer still arrives by itself and
+  re-reads the folder shown).
+- Proven on the record before the release: a CI emulator installs the
+  build and opens it with the read granted — the program lives (0.4.15
+  died in the same test, and its death's stack is what found the
+  fault).
+
+### The 0.4.15 work, standing now
+
+The 0.4.15 build carried the changes below and died at the opening
+before any of them could be reached; they are all in this build.
+
+- **The file explorer reaches the phone's folders** (DCIM, Download,
+  Movies, Music, Pictures, Documents, Storage): the read of the media
+  is asked at every opening until it stands (a refused ask no longer
+  lasts forever), the places are offered whatever the read says, the
+  dialog says where things stand (a word of the ask while it is up;
+  after a refusal, the system's settings or the system's picker, which
+  needs no permission), and a grant landing between frames re-reads
+  the folder shown on the spot.
+- **The importing is staged, the whole mechanism**: every document
+  from the system (the picker's answers, the shares) is copied once
+  into the app's own storage (`staged/`, beside a mapping of content
+  addresses to copies — a second pick of one video copies nothing, a
+  restarted program finds its copies still); every copy runs on one
+  worker of its own in the order the documents came, so no share
+  freezes the program; batches deliver whole, with the copying notice
+  while they work.
+- **Portuguese of Brazil**: the read's ask and its answers speak the
+  language, in the catalog's order.
+
 ## 0.4.14 — 2026-12-09
 
 ### Fixed
