@@ -5124,12 +5124,12 @@ impl BananaApp {
         {
             ctx.request_repaint_after(Duration::from_millis(16));
         }
-        // Android: the window lost the screen (the system's picker over
-        // it, the home screen, another app) — the copy of the unsaved
-        // work is made now, before the system stops the program. A
-        // project already copied sits still (the copy is only of changes
-        // not copied yet).
-        #[cfg(target_os = "android")]
+        // The window lost the screen (Android: the system's picker over
+        // it, the home screen, another app — the system may stop the
+        // program seconds later, and this copy is what comes back; the
+        // desktop: another window over it, where a crash would take the
+        // unsaved work with it). A project already copied sits still
+        // (the copy is only of changes not copied yet).
         if !ctx.input(|i| i.focused) {
             self.autosave_flush();
         }
