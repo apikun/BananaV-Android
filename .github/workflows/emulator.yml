@@ -1,7 +1,8 @@
 # Boots an emulator (the runner action handles the AVD and the KVM-or-not),
-# installs the released APK, and launches it — with the media read granted
-# and with it refused — to catch a startup crash on the record (the sandbox
-# has no Android, and CI only ever built, never ran).
+# installs THIS commit's APK, and launches it — with the media read granted
+# and with it refused (its ask answered, the panel's allow tapped) — to
+# catch a startup crash on the record. 0.4.15 died at the opening; this is
+# how the fix is proven before the release.
 name: Emulator
 
 on:
@@ -12,11 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Fetch the released APK (v0.4.15)
+      - name: Fetch this commit's build (the android workflow's APK)
         run: |
           mkdir -p dist
-          gh release download v0.4.15 --repo apikun/BananaV-Android \
-            --pattern "BananaV-android.apk" --dir dist
+          rid=$(gh api "repos/apikun/BananaV-Android/actions/workflows/android.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          echo "android run $rid"
+          gh run download "$rid" --repo apikun/BananaV-Android -n BananaV-android -D dist
+          ls -la dist
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -38,23 +41,42 @@ jobs:
             adb shell pm grant com.acasoq.bananav android.permission.RECORD_AUDIO || true
             adb logcat -c
             adb shell am start -n com.acasoq.bananav/.MainActivity
-            sleep 30
+            sleep 35
             echo "=== granted: pid (empty = dead) ==="
             adb shell pidof com.acasoq.bananav || true
             adb shell "dumpsys window | grep mCurrentFocus" || true
-            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -60 || true
-            echo "=== phase 2: the media read REFUSED ==="
+            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -40 || true
+            echo "=== phase 2: the media read REFUSED, then the panel allowed ==="
             adb shell am force-stop com.acasoq.bananav
             adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
             adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
             adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
             adb logcat -c
             adb shell am start -n com.acasoq.bananav/.EditorActivity
-            sleep 45
-            echo "=== refused: pid (empty = dead) ==="
+            sleep 20
+            # The ask's panel is up; its ALLOW tapped where the system put it.
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
+            python3 - <<'PYEOF'
+            import re, subprocess
+            xml = open("ui.xml", encoding="utf-8", errors="ignore").read()
+            m = None
+            for pat in ("permission_allow_all_button", "permission_allow_button"):
+                m = re.search(r'resource-id="[^"]*%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % pat, xml)
+                if m:
+                    break
+            if m:
+                x, y = (int(m.group(1)) + int(m.group(3))) // 2, (int(m.group(2)) + int(m.group(4))) // 2
+                subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
+                print("tapped", x, y)
+            else:
+                print("no allow button found")
+            PYEOF
+            sleep 20
+            echo "=== refused-then-allowed: pid (empty = dead) ==="
             adb shell pidof com.acasoq.bananav || true
             adb shell "dumpsys window | grep mCurrentFocus" || true
-            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -80 || true
+            adb logcat -d -s AndroidRuntime:E BananaV:I | tail -60 || true
             adb logcat -d -b crash > dist/crash-buffer.log || true
             adb logcat -d > dist/logcat-full.log || true
 
@@ -62,4 +84,6 @@ jobs:
         if: always()
         with:
           name: emulator-logs
-          path: dist/*.log
+          path: |
+            dist/*.log
+            ui.xml
