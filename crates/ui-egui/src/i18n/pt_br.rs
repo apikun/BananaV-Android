@@ -1687,12 +1687,12 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Banana & Night", "Banana e noite"),
     ("Banana Pop", "Banana pop"),
     (
-        "BananaV asked to read your files — the phone's folders open once you tap Allow.",
-        "O BananaV pediu para ler seus arquivos — as pastas do celular abrem quando você toca em Permitir.",
-    ),
-    (
         "BananaV always renders the sound before burning.",
         "O BananaV sempre renderiza o som antes de gravar.",
+    ),
+    (
+        "BananaV asked to read your files — the phone's folders open once you tap Allow.",
+        "O BananaV pediu para ler seus arquivos — as pastas do celular abrem quando você toca em Permitir.",
     ),
     (
         "BananaV cannot save files in {}: {}",
