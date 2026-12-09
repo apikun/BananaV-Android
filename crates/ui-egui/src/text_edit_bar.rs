@@ -17,10 +17,12 @@ use crate::theme;
 const HOLD_DELAY: f64 = 0.35;
 const HOLD_REPEAT: f64 = 0.08;
 
-/// A key's height, the gap between keys, and the keyboard's widest.
-const SIDE: f32 = 31.0;
+/// A key's height, the gap between the keys, and a key's widest: the
+/// rows widen up to it on a wide screen and stay a finger's width on a
+/// narrow one.
+const SIDE: f32 = 36.0;
 const GAP: f32 = 3.0;
-const WIDEST: f32 = 11.0 * SIDE + 10.0 * GAP;
+const KEY_WIDE: f32 = 54.0;
 
 /// A key: the letters and the marks go to the field as text, the others
 /// as keys (as a computer's keyboard hands them to egui).
@@ -137,9 +139,15 @@ impl TextEditBar {
                     .stroke(Stroke::new(1.0, theme::panel()))
                     .inner_margin(egui::Margin::same(5))
                     .show(ui, |ui| {
-                        let wide = ui.available_width().min(WIDEST + 10.0) - 10.0;
-                        let cell = ((wide - 10.0 * GAP) / 11.0).min(SIDE);
-                        ui.spacing_mut().item_spacing.x = GAP;
+                        // The keys' width from the SCREEN's, never from
+                        // the keyboard's room: the room here is the
+                        // keyboard's width of the frame before, and a
+                        // keyboard sized from it would take itself in —
+                        // a little narrower every frame, gone in a
+                        // second (the users').
+                        let screen = ctx.viewport_rect().width();
+                        let cell = ((screen - 16.0) / 11.0 - GAP).clamp(26.0, KEY_WIDE);
+                        ui.spacing_mut().item_spacing = vec2(GAP, GAP);
                         for row in rows(self.page) {
                             ui.horizontal(|ui| {
                                 for key in row {
@@ -265,7 +273,7 @@ impl TextEditBar {
                     c,
                     egui::Align2::CENTER_CENTER,
                     s,
-                    egui::FontId::proportional(13.0),
+                    egui::FontId::proportional(16.0),
                     color,
                 );
             }
@@ -346,7 +354,7 @@ impl TextEditBar {
                     c,
                     egui::Align2::CENTER_CENTER,
                     name,
-                    egui::FontId::proportional(10.0),
+                    egui::FontId::proportional(12.0),
                     color,
                 );
             }

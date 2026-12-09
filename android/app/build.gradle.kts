@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         // The version, from the workspace's Cargo.toml: the one version
         // everywhere, and it cannot drift.
-        versionCode = 11
+        versionCode = 12
         versionName = rootDir.parentFile.resolve("Cargo.toml").readText()
             .lineSequence()
             .firstOrNull { it.startsWith("version = ") }

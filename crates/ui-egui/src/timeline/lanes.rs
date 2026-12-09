@@ -2778,6 +2778,7 @@ fn paint_stroke(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp, l: 
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn start_drag(
     view: &mut TimelineView,
     app: &mut BananaApp,

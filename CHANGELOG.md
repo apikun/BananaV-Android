@@ -4,6 +4,16 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.12 — 2026-12-09
+
+### Fixed
+
+- **The keyboard stayed a keyboard**: it sized itself from the room it
+  had, and the room it had was itself — a little narrower every frame,
+  gone in a second. The keys' width comes from the screen's now, the
+  keys are bigger (36 points tall, up to 54 wide on a wide screen, the
+  letters at 16 points), and the rows sit tighter.
+
 ## 0.4.11 — 2026-12-08
 
 ### Added
