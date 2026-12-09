@@ -2,6 +2,7 @@ package com.acasoq.bananav;
 
 import android.app.NativeActivity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -28,11 +29,22 @@ public class EditorActivity extends NativeActivity {
      *  it was (0.4.x lost the app this way once, with nothing said). */
     private static final String TAG = "BananaV";
 
+    /** The code the storage read's ask comes back under. */
+    private static final int STORAGE = 3;
+
+    /** Whether the storage read's ask is already up (one ask, not one
+     *  a resume brings again). */
+    private boolean storageAsked;
+
     @Override
     protected void onResume() {
         super.onResume();
         android.util.Log.i(TAG, "editor onResume");
         hideBars();
+        // The storage read, at every opening until it stands: the
+        // phone's folders (DCIM, Download and the rest) list only with
+        // it, and BananaV's own dialog of files offers them.
+        askStorage();
     }
 
     @Override
@@ -89,6 +101,54 @@ public class EditorActivity extends NativeActivity {
             return true;
         }
         return super.onKeyDown(code, event);
+    }
+
+    /** The storage read, granted already or asked of the user now:
+     *  the phone's folders (DCIM, Download and the rest) list only with
+     *  it, whatever the manifest declares. Answers true when the read
+     *  stands (and reports it to the editor at once), false while the
+     *  ask is up; the answer reaches the editor through
+     *  {@link #nativePermission}. */
+    public boolean askStorage() {
+        String[] want;
+        if (Build.VERSION.SDK_INT >= 33) {
+            want = new String[] {
+                android.Manifest.permission.READ_MEDIA_VIDEO,
+                android.Manifest.permission.READ_MEDIA_IMAGES,
+                android.Manifest.permission.READ_MEDIA_AUDIO };
+        } else {
+            want = new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE };
+        }
+        for (String w : want) {
+            if (checkSelfPermission(w) != PackageManager.PERMISSION_GRANTED) {
+                if (!storageAsked) {
+                    storageAsked = true;
+                    requestPermissions(want, STORAGE);
+                }
+                return false;
+            }
+        }
+        nativePermission(true);
+        return true;
+    }
+
+    /** The storage read's answer: granted (any one kind of the media on
+     *  Android 13 and up counts — video alone lists the phone's videos
+     *  still), handed to the editor. */
+    @Override
+    public void onRequestPermissionsResult(int code, String[] kinds, int[] given) {
+        super.onRequestPermissionsResult(code, kinds, given);
+        if (code != STORAGE) {
+            return;
+        }
+        boolean any = false;
+        for (int g : given) {
+            if (g == PackageManager.PERMISSION_GRANTED) {
+                any = true;
+                break;
+            }
+        }
+        nativePermission(any);
     }
 
     /** Opens the system's picker: asks of pictures and videos alone go
@@ -241,4 +301,9 @@ public class EditorActivity extends NativeActivity {
     /** A drop's documents from another app, handed to the editor's
      *  library the same way (see file_dialog.rs's picker module). */
     private static native void nativeDropped(String[] uris);
+
+    /** The storage read's answer, handed to the editor (see
+     *  file_dialog.rs's picker module): the phone's folders open with
+     *  it. */
+    private static native void nativePermission(boolean granted);
 }

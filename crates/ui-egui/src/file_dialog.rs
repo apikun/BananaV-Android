@@ -410,6 +410,35 @@ mod picker {
     /// for the editor's frame to take them.
     pub(crate) static DROPPED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
+    /// The activity's answer to the storage read's ask, arriving through
+    /// JNI from the system (`EditorActivity.onRequestPermissionsResult`,
+    /// and `askStorage` when the read stands already): the phone's
+    /// folders — DCIM, Download and the rest — list only with it.
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_acasoq_bananav_EditorActivity_nativePermission<'caller>(
+        mut unowned_env: jni::EnvUnowned<'caller>,
+        _class: jni::objects::JClass<'caller>,
+        granted: jni::sys::jboolean,
+    ) {
+        let _ = unowned_env.with_env(|_env| {
+            if let Ok(mut g) = GRANTED.lock() {
+                *g = Some(granted != 0);
+            }
+            bv_platform::wake();
+            Ok::<(), jni::errors::Error>(())
+        });
+    }
+
+    /// The storage read's state: granted (`Some(true)`), refused
+    /// (`Some(false)`), or the ask still up (`None`). The dialogs tell
+    /// the three apart: the phone's folders open with the grant, and
+    /// name the way in without it.
+    pub(crate) fn storage_granted() -> Option<bool> {
+        GRANTED.lock().ok().and_then(|g| *g)
+    }
+
+    static GRANTED: std::sync::Mutex<Option<bool>> = std::sync::Mutex::new(None);
+
     /// The activity's answer to the picker, arriving through JNI from the
     /// system (`EditorActivity.onActivityResult`).
     #[unsafe(no_mangle)]
@@ -473,7 +502,9 @@ mod picker {
 
     /// Copies a picked document into the app's own storage, keeping its
     /// name: the editor's readers take paths, and a `content://` address
-    /// has none. The copy goes to the app's cache's "picked" folder.
+    /// has none. The copy goes to the app's files' "staged" folder —
+    /// the system does not empty it the way it empties the cache, and a
+    /// program restarted finds its copies there still.
     pub(crate) fn copy_uri(uri: &str, index: usize) -> Option<PathBuf> {
         let app = crate::android_app()?;
         let vm_raw = app.vm_as_ptr();
@@ -543,7 +574,7 @@ mod picker {
                 format!("picked-{index}")
             }
         };
-        let Some(dir) = bv_platform::cache_dir().map(|d| d.join("picked")) else {
+        let Some(dir) = bv_platform::home_dir().map(|d| d.join("staged")) else {
             return Ok(None);
         };
         if std::fs::create_dir_all(&dir).is_err() {
@@ -629,16 +660,239 @@ mod picker {
 }
 
 /// The documents another app dropped on the window (Android's drag and
-/// drop, `EditorActivity.onDragEvent`): each content address copied into
-/// the app's storage — real paths, ready to import — and the queue
-/// drained. Called once a frame, on the editor's thread.
+/// drop, `EditorActivity.onDragEvent`), and any pick answered to a
+/// program that was restarted: their content addresses are handed to
+/// the stager, and the copies finished since the last frame are taken —
+/// real paths, ready to import. Called once a frame, on the editor's
+/// thread, and it never waits on a copy.
 #[cfg(target_os = "android")]
 pub fn take_dropped() -> Vec<PathBuf> {
     let uris = std::mem::take(&mut *picker::DROPPED.lock().unwrap_or_else(|e| e.into_inner()));
-    uris.into_iter()
-        .enumerate()
-        .filter_map(|(i, uri)| picker::copy_uri(&uri, i))
-        .collect()
+    if !uris.is_empty() {
+        staging::drop_in(uris);
+    }
+    staging::take_dropped_ready()
+}
+
+// ---- Android: the staging of the documents (FilmCraft's way) ---------------
+
+/// The system's documents are *staged*: each is copied once into the
+/// app's own storage (the files folder, which the system does not empty
+/// the way it empties the cache), the copy kept in a mapping beside it
+/// — a document asked again answers from the copy it already has, and a
+/// program restarted finds its copies still — and the copying runs on a
+/// thread of its own, so a video the size of a film never holds the
+/// editor's frames back (the system reads a frozen program as a dead
+/// one). The asks are batches: a pick's answer is done when every
+/// document of its batch has been staged.
+#[cfg(target_os = "android")]
+mod staging {
+    use std::collections::{HashMap, VecDeque};
+    use std::path::{Path, PathBuf};
+    use std::sync::OnceLock;
+
+    /// The stage: the documents waiting for their copy, the copies
+    /// waiting to be taken (`ready` holds every document's outcome, and
+    /// a failed copy is an outcome too, so a batch is never left
+    /// waiting), and the size of each batch.
+    struct Stage {
+        pending: VecDeque<(u64, usize, String)>,
+        ready: Vec<(u64, Option<PathBuf>)>,
+        counts: HashMap<u64, usize>,
+        next: u64,
+    }
+
+    /// The stage and what wakes its worker.
+    static STAGE: OnceLock<StageShared> = OnceLock::new();
+
+    /// The stage's lock and its waking (the worker sleeps on this while
+    /// the queue is empty, and the asks wake it).
+    #[allow(non_snake_case)]
+    struct StageShared {
+        m: std::sync::Mutex<Stage>,
+        cv: std::sync::Condvar,
+    }
+
+    /// The worker's one spawn, on the first ask.
+    static WORKER: OnceLock<()> = OnceLock::new();
+
+    /// The stage's shared state, made on the first ask.
+    fn stage() -> &'static StageShared {
+        STAGE.get_or_init(|| StageShared {
+            m: std::sync::Mutex::new(Stage {
+                pending: VecDeque::new(),
+                ready: Vec::new(),
+                counts: HashMap::new(),
+                next: 1,
+            }),
+            cv: std::sync::Condvar::new(),
+        })
+    }
+
+    /// The staged folder: the app's own storage — its files folder
+    /// (`HOME` on the phone), which the system does not empty the way it
+    /// empties the cache — with the copies and their mapping beside
+    /// them.
+    fn staged_dir() -> Option<PathBuf> {
+        bv_platform::home_dir().map(|h| h.join("staged"))
+    }
+
+    /// The mapping of the copies: each document's content address and
+    /// the path of its copy. Kept as JSON beside the copies, read once
+    /// by the worker, written by it when a copy lands.
+    type UriMap = HashMap<String, String>;
+
+    static MAP: OnceLock<std::sync::Mutex<UriMap>> = OnceLock::new();
+
+    /// The mapping, read on the worker's first touch (a mapping of
+    /// nothing when there is none yet).
+    fn map() -> &'static std::sync::Mutex<UriMap> {
+        MAP.get_or_init(|| {
+            let loaded = staged_dir()
+                .and_then(|dir| {
+                    std::fs::read_to_string(dir.join("map.json"))
+                        .ok()
+                        .map(|s| serde_json::from_str::<UriMap>(&s).unwrap_or_default())
+                })
+                .unwrap_or_default();
+            std::sync::Mutex::new(loaded)
+        })
+    }
+
+    /// Saves the mapping beside the copies (the worker's thread, after
+    /// each landing).
+    fn save_map(m: &UriMap) {
+        if let Some(dir) = staged_dir()
+            && std::fs::create_dir_all(&dir).is_ok()
+        {
+            let part = dir.join("map.json.part");
+            let file = dir.join("map.json");
+            if let Ok(json) = serde_json::to_string(m)
+                && std::fs::write(&part, json).is_ok()
+            {
+                let _ = std::fs::rename(&part, &file);
+            }
+        }
+    }
+
+    /// One document's copy, taken from the mapping when it is already
+    /// there (a document asked again, a pick answered again to a
+    /// program restarted): nothing is copied twice.
+    fn stage_one(index: usize, uri: &str) -> Option<PathBuf> {
+        // The mapping's answer, taken and the lock let go of at once
+        // (the copy below takes the lock again, on its own).
+        let known = {
+            let m = map().lock().unwrap_or_else(|e| e.into_inner());
+            m.get(uri).cloned()
+        };
+        if let Some(p) = known
+            && Path::new(&p).is_file()
+        {
+            return Some(PathBuf::from(p));
+        }
+        let path = super::picker::copy_uri(uri, index)?;
+        if let Some(dir) = staged_dir()
+            && std::fs::create_dir_all(&dir).is_ok()
+        {
+            let mut m = map().lock().unwrap_or_else(|e| e.into_inner());
+            m.insert(uri.to_string(), path.to_string_lossy().into_owned());
+            save_map(&m);
+        }
+        Some(path)
+    }
+
+    /// Puts a batch of documents on the stage, answers its number: the
+    /// pick waits for the number's batch to be done.
+    pub(super) fn stage_uris(uris: Vec<String>) -> u64 {
+        let s = stage();
+        let mut g = s.m.lock().unwrap_or_else(|e| e.into_inner());
+        let batch = g.next;
+        g.next += 1;
+        g.counts.insert(batch, uris.len());
+        for (i, uri) in uris.into_iter().enumerate() {
+            g.pending.push_back((batch, i, uri));
+        }
+        drop(g);
+        ensure_worker();
+        s.cv.notify_one();
+        batch
+    }
+
+    /// The documents of shares and of picks answered to a restarted
+    /// program: one stream (the batch 0), taken as the copies come, in
+    /// the order they came.
+    pub(super) fn drop_in(uris: Vec<String>) {
+        let s = stage();
+        let mut g = s.m.lock().unwrap_or_else(|e| e.into_inner());
+        for (i, uri) in uris.into_iter().enumerate() {
+            g.pending.push_back((0, i, uri));
+        }
+        drop(g);
+        ensure_worker();
+        s.cv.notify_one();
+    }
+
+    /// The drop stream's copies finished since the last frame.
+    pub(super) fn take_dropped_ready() -> Vec<PathBuf> {
+        let s = stage();
+        let mut g = s.m.lock().unwrap_or_else(|e| e.into_inner());
+        let taken = g
+            .ready
+            .iter()
+            .position(|(batch, _)| *batch != 0)
+            .unwrap_or(g.ready.len());
+        g.ready
+            .drain(..taken)
+            .filter_map(|(_, p)| p)
+            .collect()
+    }
+
+    /// A pick batch's copies, when every document of the batch is done
+    /// (a failed copy is done too: the batch answers of the successes,
+    /// as the asks always have).
+    pub(super) fn take_batch(batch: u64) -> Option<Vec<PathBuf>> {
+        let s = stage();
+        let mut g = s.m.lock().unwrap_or_else(|e| e.into_inner());
+        let mine = g.ready.iter().filter(|(b, _)| *b == batch).count();
+        if mine != g.counts.get(&batch).copied().unwrap_or(0)? {
+            return None;
+        }
+        let (of_the_batch, rest): (Vec<_>, Vec<_>) = g
+            .ready
+            .drain(..)
+            .partition(|(b, _)| *b == batch);
+        g.ready = rest;
+        g.counts.remove(&batch);
+        Some(of_the_batch.into_iter().filter_map(|(_, p)| p).collect())
+    }
+
+    /// The copying thread, one spawn, working the queue in the order it
+    /// came and waking the editor's frames as copies land.
+    fn ensure_worker() {
+        WORKER.get_or_init(|| {
+            let _ = std::thread::Builder::new()
+                .name("bananav-staging".into())
+                .spawn(|| loop {
+                    let job = {
+                        let shared = stage();
+                        let mut g = shared.m.lock().unwrap_or_else(|e| e.into_inner());
+                        loop {
+                            if let Some(job) = g.pending.pop_front() {
+                                break job;
+                            }
+                            g = shared.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+                        }
+                    };
+                    let (batch, index, uri) = job;
+                    let copied = stage_one(index, &uri);
+                    let shared = stage();
+                    let mut g = shared.m.lock().unwrap_or_else(|e| e.into_inner());
+                    g.ready.push((batch, copied));
+                    drop(g);
+                    bv_platform::wake();
+                });
+        });
+    }
 }
 
 /// The work a dialog's answer carries: the app, and the files picked (an
@@ -663,11 +917,14 @@ pub struct FilePick {
     /// over the editor); nothing is drawn here until it answers.
     #[cfg(target_os = "android")]
     system: bool,
-    /// Android: the copying of what the picker answered (a video is
-    /// big), its thread filling the slot; nothing is drawn until the
-    /// paths are ready to hand over.
+    /// The batch the answer's copies run under on the stage (its number
+    /// while the copies land, when the system's picker answered).
     #[cfg(target_os = "android")]
-    staging: Option<std::sync::Arc<std::sync::Mutex<Option<Vec<PathBuf>>>>>,
+    batch: Option<u64>,
+    /// The storage read as this dialog last saw it: the grant landing
+    /// between frames re-reads the folder shown.
+    #[cfg(target_os = "android")]
+    granted_seen: Option<bool>,
     /// The folder whose entries are listed.
     dir: PathBuf,
     /// The folder's entries (folders first), read again when `dirty`.
@@ -736,7 +993,9 @@ impl FilePick {
             #[cfg(target_os = "android")]
             system,
             #[cfg(target_os = "android")]
-            staging: None,
+            batch: None,
+            #[cfg(target_os = "android")]
+            granted_seen: None,
             dir,
             entries: Vec::new(),
             dirty: true,
@@ -841,10 +1100,13 @@ impl FilePick {
                 "Download",
                 "Documents",
             ] {
-                let dir = storage.join(name);
-                if dir.is_dir() {
-                    out.push((name, dir));
-                }
+                // Offered whatever the storage read says: before the
+                // grant the listings come back empty and the dialog
+                // names the way in; with it these are the phone's own
+                // folders. (A check of each folder here would hide them
+                // all exactly while they are wanted — a phone shows the
+                // shared folders only once the read is granted.)
+                out.push((name, storage.join(name)));
             }
         }
         out
@@ -859,7 +1121,7 @@ impl FilePick {
             let waiting = self.show_system(app);
             // While the answer is copied in (a video is big) a word of
             // it, so the quiet frames are not read as a frozen program.
-            if self.staging.is_some() {
+            if self.batch.is_some() {
                 egui::Area::new(egui::Id::new("bananav-pick-copy"))
                     .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
                     .show(ctx, |ui| {
@@ -873,6 +1135,20 @@ impl FilePick {
             }
             return waiting;
         }
+        #[cfg(target_os = "android")]
+        let granted_now = if self.system {
+            None
+        } else {
+            // The storage read as it stands now: the grant landing
+            // between frames (the ask answered over the editor) re-reads
+            // the folder shown here.
+            let now = picker::storage_granted();
+            if now != self.granted_seen {
+                self.granted_seen = now;
+                self.dirty = true;
+            }
+            now
+        };
         if self.dirty {
             self.read_entries();
         }
@@ -902,6 +1178,28 @@ impl FilePick {
                         }
                     }
                 });
+                // The phone's folders wait on the storage read: the ask
+                // is up until it answers, and a refusal keeps them dark
+                // (the system's picker, a file ask's own button, needs
+                // no permission).
+                #[cfg(target_os = "android")]
+                if granted_now.is_none() {
+                    ui.label(
+                        RichText::new(tr(
+                            "BananaV asked to read your files — the phone's folders open once you tap Allow.",
+                        ))
+                        .color(crate::theme::text_dim()),
+                    );
+                }
+                #[cfg(target_os = "android")]
+                if granted_now == Some(false) {
+                    ui.label(
+                        RichText::new(tr(
+                            "Without the read the phone's folders stay dark — grant it in the system's settings (Apps › BananaV › Permissions), or use the system's picker, which needs no permission.",
+                        ))
+                        .color(crate::theme::text_dim()),
+                    );
+                }
                 ui.horizontal(|ui| {
                     let up = self.dir.parent().map(|p| p.to_path_buf());
                     if ui
@@ -1061,41 +1359,29 @@ impl FilePick {
     /// paths the editor reads everywhere.
     #[cfg(target_os = "android")]
     fn show_system(&mut self, app: &mut BananaApp) -> bool {
-        // The copying of an answer already taken: still on its way.
-        if let Some(slot) = &self.staging {
-            let mut guard = slot.lock().unwrap_or_else(|e| e.into_inner());
-            let Some(paths) = guard.take() else {
-                return true;
-            };
-            drop(guard);
-            self.staging = None;
-            self.system = false;
-            self.answer(app, paths);
-            return false;
-        }
-        let Some(picked) = picker::take_picked() else {
-            // Still in the system's picker.
+        // The answer goes on the stage once it is in: the copies run on
+        // the stage's thread — a video is big — and the batch is
+        // delivered when every copy of it is done.
+        let batch = match self.batch {
+            Some(b) => b,
+            None => {
+                let Some(picked) = picker::take_picked() else {
+                    // Still in the system's picker.
+                    return true;
+                };
+                let b = staging::stage_uris(picked);
+                self.batch = Some(b);
+                b
+            }
+        };
+        let Some(paths) = staging::take_batch(batch) else {
+            // The copies are still landing (the busy notice shows).
             return true;
         };
-        // Copied off the interface's thread: a video is big, and a copy
-        // on the spot froze the program for the whole of it (the system
-        // reads a frozen program as a dead one). The copying thread
-        // fills the slot, and the frame after the last path takes it.
-        let slot = std::sync::Arc::new(std::sync::Mutex::new(None));
-        let fill = slot.clone();
-        std::thread::spawn(move || {
-            let paths: Vec<PathBuf> = picked
-                .iter()
-                .enumerate()
-                .filter_map(|(i, uri)| picker::copy_uri(uri, i))
-                .collect();
-            if let Ok(mut g) = fill.lock() {
-                *g = Some(paths);
-            }
-            bv_platform::wake();
-        });
-        self.staging = Some(slot);
-        true
+        self.batch = None;
+        self.system = false;
+        self.answer(app, paths);
+        false
     }
 
     /// Hands the paths over: the tagged slot's answer, or the work the
@@ -1110,8 +1396,6 @@ impl FilePick {
     }
 }
 
-/// Where a phone's dialog starts: the shared storage, else the app's
-/// folder (`HOME`), else the root.
 /// The folder a dialog starts in: the phone's shared storage, else the
 /// app's folder (`HOME`).
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
