@@ -16,11 +16,21 @@ use std::time::{Duration, Instant};
 use bv_timeline::Project;
 
 use crate::app::BananaApp;
+// The asking of the desktop's recovery: a phone's copy is opened
+// without asking, so nothing of the dialogs is reached for there.
+#[cfg(not(target_os = "android"))]
 use crate::ask::{Ask, Asked};
+#[cfg(not(target_os = "android"))]
 use crate::i18n::tr;
 use crate::settings::Prefs;
 
-/// How often a changed project is copied.
+/// How often a changed project is copied. A phone's system stops the
+/// program without asking the moment it likes (a few seconds in the
+/// background), so Android copies at FilmCraft's pace — two seconds —
+/// and everything else waits for the five minutes of the desktop.
+#[cfg(target_os = "android")]
+pub(crate) const EVERY: Duration = Duration::from_secs(2);
+#[cfg(not(target_os = "android"))]
 pub(crate) const EVERY: Duration = Duration::from_secs(5 * 60);
 
 /// When the project was copied last, and as what.
@@ -84,6 +94,26 @@ impl BananaApp {
             return;
         }
         self.autosave.at = Instant::now();
+        self.autosave_copy();
+    }
+
+    /// Copies the project now, whatever the timer says. Android, when
+    /// the window loses the screen — the system's picker over it, the
+    /// home screen, another app: the system may stop the program
+    /// seconds later, and this copy is what comes back. The copy is
+    /// written only of changes not copied yet, so an unfocused window
+    /// sits quietly (nothing is written of changes that were copied).
+    pub(crate) fn autosave_flush(&mut self) {
+        if !self.settings.prefs.autosave {
+            return;
+        }
+        self.autosave.at = Instant::now();
+        self.autosave_copy();
+    }
+
+    /// One copy, of changes not copied yet (the body the tick and the
+    /// flush share).
+    fn autosave_copy(&mut self) {
         if !self.is_dirty() {
             // Saved (or changed back) since the copy: nothing to keep.
             if self.autosave.last.is_some() {
@@ -174,33 +204,48 @@ impl BananaApp {
             .ok()
             .and_then(|s| serde_json::from_str::<Original>(&s).ok())
             .and_then(|o| o.path);
-        let name = original.as_deref().and_then(Path::file_name).map_or_else(
-            || tr("Untitled").to_string(),
-            |n| n.to_string_lossy().to_string(),
-        );
-        let modified = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
-        let saved_after = original
-            .as_deref()
-            .and_then(modified)
-            .zip(modified(&file))
-            .is_some_and(|(saved, copied)| saved > copied);
-        let mut text = trf!(
-            "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
-            name
-        );
-        if saved_after {
-            // Saved by another window after the copy: the copy may be older.
-            text.push_str("\n\n");
-            text.push_str(tr(
-                "The project's file was saved after this copy was made: what the copy holds may be older.",
-            ));
+        // A phone's program is stopped without asking (a few seconds in
+        // the background does it): asking back would be asking of work
+        // the user never chose to throw away — FilmCraft's way, the copy
+        // is opened, and the welcome screen stays for a start with no
+        // copy behind it.
+        #[cfg(target_os = "android")]
+        {
+            self.recover(&file, original);
+            return;
         }
-        self.ask_user(Ask {
-            title: tr("Autosave").into(),
-            text,
-            what: Asked::Recover { file, original },
-            check: None,
-        });
+        // The desktop asked: BananaV did not close normally, and the copy
+        // might be a crash's leftovers the user would rather discard.
+        #[cfg(not(target_os = "android"))]
+        {
+            let name = original.as_deref().and_then(Path::file_name).map_or_else(
+                || tr("Untitled").to_string(),
+                |n| n.to_string_lossy().to_string(),
+            );
+            let modified = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+            let saved_after = original
+                .as_deref()
+                .and_then(modified)
+                .zip(modified(&file))
+                .is_some_and(|(saved, copied)| saved > copied);
+            let mut text = trf!(
+                "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
+                name
+            );
+            if saved_after {
+                // Saved by another window after the copy: the copy may be older.
+                text.push_str("\n\n");
+                text.push_str(tr(
+                    "The project's file was saved after this copy was made: what the copy holds may be older.",
+                ));
+            }
+            self.ask_user(Ask {
+                title: tr("Autosave").into(),
+                text,
+                what: Asked::Recover { file, original },
+                check: None,
+            });
+        }
     }
 
     /// Opens a copy saved automatically, as unsaved changes to its project.

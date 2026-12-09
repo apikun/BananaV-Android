@@ -4,6 +4,40 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.14 — 2026-12-09
+
+### Fixed
+
+- **The picker no longer costs the session** (Android): a program
+  covered by another — the system's picker over it, the home screen,
+  another app — is stopped by the phone's system within seconds, and
+  0.4.13 came back as a fresh start: the project reset, the pick never
+  imported. The work now comes back with the app: a change is copied
+  every two seconds (FilmCraft's pace, where the desktop copies every
+  five minutes), a copy is made the moment the window loses the screen
+  and again before the picker is asked, and on a start after the stop
+  the copy is opened without asking — the work was never thrown away
+  on purpose.
+- **A pick answered to a restarted program is imported**: the restart
+  emptied the queue that waits for the picker, so the documents the
+  system handed back sat in the answer forever, picked but never
+  there. At startup BananaV takes such an answer and imports it the
+  way a share is — copied into the app's storage and into the library.
+- **The pick's copy no longer freezes the program**: a video is big,
+  and 0.4.13 copied it on the interface's thread — the system reads a
+  frozen program as a dead one. The copying runs on its own thread
+  now, with a "Copying the picked files…" notice on the screen while
+  it works.
+- **The photo picker, whatever the system's age**: 0.4.13 asked of it
+  only from Android 13; on 11 and 12 it is a module Google Play
+  services installs, and the asking now tries it on every system (the
+  manifest's ModuleDependencies entry tells Play services to install
+  it where it is missing) and falls back to the picker of documents
+  where there is none. A picker of documents' grant is persisted as
+  the guide says (a restarted program reads its documents still); the
+  photo picker's grants cannot be, and BananaV copies its files in at
+  once anyway.
+
 ## 0.4.13 — 2026-12-09
 
 ### Changed

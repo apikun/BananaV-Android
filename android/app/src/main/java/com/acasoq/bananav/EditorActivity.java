@@ -92,11 +92,11 @@ public class EditorActivity extends NativeActivity {
     }
 
     /** Opens the system's picker: asks of pictures and videos alone go
-     *  to the photo picker (Android 13's system grid of the phone's
-     *  media — nothing of the storage asked of the user), everything
-     *  else (sound, mixed asks, saves, folders) to the picker of
-     *  documents. `mimesCsv` holds the kinds of files to show, `several`
-     *  whether more than one may come back. The answers reach the editor
+     *  to the photo picker (the system's grid of the phone's media —
+     *  nothing of the storage asked of the user), everything else
+     *  (sound, mixed asks, saves, folders) to the picker of documents.
+     *  `mimesCsv` holds the kinds of files to show, `several` whether
+     *  more than one may come back. The answers reach the editor
      *  through {@link #nativePicked}. */
     public void pick(String mimesCsv, boolean several) {
         String[] mimes = mimesCsv.isEmpty() ? new String[0] : mimesCsv.split(",");
@@ -107,16 +107,21 @@ public class EditorActivity extends NativeActivity {
                 break;
             }
         }
-        if (mediaOnly && Build.VERSION.SDK_INT >= 33) {
-            // The photo picker: without a narrowed type it shows
+        if (mediaOnly) {
+            // The photo picker, whatever the system's age: it is a
+            // system activity from Android 13 on, and a module Google
+            // Play services installs on 11 and 12 (and older, with the
+            // manifest's ModuleDependencies entry) — where there is
+            // none, the asking itself throws and the picker of
+            // documents takes over. Without a narrowed type it shows
             // pictures and videos both; with one, that kind alone.
-            Intent photo = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            Intent photo = new Intent("android.provider.action.PICK_IMAGES");
             if (mimes.length == 1) {
                 photo.setType(mimes[0]);
             } else {
                 photo.setType("*/*");
             }
-            if (several) {
+            if (several && Build.VERSION.SDK_INT >= 33) {
                 photo.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX,
                     MediaStore.getPickImagesMaxLimit());
             }
@@ -201,14 +206,32 @@ public class EditorActivity extends NativeActivity {
                 for (int i = 0; i < data.getClipData().getItemCount(); i++) {
                     Uri u = data.getClipData().getItemAt(i).getUri();
                     if (u != null) {
+                        keepReadable(u);
                         uris.add(u.toString());
                     }
                 }
             } else if (data.getData() != null) {
+                keepReadable(data.getData());
                 uris.add(data.getData().toString());
             }
         }
         nativePicked(uris.toArray(new String[0]));
+    }
+
+    /** Keeps a picked document readable for as long as the system gives
+     *  it: the picker of documents' grants can be persisted (a program
+     *  stopped and started again reads its documents still), and this
+     *  takes that. The photo picker's grants are not persistable — its
+     *  asking refuses — and BananaV copies its files in at once anyway;
+     *  the refusal is swallowed. */
+    private void keepReadable(Uri uri) {
+        try {
+            getContentResolver().takePersistableUriPermission(uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception notPersistable) {
+            // The photo picker's, or a provider that persists nothing:
+            // the copy already made is what matters.
+        }
     }
 
     /** The picker's answers, handed to the editor's library (see

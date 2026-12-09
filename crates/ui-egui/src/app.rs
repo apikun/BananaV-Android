@@ -1202,6 +1202,12 @@ impl BananaApp {
                 }
             }
         }
+        // Android: an answer the system hands back when it restarted the
+        // program while the picker was open — the restart emptied the
+        // queue, and without this the documents would wait in the answer
+        // forever, picked but never imported.
+        #[cfg(target_os = "android")]
+        crate::file_dialog::drain_stray_pick();
         self.offer_recovery();
         if let Some(aside) = self.settings.damaged.take() {
             self.report_error(trf!(
@@ -5117,6 +5123,15 @@ impl BananaApp {
                 && !self.settings.prefs.control_devices.is_empty())
         {
             ctx.request_repaint_after(Duration::from_millis(16));
+        }
+        // Android: the window lost the screen (the system's picker over
+        // it, the home screen, another app) — the copy of the unsaved
+        // work is made now, before the system stops the program. A
+        // project already copied sits still (the copy is only of changes
+        // not copied yet).
+        #[cfg(target_os = "android")]
+        if !ctx.input(|i| i.focused) {
+            self.autosave_flush();
         }
         self.autosave_tick();
         self.follow_ram_preview();

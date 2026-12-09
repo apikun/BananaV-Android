@@ -211,6 +211,11 @@ fn ask_tagged(app: &mut BananaApp, kind: Kind, d: FileDialog, tag: impl Into<Str
     }
     #[cfg(target_os = "android")]
     {
+        // The system's picker covers the editor, and a covered program
+        // can be stopped: the copy of the unsaved work is made before
+        // the asking (the answer comes back to a program that may have
+        // been restarted, and the copy is what it opens).
+        app.autosave_flush();
         app.dialogs
             .file_picks
             .push(FilePick::new(d, kind).with_tag(tag));
@@ -265,7 +270,27 @@ fn ask(_app: &mut BananaApp, kind: Kind, d: FileDialog) -> Answer {
     }
     #[cfg(target_os = "android")]
     {
+        // The system's picker covers the editor, and a covered program
+        // can be stopped: the copy of the unsaved work is made before
+        // the asking (the answer comes back to a program that may have
+        // been restarted, and the copy is what it opens).
+        _app.autosave_flush();
         Answer::Queued(Box::new(FilePick::new(d, kind)))
+    }
+}
+
+/// Android, at startup: the answer the system hands back when it
+/// restarted the program while the picker was open has no dialog
+/// waiting for it (the restart emptied the queue). The documents are
+/// taken the way a share is: copied into the app's storage and handed
+/// to the library on the next frames.
+#[cfg(target_os = "android")]
+pub(crate) fn drain_stray_pick() {
+    let Some(uris) = picker::take_picked() else {
+        return;
+    };
+    if let Ok(mut d) = picker::DROPPED.lock() {
+        d.extend(uris);
     }
 }
 
@@ -638,6 +663,11 @@ pub struct FilePick {
     /// over the editor); nothing is drawn here until it answers.
     #[cfg(target_os = "android")]
     system: bool,
+    /// Android: the copying of what the picker answered (a video is
+    /// big), its thread filling the slot; nothing is drawn until the
+    /// paths are ready to hand over.
+    #[cfg(target_os = "android")]
+    staging: Option<std::sync::Arc<std::sync::Mutex<Option<Vec<PathBuf>>>>>,
     /// The folder whose entries are listed.
     dir: PathBuf,
     /// The folder's entries (folders first), read again when `dirty`.
@@ -705,6 +735,8 @@ impl FilePick {
             run: None,
             #[cfg(target_os = "android")]
             system,
+            #[cfg(target_os = "android")]
+            staging: None,
             dir,
             entries: Vec::new(),
             dirty: true,
@@ -824,7 +856,22 @@ impl FilePick {
         // the answer is copied in and delivered when it comes.
         #[cfg(target_os = "android")]
         if self.system {
-            return self.show_system(app);
+            let waiting = self.show_system(app);
+            // While the answer is copied in (a video is big) a word of
+            // it, so the quiet frames are not read as a frozen program.
+            if self.staging.is_some() {
+                egui::Area::new(egui::Id::new("bananav-pick-copy"))
+                    .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                    .show(ctx, |ui| {
+                        egui::Frame::popup(ui.style()).show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.spinner();
+                                ui.label(tr("Copying the picked files…"));
+                            });
+                        });
+                    });
+            }
+            return waiting;
         }
         if self.dirty {
             self.read_entries();
@@ -1014,25 +1061,52 @@ impl FilePick {
     /// paths the editor reads everywhere.
     #[cfg(target_os = "android")]
     fn show_system(&mut self, app: &mut BananaApp) -> bool {
+        // The copying of an answer already taken: still on its way.
+        if let Some(slot) = &self.staging {
+            let mut guard = slot.lock().unwrap_or_else(|e| e.into_inner());
+            let Some(paths) = guard.take() else {
+                return true;
+            };
+            drop(guard);
+            self.staging = None;
+            self.system = false;
+            self.answer(app, paths);
+            return false;
+        }
         let Some(picked) = picker::take_picked() else {
             // Still in the system's picker.
             return true;
         };
-        let mut paths = Vec::new();
-        for (i, uri) in picked.iter().enumerate() {
-            if let Some(p) = picker::copy_uri(uri, i) {
-                paths.push(p);
+        // Copied off the interface's thread: a video is big, and a copy
+        // on the spot froze the program for the whole of it (the system
+        // reads a frozen program as a dead one). The copying thread
+        // fills the slot, and the frame after the last path takes it.
+        let slot = std::sync::Arc::new(std::sync::Mutex::new(None));
+        let fill = slot.clone();
+        std::thread::spawn(move || {
+            let paths: Vec<PathBuf> = picked
+                .iter()
+                .enumerate()
+                .filter_map(|(i, uri)| picker::copy_uri(uri, i))
+                .collect();
+            if let Ok(mut g) = fill.lock() {
+                *g = Some(paths);
             }
-        }
-        // The fallback state (the picker could not be asked): the dialog
-        // of BananaV's own takes over on the next frame.
-        self.system = false;
+            bv_platform::wake();
+        });
+        self.staging = Some(slot);
+        true
+    }
+
+    /// Hands the paths over: the tagged slot's answer, or the work the
+    /// ask came with.
+    #[cfg(target_os = "android")]
+    fn answer(&mut self, app: &mut BananaApp, paths: Vec<PathBuf>) {
         if let Some(tag) = self.tag.clone() {
             app.dialogs.file_answers.push((tag, paths));
         } else if let Some(run) = self.run.take() {
             run(app, paths);
         }
-        false
     }
 }
 

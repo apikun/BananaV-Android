@@ -3031,6 +3031,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Copy.bvproj", "Cópia.bvproj"),
     ("Copying Generated Media", "Cópia de mídia gerada"),
     ("Copying the media to {}", "Copiando a mídia para {}"),
+    (
+        "Copying the picked files…",
+        "Copiando os arquivos escolhidos…",
+    ),
     ("Copying {} of {}", "Copiando {} de {}"),
     ("Copyright:", "Direitos autorais:"),
     ("Core", "Núcleo"),

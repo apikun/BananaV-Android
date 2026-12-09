@@ -2,7 +2,8 @@
 <!-- BananaV on Android: the system's NativeActivity runs the Rust
      library (libbananav.so, `android_main` in apps/bananav). MainActivity
      asks for the permissions first, then starts it. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The user's media (projects, videos, music, pictures) read in place
          on the shared storage. -->
@@ -83,5 +84,22 @@
                 android:name="android.app.lib_name"
                 android:value="bananav" />
         </activity>
+
+        <!-- The photo picker's backport on the systems between it
+             (Android 11 down to 4.4): Google Play services installs the
+             picker's module when it sees this, and the picker's own
+             intent then answers where the system's does not. -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            android:enabled="false"
+            android:exported="false"
+            tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+            </intent-filter>
+            <meta-data
+                android:name="photopicker_activity:0:required"
+                android:value="" />
+        </service>
     </application>
 </manifest>
