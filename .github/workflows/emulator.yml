@@ -46,6 +46,7 @@ jobs:
           adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
           adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
           adb shell pm grant com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
+          adb shell pm grant com.acasoq.bananav android.permission.RECORD_AUDIO || true
           adb logcat -c
           adb shell am start -n com.acasoq.bananav/.MainActivity
           sleep 30
@@ -55,15 +56,15 @@ jobs:
           adb logcat -d -s AndroidRuntime:E BananaV:I > dist/granted-crash.log || true
           tail -60 dist/granted-crash.log
 
-      - name: Force-stop, revoke, launch again — the media read REFUSED
+      - name: Force-stop, revoke, open the editor directly — the media read REFUSED
         run: |
           adb shell am force-stop com.acasoq.bananav
           adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_VIDEO || true
           adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_IMAGES || true
           adb shell pm revoke com.acasoq.bananav android.permission.READ_MEDIA_AUDIO || true
           adb logcat -c
-          adb shell am start -n com.acasoq.bananav/.MainActivity
-          sleep 40
+          adb shell am start -n com.acasoq.bananav/.EditorActivity
+          sleep 45
           echo "=== refused: pid (empty = dead) ==="
           adb shell pidof com.acasoq.bananav || true
           adb shell "dumpsys window | grep mCurrentFocus" || true
