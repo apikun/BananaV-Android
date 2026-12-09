@@ -32,6 +32,18 @@ public class EditorActivity extends NativeActivity {
     /** The code the storage read's ask comes back under. */
     private static final int STORAGE = 3;
 
+    static {
+        // The library is in the classloader's table of native libraries
+        // only when Java loads it: NativeActivity's own load (the
+        // lib_name meta-data) is a bare dlopen, and a native call this
+        // activity declares is then found by no rule of the runtime —
+        // the ask at the opening of 0.4.15 died exactly so (the
+        // emulator's record: UnsatisfiedLinkError at onResume, the
+        // symbol present in the file yet found by nothing). Java's own
+        // load registers the same file, and the calls resolve.
+        System.loadLibrary("bananav");
+    }
+
     /** Whether the storage read's ask is already up (one ask, not one
      *  a resume brings again). */
     private boolean storageAsked;
