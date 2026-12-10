@@ -147,7 +147,7 @@ impl ClipWindows {
     // ---- FX e Pan/Crop --------------------------------------------------------
 
     /// Transforma os pedidos de abertura (botões, menus, testes) em janelas.
-    fn take_requests(&mut self, app: &BananaApp) {
+    fn take_requests(&mut self, app: &mut BananaApp) {
         let p = app.project();
         if let Some(id) = self.pan_crop.take()
             && p.clip_track(id).is_some_and(|t| t.kind == TrackKind::Video)
@@ -180,8 +180,18 @@ impl ClipWindows {
             self.fx_target.take(),
         ];
         for target in chains.into_iter().flatten() {
+            // The event's FX is its generator's settings where the media
+            // makes its picture with a plug-in (Titles & Text and the
+            // pack's rest): the text lives there, and the chain would only
+            // ask for a pick (VEGAS opens the generator for such an
+            // event's FX — 0.4.16's report: the Text box read empty while
+            // the event's own text stood on the screen).
+            if let Some(clip) = target.generated_event_media(app.project()) {
+                app.open_generated_media(clip);
+                continue;
+            }
             // Como no VEGAS: sem efeitos, abre o seletor de plug-ins.
-            match target.chain(p) {
+            match target.chain(app.project()) {
                 Some(c) if c.is_empty() => self.chooser = Some(Chooser::new(target, c)),
                 Some(_) => self.open_fx(target, Node::Effect(0)),
                 None => {}

@@ -238,6 +238,34 @@ impl BananaApp {
         }
     }
 
+    /// For review: the generated media's text set (what a user types), on
+    /// the Titles & Text event [`Self::titles_for_review`] made.
+    pub fn generated_text_for_review(&mut self, text: &str) {
+        let value = bv_timeline::PluginValue::Text(text.to_owned());
+        self.modify(|p| {
+            for m in &mut p.media {
+                if let MediaSource::Generated(Generator::Plugin(fx)) = &mut m.source
+                    && fx.id == bv_engine::plugins::TITLES_ID
+                {
+                    fx.params.insert("text".to_owned(), value.clone());
+                }
+            }
+        });
+    }
+
+    /// For review: the Titles & Text event's Video Event FX opened
+    /// ([`Self::titles_for_review`]'s event), its window or its chooser
+    /// shown.
+    pub fn titles_event_fx_for_review(&mut self) {
+        let clip = self
+            .project()
+            .tracks
+            .first()
+            .and_then(|t| t.clips.first())
+            .map(|c| c.id);
+        self.clip_windows.clip_fx = clip;
+    }
+
     pub(crate) fn generated_media_window(&mut self, ctx: &egui::Context) {
         let Some(mut w) = self.generated_media.take() else {
             return;

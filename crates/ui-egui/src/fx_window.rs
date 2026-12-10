@@ -8,8 +8,8 @@
 use crate::i18n::{tr, trc};
 use bv_core::{FrameRate, Tick};
 use bv_timeline::{
-    Clip, ClipId, Effect, EffectKind, KeyCurve, MediaId, MediaInfo, Project, TrackId, TrackKind,
-    Transform,
+    Clip, ClipId, Effect, EffectKind, Generator, KeyCurve, MediaId, MediaInfo, MediaSource, Project,
+    TrackId, TrackKind, Transform,
 };
 
 use crate::app::BananaApp;
@@ -97,6 +97,46 @@ impl FxTarget {
             FxTarget::Track(id) => Some(EnvelopeOwner::Track(id)),
             FxTarget::Bus(id) => Some(EnvelopeOwner::Strip(Strip::Bus(id))),
             FxTarget::Chain(id) => Some(EnvelopeOwner::Strip(Strip::Chain(id))),
+            _ => None,
+        }
+    }
+
+    /// The generated media whose settings an event FX asks for: a clip
+    /// whose media makes its picture with a plug-in (Titles & Text and the
+    /// pack's rest), and whose chain holds nothing but that plug-in as it
+    /// came (untouched — an accident of the chooser's offering). Its FX is
+    /// the generator's window — the text lives there, and a chain of it
+    /// would only read empty (VEGAS opens the generator for such an
+    /// event's FX). `None` when the chain stands as it is.
+    pub(crate) fn generated_event_media(self, p: &Project) -> Option<ClipId> {
+        let clip = match self {
+            FxTarget::Clip(id) => id,
+            _ => return None,
+        };
+        let c = p.clip(clip)?;
+        let mine = self.generated_plugin_id(p);
+        let untouched = c.effects.iter().all(|e| match &e.plugin {
+            // The generator's own plug-in, never typed into.
+            Some(fx) => mine.as_deref() == Some(fx.id.as_str()) && fx.params.is_empty(),
+            None => false,
+        });
+        if !untouched {
+            return None;
+        }
+        (mine.is_some()).then_some(clip)
+    }
+
+    /// The plug-in the clip's media generates its picture with (`None`
+    /// when the media is a file's, or one of the simple generators).
+    pub(crate) fn generated_plugin_id(self, p: &Project) -> Option<String> {
+        match self {
+            FxTarget::Clip(id) => match p.clip(id).map(|c| p.media(c.media)) {
+                Some(Some(m)) => match &m.source {
+                    MediaSource::Generated(Generator::Plugin(fx)) => Some(fx.id.clone()),
+                    _ => None,
+                },
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -2984,7 +3024,14 @@ impl Chooser {
         let ofx = if audio {
             Vec::new()
         } else {
+            // The media's own generator is not among them: it is already
+            // the event's (a second one would stand there empty — the trap
+            // an empty Text box came from).
+            let mine = self.target.generated_plugin_id(project);
             crate::ofx::filters()
+                .into_iter()
+                .filter(|p| mine.as_deref() != Some(p.identifier.as_str()))
+                .collect()
         };
         let mut folders: Vec<String> = categories(all)
             .into_iter()
@@ -4873,6 +4920,88 @@ mod tests {
         let c = app.project().clip(clip).unwrap();
         assert!(c.transition_fx.is_none() && !c.transition_bypass);
         assert!(target.chain(app.project()).is_none());
+    }
+
+    /// The event FX of a Titles & Text event is its generator's settings
+    /// (the text lives there), not a pick of plug-ins: 0.4.16's report —
+    /// the FX window's Text box read empty while the event's own text
+    /// stood on the screen.
+    #[test]
+    fn the_text_event_fx_opens_the_generator() {
+        let mut app = BananaApp::new(egui::Context::default());
+        app.load_demo();
+        app.titles_for_review();
+        app.generated_text_for_review("text");
+        let clip = app
+            .project()
+            .tracks
+            .first()
+            .and_then(|t| t.clips.first())
+            .map(|c| c.id)
+            .expect("the text event");
+        let target = FxTarget::Clip(clip);
+        // The text the user typed is the generator's.
+        let id = target.generated_plugin_id(app.project()).expect("the titles");
+        let m = app
+            .project()
+            .media(app.project().clip(clip).unwrap().media)
+            .unwrap();
+        match &m.source {
+            bv_timeline::MediaSource::Generated(bv_timeline::Generator::Plugin(fx)) => {
+                assert_eq!(
+                    bv_engine::plugins::value(&fx.params["text"]).text(),
+                    "text"
+                );
+            }
+            _ => panic!("the text media"),
+        }
+        // An empty chain: its FX is the generator's window.
+        assert!(target.chain(app.project()).unwrap().is_empty());
+        assert_eq!(target.generated_event_media(app.project()), Some(clip));
+        // The chooser does not offer the media's own generator again.
+        let chooser_offered = crate::ofx::filters()
+            .into_iter()
+            .any(|p| p.identifier == id);
+        assert!(chooser_offered, "the pack's Titles & Text is a filter too");
+        // The generator's own plug-in, as the chooser added it once (its
+        // values untouched): the FX is still the generator's window.
+        app.modify(|p| {
+            if let Some(c) = p.clip_mut(clip) {
+                c.effects.push(crate::ofx::new_effect(
+                    &crate::ofx::filters()
+                        .into_iter()
+                        .find(|p| p.identifier == id)
+                        .expect("the titles"),
+                ));
+            }
+        });
+        assert_eq!(target.generated_event_media(app.project()), Some(clip));
+        // Typed into (its values its own): the chain stands as it is.
+        app.modify(|p| {
+            if let Some(c) = p.clip_mut(clip)
+                && let Some(e) = c.effects.last_mut()
+                && let Some(fx) = e.plugin.as_deref_mut()
+            {
+                fx.params.insert(
+                    "text".to_owned(),
+                    bv_timeline::PluginValue::Text("the chain's".to_owned()),
+                );
+            }
+        });
+        assert_eq!(target.generated_event_media(app.project()), None);
+        // A plug-in of another kind in the chain: it stands as it is too.
+        app.modify(|p| {
+            if let Some(c) = p.clip_mut(clip)
+                && let Some(e) = c.effects.last_mut()
+                && let Some(fx) = e.plugin.as_deref_mut()
+            {
+                fx.params.clear();
+            }
+            if let Some(c) = p.clip_mut(clip) {
+                c.effects.push(Effect::new(EffectKind::Sepia));
+            }
+        });
+        assert_eq!(target.generated_event_media(app.project()), None);
     }
 
     /// A preset of a shape: the box of that shape, as large as fits, where

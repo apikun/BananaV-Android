@@ -259,3 +259,40 @@ fn captura_mods_agentes() {
     drop(h);
     let _ = std::fs::remove_file(file);
 }
+
+/// The user's report (2026-12-09): a Titles & Text event's Video Event FX
+/// shows the Text box empty — the text lives in the event's generator, and
+/// the FX window's chain holds none of it. The FX path captured: what the
+/// chooser offers, what the Titles & Text it adds shows.
+#[test]
+#[ignore = "renders images for visual review"]
+fn captura_texto_no_fx_do_evento() {
+    let mut app = BananaApp::new(egui::Context::default());
+    app.welcome_for_review("closed");
+    app.load_demo();
+    app.titles_for_review();
+    app.generated_text_for_review("text");
+    set_language(Language::English);
+    let mut h = harness(app);
+    settle(&mut h);
+    snap(&mut h, "texto_fx_gerador");
+    // The event's Video Event FX: the window (or the chooser first).
+    h.state_mut().titles_event_fx_for_review();
+    settle(&mut h);
+    snap(&mut h, "texto_fx_aberto");
+    // The chooser's Titles & Text picked, its page shown (what the user
+    // did: the pick's Text box read empty).
+    let picked = h
+        .query_all_by_label_contains("Titles & Text")
+        .find(|c| c.rect().width() < 400.0);
+    if let Some(pick) = picked {
+        mouse_click(&mut h, pick.rect().center());
+        settle(&mut h);
+        let add = h.query_by_label("Add").map(|c| c.rect().center());
+        if let Some(at) = add {
+            mouse_click(&mut h, at);
+        }
+        settle(&mut h);
+        snap(&mut h, "texto_fx_escolhido");
+    }
+}
