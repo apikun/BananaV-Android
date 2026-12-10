@@ -4,6 +4,24 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.17 — 2026-12-10
+
+### Fixed
+
+- **A text event's "Video Event FX…" opens the text.** The FX command
+  opened the event's plug-in chain — which holds nothing for a Titles &
+  Text event — and offered a pick of plug-ins where "Titles & Text" stood
+  among them (the same plug-in runs as an effect too, for text over a
+  video). Picking it put a second, untouched Titles & Text on the event,
+  whose Text box read empty — the report of 0.4.16's end: the box empty
+  while the event's own text stood on the screen. Now the FX of a
+  generated event is its generator's window (the text, the font, the
+  color — what was typed), as VEGAS opens the generator for such an
+  event's FX; and the chooser no longer offers a generated event its own
+  generator, so the empty second one cannot be added by accident. A chain
+  effect actually set (typed into, or another plug-in) opens as its own
+  window, as before.
+
 ## 0.4.16 — 2026-12-09
 
 ### Fixed
