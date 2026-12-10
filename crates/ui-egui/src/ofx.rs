@@ -396,13 +396,19 @@ impl OfxUi {
                     env: Vec::new(),
                     timeout: std::time::Duration::from_secs(120),
                 };
+                // The package's own plug-ins on Android (the libraries it
+                // was built with; a phone has no plug-in folders).
+                #[cfg(target_os = "android")]
+                let embedded = bv_ofx::plugin::package_binaries();
+                #[cfg(not(target_os = "android"))]
+                let embedded: Vec<PathBuf> = Vec::new();
                 let total = folders
                     .iter()
-                    .flat_map(|f| bv_ofx::plugin::find_bundles(f))
-                    .map(|b| bv_ofx::plugin::bundle_binaries(&b).len())
-                    .sum();
+                    .map(|f| bv_ofx::plugin::binaries_in(f).len())
+                    .sum::<usize>()
+                    + embedded.len();
                 let mut done = 0;
-                let changed = cache.refresh(&folders, |file| {
+                let changed = cache.refresh(&folders, &embedded, |file| {
                     if let Ok(mut s) = state.lock() {
                         *s = ScanState::Scanning { done, total };
                     }

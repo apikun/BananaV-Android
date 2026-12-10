@@ -1,0 +1,20 @@
+[package]
+name = "bv-ofx-example"
+description = "A sample OpenFX plug-in BananaV ships (an invert filter): a real OFX binary, in the Android package and in the host's tests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.bananav]
+layer = 1
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bv-ofx-sys.workspace = true
+
+[lints]
+workspace = true

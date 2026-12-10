@@ -503,20 +503,22 @@ fn plug_ins_are_described_in_a_process_of_their_own() {
     // The cache describes a binary once, until it changes.
     let mut cache = bv_ofx::scan::Cache::default();
     let mut described = 0;
-    let changed = cache.refresh(std::slice::from_ref(&dir), |f| {
+    let changed = cache.refresh(std::slice::from_ref(&dir), &[], |f| {
         described += 1;
         scanner(&[]).describe(f)
     });
     assert_eq!((changed, described, cache.plugins().len()), (true, 1, 4));
-    let changed = cache.refresh(std::slice::from_ref(&dir), |_| unreachable!("cached"));
+    let changed = cache.refresh(std::slice::from_ref(&dir), &[], |_| unreachable!("cached"));
     assert_eq!((changed, cache.plugins().len()), (false, 4));
     // A crash is no answer to keep: the next refresh describes it again.
     let mut cache = bv_ofx::scan::Cache::default();
-    cache.refresh(std::slice::from_ref(&dir), |f| {
+    cache.refresh(std::slice::from_ref(&dir), &[], |f| {
         scanner(&[("BV_OFX_TESTPLUG_CRASH", "describe")]).describe(f)
     });
     assert!(cache.plugins().is_empty());
-    let changed = cache.refresh(std::slice::from_ref(&dir), |f| scanner(&[]).describe(f));
+    let changed = cache.refresh(std::slice::from_ref(&dir), &[], |f| {
+        scanner(&[]).describe(f)
+    });
     assert_eq!((changed, cache.plugins().len()), (true, 4));
     let _ = std::fs::remove_dir_all(&dir);
 }

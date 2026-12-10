@@ -21,6 +21,12 @@ serde_json.workspace = true
 bv-cuda.workspace = true
 libloading = "0.8"
 
+[target.'cfg(target_os = "android")'.dependencies]
+# Where the phone keeps the program's own code (the package's
+# libraries): the only place its loader opens plug-ins from.
+bv-platform.workspace = true
+bv-zip.workspace = true
+
 [build-dependencies]
 cc = "1"
 

@@ -18,7 +18,7 @@ use crate::effect::ClipSource;
 use crate::info::{Context, Error, PluginInfo};
 use crate::instance::{Instance, RenderRequest, Setup};
 use crate::interact::View;
-use crate::plugin::{Binary, Plugin, bundle_binaries, find_bundles};
+use crate::plugin::{Binary, Plugin};
 use crate::suites::{Message, Severity, missing_suites, recent_messages};
 use crate::value::{Animation, ParamType, Value};
 
@@ -42,7 +42,16 @@ pub struct BinaryScan {
 }
 
 fn stamp(file: &Path) -> (u64, u64) {
-    std::fs::metadata(file)
+    // A binary inside the program's own package on Android (`package!
+    // /lib/<abi>/name.so`, the loader's way of naming it) is stamped by
+    // the package it lives in: when that changes, what it holds is
+    // described anew.
+    let target = file
+        .to_str()
+        .and_then(|s| s.split("!/").next())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| file.to_path_buf());
+    std::fs::metadata(&target)
         .map(|m| {
             let t = m
                 .modified()
@@ -109,6 +118,7 @@ pub fn scan_here(file: &Path) -> BinaryScan {
 
 /// Runs `exe` (then `args`) and waits for it, `timeout` at most: whether
 /// it ended well, or how not (it crashed, or it hung and was stopped).
+#[cfg_attr(target_os = "android", allow(dead_code))]
 fn run_child(mut cmd: Command, timeout: Duration) -> Result<(), Error> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -136,6 +146,7 @@ fn absolute(path: &Path) -> PathBuf {
     std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
+#[cfg_attr(target_os = "android", allow(dead_code))]
 fn answer_file(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicU64, Ordering};
     static N: AtomicU64 = AtomicU64::new(0);
@@ -144,8 +155,11 @@ fn answer_file(tag: &str) -> PathBuf {
 }
 
 /// The program that describes plug-ins in its own process: `exe` with
-/// `args` before the scan's own (BananaV passes `--ofx-scan` there).
+/// `args` before the scan's own (BananaV passes `--ofx-scan` there). On
+/// Android the describing runs here (see [`describe_on_this_thread`]),
+/// and the child's machinery is kept for the other systems.
 #[derive(Clone, Debug)]
+#[cfg_attr(target_os = "android", allow(dead_code))]
 pub struct Scanner {
     pub exe: PathBuf,
     pub args: Vec<String>,
@@ -156,6 +170,7 @@ pub struct Scanner {
     pub timeout: Duration,
 }
 
+#[cfg_attr(target_os = "android", allow(dead_code))]
 impl Scanner {
     fn command(&self) -> Command {
         let mut cmd = Command::new(&self.exe);
@@ -194,72 +209,85 @@ impl Scanner {
         scan
     }
 
-    /// Describes `file` in a child, once.
+    /// Describes `file` in a child, once. On Android, here (the program
+    /// cannot be started again on a phone: no child), on a thread with a
+    /// plug-in's stack, as the child's would be.
     fn describe_once(&self, file: &Path) -> BinaryScan {
-        let answer = answer_file("describe");
-        let mut cmd = self.command();
-        cmd.arg(CHILD_FLAG)
-            .arg("describe")
-            .arg(absolute(file))
-            .arg(&answer);
-        let outcome = run_child(cmd, self.timeout);
-        let read = std::fs::read(&answer)
-            .ok()
-            .and_then(|b| serde_json::from_slice::<BinaryScan>(&b).ok());
-        let _ = std::fs::remove_file(&answer);
-        match (outcome, read) {
-            (Ok(()), Some(scan)) => scan,
-            (outcome, _) => {
-                let (modified, size) = stamp(file);
-                let error = outcome
-                    .err()
-                    .unwrap_or_else(|| Error::Crashed("no answer".into()));
-                BinaryScan {
-                    file: file.to_path_buf(),
-                    modified,
-                    size,
-                    result: Err(error),
-                    failures: Vec::new(),
-                    missing_suites: Vec::new(),
-                    messages: Vec::new(),
+        #[cfg(target_os = "android")]
+        return describe_on_this_thread(file);
+        #[cfg(not(target_os = "android"))]
+        {
+            let answer = answer_file("describe");
+            let mut cmd = self.command();
+            cmd.arg(CHILD_FLAG)
+                .arg("describe")
+                .arg(absolute(file))
+                .arg(&answer);
+            let outcome = run_child(cmd, self.timeout);
+            let read = std::fs::read(&answer)
+                .ok()
+                .and_then(|b| serde_json::from_slice::<BinaryScan>(&b).ok());
+            let _ = std::fs::remove_file(&answer);
+            match (outcome, read) {
+                (Ok(()), Some(scan)) => scan,
+                (outcome, _) => {
+                    let (modified, size) = stamp(file);
+                    let error = outcome
+                        .err()
+                        .unwrap_or_else(|| Error::Crashed("no answer".into()));
+                    BinaryScan {
+                        file: file.to_path_buf(),
+                        modified,
+                        size,
+                        result: Err(error),
+                        failures: Vec::new(),
+                        missing_suites: Vec::new(),
+                        messages: Vec::new(),
+                    }
                 }
             }
         }
     }
 
-    /// Tries plug-in `index` of `file` in a child (see [`try_plugin`]),
-    /// its pictures written to `out_dir`.
+    /// Tries plug-in `index` of `file` (see [`try_plugin`]), its
+    /// pictures written to `out_dir`. In a child — on Android, here (the
+    /// program cannot be started again on a phone).
     pub fn try_plugin(&self, file: &Path, index: u32, out_dir: &Path) -> Trial {
-        let answer = answer_file("try");
-        let mut cmd = self.command();
-        // A trial's files go with its pictures.
-        let out_dir = absolute(out_dir);
-        cmd.current_dir(&out_dir);
-        cmd.arg(CHILD_FLAG)
-            .arg("try")
-            .arg(absolute(file))
-            .arg(index.to_string())
-            .arg(&out_dir)
-            .arg(&answer);
-        let outcome = run_child(cmd, self.timeout);
-        let read = std::fs::read(&answer)
-            .ok()
-            .and_then(|b| serde_json::from_slice::<Trial>(&b).ok());
-        let _ = std::fs::remove_file(&answer);
-        match (outcome, read) {
-            (Ok(()), Some(t)) => t,
-            (outcome, _) => Trial {
-                identifier: String::new(),
-                steps: vec![Step {
-                    what: "run".into(),
-                    result: Err(outcome
-                        .err()
-                        .unwrap_or_else(|| Error::Crashed("no answer".into()))),
-                }],
-                pictures: Vec::new(),
-                messages: Vec::new(),
-                missing_suites: Vec::new(),
-            },
+        #[cfg(target_os = "android")]
+        return try_plugin(file, index, out_dir);
+        #[cfg(not(target_os = "android"))]
+        {
+            let answer = answer_file("try");
+            let mut cmd = self.command();
+            // A trial's files go with its pictures.
+            let out_dir = absolute(out_dir);
+            cmd.current_dir(&out_dir);
+            cmd.arg(CHILD_FLAG)
+                .arg("try")
+                .arg(absolute(file))
+                .arg(index.to_string())
+                .arg(&out_dir)
+                .arg(&answer);
+            let outcome = run_child(cmd, self.timeout);
+            let read = std::fs::read(&answer)
+                .ok()
+                .and_then(|b| serde_json::from_slice::<Trial>(&b).ok());
+            let _ = std::fs::remove_file(&answer);
+            match (outcome, read) {
+                (Ok(()), Some(t)) => t,
+                (outcome, _) => Trial {
+                    identifier: String::new(),
+                    steps: vec![Step {
+                        what: "run".into(),
+                        result: Err(outcome
+                            .err()
+                            .unwrap_or_else(|| Error::Crashed("no answer".into()))),
+                    }],
+                    pictures: Vec::new(),
+                    messages: Vec::new(),
+                    missing_suites: Vec::new(),
+                },
+            }
         }
     }
 }
@@ -288,21 +316,23 @@ impl Cache {
         std::fs::write(path, json)
     }
 
-    /// The binaries in `folders`' bundles, described: from the cache when
-    /// unchanged, by `describe` otherwise. Binaries no longer there leave
-    /// the cache. Whether it changed (worth saving: one binary of hundreds
-    /// of plug-ins, Sapphire's, is tens of megabytes).
+    /// The binaries in `folders` (their bundles and their bare binaries)
+    /// and `embedded` ones named directly (the package's own on Android),
+    /// described: from the cache when unchanged, by `describe` otherwise.
+    /// Binaries no longer there leave the cache. Whether it changed
+    /// (worth saving: one binary of hundreds of plug-ins, Sapphire's, is
+    /// tens of megabytes).
     pub fn refresh(
         &mut self,
         folders: &[PathBuf],
+        embedded: &[PathBuf],
         mut describe: impl FnMut(&Path) -> BinaryScan,
     ) -> bool {
         let mut files = Vec::new();
         for f in folders {
-            for b in find_bundles(f) {
-                files.extend(bundle_binaries(&b));
-            }
+            files.extend(crate::plugin::binaries_in(f));
         }
+        files.extend(embedded.iter().cloned());
         files.sort();
         files.dedup();
         let old = std::mem::take(&mut self.binaries);
@@ -663,6 +693,33 @@ pub fn child_main(args: &[String]) -> i32 {
         .ok()
         .and_then(|t| t.join().ok())
         .unwrap_or(3)
+}
+
+/// Describes `file` here — no child of one's own on a phone, where the
+/// program cannot be started again — on a thread of its own with a
+/// plug-in's stack (a crashing or hanging plug-in costs that thread;
+/// the join catches its end).
+#[cfg(target_os = "android")]
+fn describe_on_this_thread(file: &Path) -> BinaryScan {
+    let file = file.to_path_buf();
+    std::thread::Builder::new()
+        .name("bv-ofx-describe".into())
+        .stack_size(crate::PLUGIN_STACK)
+        .spawn(move || scan_here(&file))
+        .ok()
+        .and_then(|t| t.join().ok())
+        .unwrap_or_else(|| {
+            let (modified, size) = stamp(&file);
+            BinaryScan {
+                file,
+                modified,
+                size,
+                result: Err(Error::Crashed("the describing ended".into())),
+                failures: Vec::new(),
+                missing_suites: Vec::new(),
+                messages: Vec::new(),
+            }
+        })
 }
 
 fn child_work(args: &[String]) -> i32 {

@@ -726,7 +726,9 @@ pub fn find_bundles(folder: &Path) -> Vec<PathBuf> {
 }
 
 /// Where plug-ins are installed: the folders in `OFX_PLUGIN_PATH`, then
-/// the system's standard folder.
+/// the system's standard folder. On Android, the program's own libraries'
+/// folder (the one place the system's loader opens code from; plug-ins
+/// ship inside the package — see [`package_binaries`]).
 pub fn standard_folders() -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     if let Some(list) = std::env::var_os("OFX_PLUGIN_PATH") {
@@ -743,7 +745,65 @@ pub fn standard_folders() -> Vec<PathBuf> {
     out.push(PathBuf::from("/usr/OFX/Plugins"));
     #[cfg(target_os = "macos")]
     out.push(PathBuf::from("/Library/OFX/Plugins"));
+    #[cfg(target_os = "android")]
+    if let Some(dir) = bv_platform::android_code_paths().library_dir {
+        out.push(dir);
+    }
     out.dedup();
+    out
+}
+
+/// The binaries to look at in `folder`: the bundles' binaries, and the
+/// folder's bare binaries (`Name.ofx`, as some vendors ship them — a
+/// bundle is only the box they come in).
+pub fn binaries_in(folder: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for b in find_bundles(folder) {
+        out.extend(bundle_binaries(&b));
+    }
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return out;
+    };
+    let mut bare: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ofx")))
+        .collect();
+    bare.sort();
+    out.extend(bare);
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// The plug-in binaries inside the program's own package on Android (a
+/// phone keeps its libraries in the package, not in a folder — and has
+/// no folder the loader would open code from): the package's
+/// `lib/<abi>/` entries, named the way the system's loader opens them,
+/// `package!/lib/<abi>/name.so`.
+#[cfg(target_os = "android")]
+pub fn package_binaries() -> Vec<PathBuf> {
+    let paths = bv_platform::android_code_paths();
+    let (Some(package), Some(abi)) = (paths.package, paths.abi) else {
+        return Vec::new();
+    };
+    let Ok(file) = std::fs::File::open(&package) else {
+        return Vec::new();
+    };
+    let Ok(zip) = bv_zip::ZipReader::new(file) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for entry in zip.entries() {
+        let name = &entry.name;
+        let Some(rest) = name.strip_prefix(&format!("lib/{abi}/")) else {
+            continue;
+        };
+        if rest.ends_with(".so") {
+            out.push(PathBuf::from(format!("{package}!/lib/{abi}/{rest}")));
+        }
+    }
+    out.sort();
     out
 }
 

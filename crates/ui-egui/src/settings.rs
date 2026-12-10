@@ -638,8 +638,17 @@ fn color32([r, g, b, a]: [u8; 4]) -> egui::Color32 {
 
 /// The usual VST search folders: the system's shared VST3 folder on
 /// Windows; the user's and the system's VST3 and VST folders on macOS
-/// (`Library/Audio/Plug-Ins`) and on Linux.
+/// (`Library/Audio/Plug-Ins`) and on Linux. On Android, the program's own
+/// libraries' folder (the one place the system's loader opens code from;
+/// empty unless the packaging extracts the libraries, which it usually
+/// does not — a phone keeps them in the package).
 pub fn default_vst_folders() -> Vec<PathBuf> {
+    if cfg!(target_os = "android") {
+        return bv_platform::android_code_paths()
+            .library_dir
+            .into_iter()
+            .collect();
+    }
     if cfg!(target_os = "macos") {
         let home = bv_platform::home_dir().unwrap_or_default();
         let user = home.join("Library").join("Audio").join("Plug-Ins");

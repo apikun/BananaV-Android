@@ -241,8 +241,32 @@ public class EditorActivity extends NativeActivity {
     @Override
     protected void onCreate(android.os.Bundle state) {
         super.onCreate(state);
+        handCodePaths();
         handedOver(getIntent());
     }
+
+    /** Where the system lets this program load code from: its own
+     *  libraries' folder and its package, whose uncompressed
+     *  `lib/<abi>/` entries the loader opens by `package!/lib/<abi>/name`
+     *  (a phone has no plug-in folders, so plug-ins ship in the package).
+     *  The editor's plug-in hosts look there (see the plug-ins'
+     *  preferences). */
+    private void handCodePaths() {
+        try {
+            android.content.pm.ApplicationInfo info = getApplicationInfo();
+            String abi = android.os.Build.SUPPORTED_ABIS.length > 0
+                    ? android.os.Build.SUPPORTED_ABIS[0]
+                    : "";
+            nativePluginPaths(info.nativeLibraryDir, info.sourceDir, abi);
+        } catch (Throwable t) {
+            android.util.Log.w("BananaV", "the code paths could not be read", t);
+        }
+    }
+
+    /** The code paths, handed to the editor's library (see
+     *  file_dialog.rs). */
+    private static native void nativePluginPaths(
+            String libraryDir, String packagePath, String abi);
 
     /** A share arriving while the editor runs (the activity is single):
      *  it comes to the front and takes the documents. */

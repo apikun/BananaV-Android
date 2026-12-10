@@ -519,6 +519,36 @@ mod picker {
         });
     }
 
+    /// Where the phone keeps the program's own code, handed over by the
+    /// activity at its opening (`EditorActivity.onCreate`): its libraries'
+    /// folder, its package and the device's ABI — the only places the
+    /// system lets a program load code from, which the plug-in hosts look
+    /// at (a phone has no plug-in folders of its own).
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_acasoq_bananav_EditorActivity_nativePluginPaths<'caller>(
+        mut unowned_env: jni::EnvUnowned<'caller>,
+        _class: jni::objects::JClass<'caller>,
+        library_dir: jni::objects::JString<'caller>,
+        package: jni::objects::JString<'caller>,
+        abi: jni::objects::JString<'caller>,
+    ) {
+        let _ = unowned_env.with_env(|env| {
+            // A leftover exception would refuse these calls.
+            env.exception_clear();
+            let real = |s: jni::objects::JString| {
+                let t = s.to_string();
+                (!t.is_empty()).then_some(t)
+            };
+            bv_platform::set_android_code_paths(bv_platform::AndroidCodePaths {
+                library_dir: real(library_dir).map(std::path::PathBuf::from),
+                package: real(package).map(std::path::PathBuf::from),
+                abi: real(abi),
+            });
+            env.exception_clear();
+            Ok::<(), jni::errors::Error>(())
+        });
+    }
+
     /// The strings of a JNI array of them, one per entry.
     fn collect_uris<'local>(
         env: &mut jni::Env<'local>,

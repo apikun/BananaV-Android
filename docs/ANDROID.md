@@ -74,10 +74,22 @@ the hardware.
 - **Disc burning** (DVD, Video CD, audio CD): no drive to burn to.
   `bv-platform::disc` answers without burners, as on a computer without
   one.
-- **VST 2, VST 3 and OpenFX plug-ins from files**: the hosts compile and
-  scan, and a phone has no plug-in folders; the settings' folder pickers
-  ask nothing yet (type the path by hand). BananaV's own effects are
-  built in and need none of this.
+- **OpenFX plug-ins from the package**: the host looks in the program's
+  own package (`lib/<abi>/`, the one place the system's loader opens code
+  from — dlopen takes `package!/lib/<abi>/name.so`) and in the libraries'
+  folder, and describes binaries in the program itself (a phone cannot
+  start the child process a desktop scan describes in; the program cannot
+  be started again). The sample plug-in (`Invert (example)`,
+  `crates/ofx-example`) ships in the package and shows in the effects
+  list like any other OFX plug-in. Plug-in files on the phone's storage
+  cannot be loaded: Android blocks loading code the app could have
+  written, so a plug-in for the phone is packaged into it. Bare binaries
+  (`Name.ofx` without a bundle around it) are scanned on the desktop too.
+- **VST 2 and VST 3 from files**: the hosts compile and scan, the
+  settings' folder is the libraries' folder (empty, unless the packaging
+  extracts its libraries — usually it does not: they stay in the
+  package). A user's own audio plug-ins are a desktop matter for now.
+  BananaV's own effects are built in and need none of this.
 - **Screen capture** of displays, windows and cameras, and **MIDI**:
   no displays or MIDI devices on a phone; the lists come back empty.
 - **Desktop file dialogs** (`rfd`): the system has no file dialog a
