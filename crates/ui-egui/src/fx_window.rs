@@ -4950,7 +4950,10 @@ mod tests {
             .unwrap();
         match &m.source {
             bv_timeline::MediaSource::Generated(bv_timeline::Generator::Plugin(fx)) => {
-                assert_eq!(bv_engine::plugins::value(&fx.params["text"]).text(), "text");
+                assert_eq!(
+                    bv_engine::plugins::value(&fx.params["text"].value).text(),
+                    "text"
+                );
             }
             _ => panic!("the text media"),
         }
@@ -4983,7 +4986,10 @@ mod tests {
             {
                 fx.params.insert(
                     "text".to_owned(),
-                    bv_timeline::PluginValue::Text("the chain's".to_owned()),
+                    bv_timeline::PluginParam {
+                        value: bv_timeline::PluginValue::Text("the chain's".to_owned()),
+                        keys: Vec::new(),
+                    },
                 );
             }
         });

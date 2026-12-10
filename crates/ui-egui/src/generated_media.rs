@@ -241,7 +241,10 @@ impl BananaApp {
     /// For review: the generated media's text set (what a user types), on
     /// the Titles & Text event [`Self::titles_for_review`] made.
     pub fn generated_text_for_review(&mut self, text: &str) {
-        let value = bv_timeline::PluginValue::Text(text.to_owned());
+        let value = bv_timeline::PluginParam {
+            value: bv_timeline::PluginValue::Text(text.to_owned()),
+            keys: Vec::new(),
+        };
         self.modify(|p| {
             for m in &mut p.media {
                 if let MediaSource::Generated(Generator::Plugin(fx)) = &mut m.source
