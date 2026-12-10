@@ -4,6 +4,26 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.19 — 2026-12-10
+
+### New
+
+- **OpenFX plug-ins on the phone.** The plug-ins a phone can run are the
+  ones shipped inside BananaV's own package — the one place Android's
+  loader opens code from (`dlopen` takes `package!/lib/<abi>/name.so`;
+  files on the phone's storage are off-limits to a program's own
+  writes). The host now reads the package's libraries, describes them in
+  the program itself (a phone cannot start the child process a desktop
+  scan describes in) and lists them with the rest. The first one ships:
+  **Invert (example)** (`crates/ofx-example`), a real OFX binary built
+  for arm64-v8a and x86_64 with the app — the small whole of what a
+  plug-in is, for a plug-in author to read and build on. On the desktop,
+  bare binaries (`Name.ofx` without a bundle around them) are scanned
+  too, and the sample rides the host's tests through the same
+  load-and-render path. A user's own audio plug-ins stay a desktop
+  matter: a VST 2/3 module needs its bundle folder, which a package
+  cannot carry.
+
 ## 0.4.18 — 2026-12-10
 
 ### Fixed
