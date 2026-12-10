@@ -702,10 +702,11 @@ pub fn child_main(args: &[String]) -> i32 {
 #[cfg(target_os = "android")]
 fn describe_on_this_thread(file: &Path) -> BinaryScan {
     let file = file.to_path_buf();
+    let describing = file.clone();
     std::thread::Builder::new()
         .name("bv-ofx-describe".into())
         .stack_size(crate::PLUGIN_STACK)
-        .spawn(move || scan_here(&file))
+        .spawn(move || scan_here(&describing))
         .ok()
         .and_then(|t| t.join().ok())
         .unwrap_or_else(|| {

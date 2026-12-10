@@ -800,7 +800,10 @@ pub fn package_binaries() -> Vec<PathBuf> {
             continue;
         };
         if rest.ends_with(".so") {
-            out.push(PathBuf::from(format!("{package}!/lib/{abi}/{rest}")));
+            out.push(PathBuf::from(format!(
+                "{}!/lib/{abi}/{rest}",
+                package.display()
+            )));
         }
     }
     out.sort();
