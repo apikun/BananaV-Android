@@ -8,8 +8,8 @@
 use crate::i18n::{tr, trc};
 use bv_core::{FrameRate, Tick};
 use bv_timeline::{
-    Clip, ClipId, Effect, EffectKind, Generator, KeyCurve, MediaId, MediaInfo, MediaSource, Project,
-    TrackId, TrackKind, Transform,
+    Clip, ClipId, Effect, EffectKind, Generator, KeyCurve, MediaId, MediaInfo, MediaSource,
+    Project, TrackId, TrackKind, Transform,
 };
 
 use crate::app::BananaApp;
@@ -4941,17 +4941,16 @@ mod tests {
             .expect("the text event");
         let target = FxTarget::Clip(clip);
         // The text the user typed is the generator's.
-        let id = target.generated_plugin_id(app.project()).expect("the titles");
+        let id = target
+            .generated_plugin_id(app.project())
+            .expect("the titles");
         let m = app
             .project()
             .media(app.project().clip(clip).unwrap().media)
             .unwrap();
         match &m.source {
             bv_timeline::MediaSource::Generated(bv_timeline::Generator::Plugin(fx)) => {
-                assert_eq!(
-                    bv_engine::plugins::value(&fx.params["text"]).text(),
-                    "text"
-                );
+                assert_eq!(bv_engine::plugins::value(&fx.params["text"]).text(), "text");
             }
             _ => panic!("the text media"),
         }
