@@ -284,9 +284,10 @@ fn captura_texto_no_fx_do_evento() {
     // did: the pick's Text box read empty).
     let picked = h
         .query_all_by_label_contains("Titles & Text")
-        .find(|c| c.rect().width() < 400.0);
-    if let Some(pick) = picked {
-        mouse_click(&mut h, pick.rect().center());
+        .find(|c| c.rect().width() < 400.0)
+        .map(|c| c.rect().center());
+    if let Some(at) = picked {
+        mouse_click(&mut h, at);
         settle(&mut h);
         let add = h.query_by_label("Add").map(|c| c.rect().center());
         if let Some(at) = add {
