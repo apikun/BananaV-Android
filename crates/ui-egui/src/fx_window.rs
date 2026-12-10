@@ -4923,9 +4923,8 @@ mod tests {
     }
 
     /// The event FX of a Titles & Text event is its generator's settings
-    /// (the text lives there), not a pick of plug-ins: 0.4.16's report —
-    /// the FX window's Text box read empty while the event's own text
-    /// stood on the screen.
+    /// (the text lives there), not a pick of plug-ins (VEGAS opens the
+    /// generator for such an event's FX).
     #[test]
     fn the_text_event_fx_opens_the_generator() {
         let mut app = BananaApp::new(egui::Context::default());

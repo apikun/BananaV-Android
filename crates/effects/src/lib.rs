@@ -534,6 +534,12 @@ pub fn font_face(family: &str, bold: bool, italic: bool) -> Option<(std::path::P
 
 pub use fonts::Cjk;
 
+/// A folder to look for fonts in beside the system's: for the tests, with
+/// a font of their own. Ask before the fonts are first looked for.
+pub fn add_font_folder(dir: std::path::PathBuf) {
+    fonts::add_folder(dir);
+}
+
 /// The computer's faces the interface draws characters its own font lacks
 /// with (Chinese, Japanese and Korean, `first`'s first; one with many other
 /// scripts): their files and places in them.

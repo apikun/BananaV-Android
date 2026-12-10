@@ -4,6 +4,23 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.18 — 2026-12-10
+
+### Fixed
+
+- **The Text box of Titles & Text shows the text in every font.** The
+  report 0.4.17 did not fix: the Text box read empty while the text
+  stood on the screen. The box shows its text in the chosen font's own
+  family, and that family held that font's file alone — and Android's
+  AndroidClock (the report's font) has no letters at all, only its
+  digits and its colon. With nothing to draw the letters from, the box
+  drew nothing, while the preview draws missing letters from another
+  font. Now the box's font family keeps the interface's own faces
+  behind the chosen one: the letters a font lacks are drawn in the
+  next one, and the box shows the whole text (digits stay in the
+  chosen font, as before). Reproduced in a test with Android's own
+  AndroidClock file: 0 letters drawn before the change, the text after.
+
 ## 0.4.17 — 2026-12-10
 
 ### Fixed

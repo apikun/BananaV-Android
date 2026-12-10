@@ -1,0 +1,13 @@
+asset:        AndroidClock.ttf
+title:        AndroidClock Regular (the font of Android's clock)
+author:       Christian Robertson / Google
+source:       Android Open Source Project, frameworks/base/data/fonts
+              (https://github.com/RPi-Distro/fonts-android, AndroidClock.ttf)
+license:      Apache-2.0
+license-file: https://www.apache.org/licenses/LICENSE-2.0
+added:        2026-12-10
+notes:        The font of the phones' clock, as Android ships it: it has its
+              digits and its colon only (15 characters), no letters. The test
+              crates/ui-egui/tests/texto_caixa.rs shows a text with it: the
+              text box of Titles & Text must still show the text's letters.
+              A test asset only: nothing of it is compiled into BananaV.

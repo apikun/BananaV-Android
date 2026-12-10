@@ -528,7 +528,25 @@ fn folders() -> Vec<PathBuf> {
             out.push(h.join(".fonts"));
         }
     }
+    // The tests' (see [`add_folder`]).
+    out.extend(extra_folders().iter().cloned());
     out
+}
+
+/// Folders asked for beside the system's: the tests put a font of their
+/// own in one, before the fonts are first looked for.
+static EXTRA: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+fn extra_folders() -> Vec<PathBuf> {
+    EXTRA.lock().map(|e| e.clone()).unwrap_or_default()
+}
+
+/// A folder to look for fonts in beside the system's (the tests': a font
+/// of their own). Ask before the fonts are first looked for.
+pub(crate) fn add_folder(dir: PathBuf) {
+    if let Ok(mut extra) = EXTRA.lock() {
+        extra.push(dir);
+    }
 }
 
 /// The font files in `dir` and its folders.

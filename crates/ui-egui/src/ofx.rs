@@ -230,6 +230,10 @@ pub struct OfxUi {
     /// has no face for it) and the frame they were added in (usable from
     /// the next).
     text_fonts: HashMap<(String, bool, bool), (Option<String>, u64)>,
+    /// The faces behind a text box's own (see
+    /// [`crate::interface_fonts::behind`]), read when a box first needs
+    /// them.
+    page_behind: Option<Vec<(String, egui::FontData)>>,
     /// The keyframe controllers' state, by effect.
     keys: HashMap<EditorKey, KeyView>,
     /// The keyframes copied in a keyframe controller (their parameters,
@@ -298,6 +302,7 @@ impl Default for OfxUi {
             length: None,
             transfer: None,
             text_fonts: HashMap::new(),
+            page_behind: None,
             keys: HashMap::new(),
             key_clip: Vec::new(),
             curve_views: HashMap::new(),
@@ -1933,8 +1938,9 @@ impl<'a> Rows<'a> {
 
     /// The font family a page shows its text in: the computer's face for
     /// `family`, bold and italic, added to the interface's fonts the first
-    /// time (usable from the next frame: until then, and where the
-    /// computer has none, the interface's own).
+    /// time, the interface's own faces behind it for what it lacks (see
+    /// [`crate::interface_fonts::behind`]); usable from the next frame:
+    /// until then, and where the computer has none, the interface's own.
     fn page_font(&mut self, ctx: &egui::Context, look: &PageLook) -> egui::FontFamily {
         let key = (look.family.clone(), look.bold, look.italic);
         let frame = ctx.cumulative_frame_nr();
@@ -1952,14 +1958,31 @@ impl<'a> Rows<'a> {
                         );
                         let mut data = egui::FontData::from_owned(bytes);
                         data.index = index;
+                        let family = egui::FontFamily::Name(name.clone().into());
                         ctx.add_font(egui::epaint::text::FontInsert::new(
                             &name,
                             data,
                             vec![egui::epaint::text::InsertFontFamily {
-                                family: egui::FontFamily::Name(name.clone().into()),
+                                family: family.clone(),
                                 priority: egui::epaint::text::FontPriority::Highest,
                             }],
                         ));
+                        // Behind the face: the interface's, for the
+                        // letters it lacks.
+                        let behind = self
+                            .ofx
+                            .page_behind
+                            .get_or_insert_with(crate::interface_fonts::behind);
+                        for (i, (_, data)) in behind.iter().enumerate() {
+                            ctx.add_font(egui::epaint::text::FontInsert::new(
+                                &format!("bv-page-behind:{name}:{i}"),
+                                data.clone(),
+                                vec![egui::epaint::text::InsertFontFamily {
+                                    family: family.clone(),
+                                    priority: egui::epaint::text::FontPriority::Lowest,
+                                }],
+                            ));
+                        }
                         Some(name)
                     });
                 ctx.request_repaint();

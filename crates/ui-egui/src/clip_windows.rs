@@ -184,8 +184,7 @@ impl ClipWindows {
             // makes its picture with a plug-in (Titles & Text and the
             // pack's rest): the text lives there, and the chain would only
             // ask for a pick (VEGAS opens the generator for such an
-            // event's FX — 0.4.16's report: the Text box read empty while
-            // the event's own text stood on the screen).
+            // event's FX).
             if let Some(clip) = target.generated_event_media(app.project()) {
                 app.open_generated_media(clip);
                 continue;

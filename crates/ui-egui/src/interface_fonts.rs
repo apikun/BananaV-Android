@@ -3,13 +3,32 @@
 //! Chinese's for its interface), one with many other scripts, one with
 //! Thai's and one with Arabic's — so what is typed in any language (a
 //! caption, a marker's name, a file's) and the Asian and Arabic interfaces
-//! show their letters instead of boxes. The faces' files are big (tens of
+//! show their letters instead of boxes. The same faces stand behind a
+//! text box's own font (see [`behind`]). The faces' files are big (tens of
 //! megabytes together): they are read on a thread of their own and added
 //! when they are in, except for an Asian, Thai or Arabic interface
 //! language, whose first frame needs them.
 
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+
 use crate::egui;
 use crate::i18n::Language;
+
+/// A face's bytes, read once and kept for the app's life: the interface's
+/// families and the text boxes' (see [`behind`]) share them.
+fn bytes(path: &Path) -> Option<&'static [u8]> {
+    type Kept = Vec<(PathBuf, &'static [u8])>;
+    static READ: OnceLock<Mutex<Kept>> = OnceLock::new();
+    let read = READ.get_or_init(|| Mutex::new(Vec::new()));
+    let mut kept = read.lock().ok()?;
+    if let Some((_, data)) = kept.iter().find(|(p, _)| p == path) {
+        return Some(data);
+    }
+    let data: &'static [u8] = Box::leak(Box::new(std::fs::read(path).ok()?));
+    kept.push((path.to_path_buf(), data));
+    Some(data)
+}
 
 /// Which language's way Han characters are drawn in first.
 fn first_for(lang: Language) -> bv_engine::plugins::Cjk {
@@ -40,8 +59,7 @@ fn read(first: bv_engine::plugins::Cjk) -> Vec<(String, egui::FontData)> {
     bv_engine::plugins::interface_fallbacks(first)
         .into_iter()
         .filter_map(|(path, index)| {
-            let bytes = std::fs::read(&path).ok()?;
-            let mut data = egui::FontData::from_owned(bytes);
+            let mut data = egui::FontData::from_static(bytes(&path)?);
             data.index = index;
             let name = format!("bv-system:{}:{index}", path.display());
             Some((name, data))
@@ -68,6 +86,28 @@ fn add(ctx: &egui::Context, faces: Vec<(String, egui::FontData)>) {
         ));
     }
     ctx.request_repaint();
+}
+
+/// The faces a text box's font family keeps behind its own: egui's, then
+/// the computer's (as the interface's). A page's text is shown in its
+/// font's own family, which holds that font's face alone — where the font
+/// lacks the text's letters (Android's AndroidClock has its digits only)
+/// they come from these, as the preview draws them.
+pub(crate) fn behind() -> Vec<(String, egui::FontData)> {
+    let egui = egui::FontDefinitions::default();
+    let mut faces: Vec<(String, egui::FontData)> = egui
+        .families
+        .get(&egui::FontFamily::Proportional)
+        .into_iter()
+        .flatten()
+        .filter_map(|name| {
+            egui.font_data
+                .get(name)
+                .map(|d| (name.clone(), (**d).clone()))
+        })
+        .collect();
+    faces.extend(read(first_for(crate::i18n::language())));
+    faces
 }
 
 /// [`install`] at once, whatever the language.

@@ -89,6 +89,12 @@ pub fn font_face(family: &str, bold: bool, italic: bool) -> Option<(std::path::P
 
 pub use bv_effects::Cjk;
 
+/// A folder to look for fonts in beside the system's: for the tests, with
+/// a font of their own. Ask before the fonts are first looked for.
+pub fn add_font_folder(dir: std::path::PathBuf) {
+    bv_effects::add_font_folder(dir);
+}
+
 /// The computer's faces for the characters the interface's own font lacks
 /// (Chinese, Japanese and Korean, `first`'s first; one with many other
 /// scripts): their files and places in them.

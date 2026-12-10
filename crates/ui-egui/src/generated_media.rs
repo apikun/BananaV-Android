@@ -932,3 +932,59 @@ mod window_tests {
         assert_eq!(keys, 1);
     }
 }
+
+impl BananaApp {
+    /// For review: the chain plug-ins' text, styles and color (name,
+    /// value, keys).
+    pub fn titles_params_for_review(&self) -> Vec<String> {
+        let mut v = Vec::new();
+        for (_, c) in self.project().clips() {
+            for e in &c.effects {
+                if let Some(fx) = &e.plugin {
+                    for (k, p) in &fx.params {
+                        if matches!(k.as_str(), "text" | "styles" | "textColor" | "font") {
+                            v.push(format!(
+                                "{} {k} = {:?} keys {}",
+                                fx.id,
+                                bv_engine::plugins::value(&p.value),
+                                p.keys.len()
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        v
+    }
+
+    /// For review: the Titles & Text plug-in on the demo's event at the
+    /// cursor, its Video Event FX window open on it, showing `text` in
+    /// the font family `font`.
+    pub fn titles_effect_for_review(&mut self, font: &str, text: &str) {
+        let Some(info) = crate::ofx::filters()
+            .into_iter()
+            .find(|p| p.identifier == bv_engine::plugins::TITLES_ID)
+        else {
+            return;
+        };
+        let Some(clip) = self.primary_clip() else {
+            return;
+        };
+        let mut fx = crate::ofx::plugin_fx(&info);
+        for (name, value) in [("font", font), ("text", text)] {
+            fx.params.insert(
+                name.into(),
+                bv_timeline::PluginParam {
+                    value: bv_timeline::PluginValue::Text(value.into()),
+                    keys: Vec::new(),
+                },
+            );
+        }
+        self.modify(|p| {
+            if let Some(c) = p.clip_mut(clip) {
+                c.effects.push(bv_timeline::Effect::plugin(fx.clone()));
+            }
+        });
+        self.clip_windows.clip_fx_last = Some(clip);
+    }
+}
