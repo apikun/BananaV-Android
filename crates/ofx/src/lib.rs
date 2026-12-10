@@ -15,6 +15,7 @@ mod guard;
 pub mod info;
 pub mod instance;
 pub mod interact;
+pub mod package;
 pub mod param;
 pub mod pixels;
 pub mod plugin;

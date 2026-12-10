@@ -67,51 +67,6 @@ pub fn home_dir() -> Option<std::path::PathBuf> {
         .map(std::path::PathBuf::from)
 }
 
-/// The places Android lets a program load code from, which the plug-in
-/// hosts look at: the folder of the program's own libraries (`lib*.so`
-/// extracted from the package, when the packaging extracts them) and the
-/// package itself, whose `lib/<abi>/` entries hold them uncompressed —
-/// a phone has no plug-in folders, so plug-ins ship inside the package
-/// and the system's loader opens them by `package!/lib/<abi>/name.so`.
-/// The activity hands these over at its opening (see
-/// `EditorActivity.nativePluginPaths`); they are empty elsewhere.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct AndroidCodePaths {
-    pub library_dir: Option<std::path::PathBuf>,
-    pub package: Option<std::path::PathBuf>,
-    /// The device's ABI (`arm64-v8a`, `x86_64`), which names the
-    /// package's libraries' folder.
-    pub abi: Option<String>,
-}
-
-impl AndroidCodePaths {
-    pub const NONE: Self = Self {
-        library_dir: None,
-        package: None,
-        abi: None,
-    };
-}
-
-static ANDROID_CODE_PATHS: std::sync::Mutex<AndroidCodePaths> =
-    std::sync::Mutex::new(AndroidCodePaths::NONE);
-
-/// Where the phone keeps the program's code ([`AndroidCodePaths`], set by
-/// the activity; empty until it has).
-pub fn android_code_paths() -> AndroidCodePaths {
-    match ANDROID_CODE_PATHS.lock() {
-        Ok(p) => p.clone(),
-        Err(e) => e.into_inner().clone(),
-    }
-}
-
-/// Sets [`android_code_paths`] (the activity's JNI call).
-pub fn set_android_code_paths(paths: AndroidCodePaths) {
-    match ANDROID_CODE_PATHS.lock() {
-        Ok(mut p) => *p = paths,
-        Err(e) => *e.into_inner() = paths,
-    }
-}
-
 /// An XDG base folder: the variable when it holds an absolute path, else
 /// `~/<fallback>`.
 fn xdg_dir(var: &str, fallback: &str) -> Option<std::path::PathBuf> {

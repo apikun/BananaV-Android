@@ -789,7 +789,6 @@ dependencies = [
  "bv-cuda",
  "bv-ofx-sys",
  "bv-ofx-testplug",
- "bv-platform",
  "bv-png",
  "bv-zip",
  "cc",

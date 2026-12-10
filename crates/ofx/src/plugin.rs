@@ -746,7 +746,7 @@ pub fn standard_folders() -> Vec<PathBuf> {
     #[cfg(target_os = "macos")]
     out.push(PathBuf::from("/Library/OFX/Plugins"));
     #[cfg(target_os = "android")]
-    if let Some(dir) = bv_platform::android_code_paths().library_dir {
+    if let Some(dir) = bv_core::android::android_code_paths().library_dir {
         out.push(dir);
     }
     out.dedup();
@@ -783,31 +783,16 @@ pub fn binaries_in(folder: &Path) -> Vec<PathBuf> {
 /// `package!/lib/<abi>/name.so`.
 #[cfg(target_os = "android")]
 pub fn package_binaries() -> Vec<PathBuf> {
-    let paths = bv_platform::android_code_paths();
+    let paths = bv_core::android::android_code_paths();
     let (Some(package), Some(abi)) = (paths.package, paths.abi) else {
         return Vec::new();
     };
-    let Ok(file) = std::fs::File::open(&package) else {
-        return Vec::new();
-    };
-    let Ok(zip) = bv_zip::ZipReader::new(file) else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for entry in zip.entries() {
-        let name = &entry.name;
-        let Some(rest) = name.strip_prefix(&format!("lib/{abi}/")) else {
-            continue;
-        };
-        if rest.ends_with(".so") {
-            out.push(PathBuf::from(format!(
-                "{}!/lib/{abi}/{rest}",
-                package.display()
-            )));
-        }
-    }
-    out.sort();
-    out
+    let prefix = format!("lib/{abi}/");
+    crate::package::names_under(&package, &prefix)
+        .into_iter()
+        .filter(|rest| rest.ends_with(".so"))
+        .map(|rest| PathBuf::from(format!("{}!/lib/{abi}/{rest}", package.display())))
+        .collect()
 }
 
 #[cfg(all(test, windows))]

@@ -539,7 +539,7 @@ mod picker {
                 let t = s.to_string();
                 (!t.is_empty()).then_some(t)
             };
-            bv_platform::set_android_code_paths(bv_platform::AndroidCodePaths {
+            bv_core::android::set_android_code_paths(bv_core::android::CodePaths {
                 library_dir: real(library_dir).map(std::path::PathBuf::from),
                 package: real(package).map(std::path::PathBuf::from),
                 abi: real(abi),

@@ -644,7 +644,7 @@ fn color32([r, g, b, a]: [u8; 4]) -> egui::Color32 {
 /// does not — a phone keeps them in the package).
 pub fn default_vst_folders() -> Vec<PathBuf> {
     if cfg!(target_os = "android") {
-        return bv_platform::android_code_paths()
+        return bv_core::android::android_code_paths()
             .library_dir
             .into_iter()
             .collect();

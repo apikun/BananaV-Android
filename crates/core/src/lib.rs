@@ -3,6 +3,7 @@
 //! Esta crate não depende de nenhuma outra crate do workspace: tudo aqui pode
 //! ser usado por codecs, containers, timeline, render e interface.
 
+pub mod android;
 pub mod audio;
 pub mod base64;
 pub mod curve;

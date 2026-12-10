@@ -21,16 +21,13 @@ serde_json.workspace = true
 bv-cuda.workspace = true
 libloading = "0.8"
 
-[target.'cfg(target_os = "android")'.dependencies]
-# Where the phone keeps the program's own code (the package's
-# libraries): the only place its loader opens plug-ins from.
-bv-platform.workspace = true
-bv-zip.workspace = true
-
 [build-dependencies]
 cc = "1"
 
 [dev-dependencies]
+# The package's listing is checked against a real archive (its central
+# directory is what the Android host reads).
+bv-zip.workspace = true
 bv-ofx-testplug = { path = "../ofx-testplug" }
 bv-png.workspace = true
 
