@@ -789,11 +789,20 @@ dependencies = [
  "bv-cuda",
  "bv-ofx-sys",
  "bv-ofx-testplug",
+ "bv-platform",
  "bv-png",
+ "bv-zip",
  "cc",
  "libloading",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "bv-ofx-example"
+version = "0.4.14"
+dependencies = [
+ "bv-ofx-sys",
 ]
 
 [[package]]
