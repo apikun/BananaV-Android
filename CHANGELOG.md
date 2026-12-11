@@ -4,6 +4,33 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.20 — 2026-12-11
+
+### New
+
+- **The NTSC effect: ntsc-rs, ported.** The analog-television simulation
+  the ntsc-rs project (MIT, ISC or Apache-2.0) is known for is one of
+  BananaV's own plug-ins now — no plug-in file to install, on the
+  desktop and the phone alike, because its core is Rust and rides
+  BananaV's own binary (`vendor/ntsc-rs`, unchanged; see that folder's
+  `BANANAV.md`). The picture goes through the television signal and
+  back: composite color with the demodulation filter of the user's
+  choice, the luminance's smear, ringing, snow and grain (luma and
+  chroma noise, frequency and intensity apart), the chroma phase's
+  wobble, the color's bleed along and down the lines, and a VHS tape's
+  wear (its SP/LP/EP speeds, chroma loss, the player's sharpening, edge
+  wave, head switching's band, tracking noise). The parameters are
+  ntsc-rs's own "easy" panel's, values, ranges and defaults alike, the
+  bleed added from its standard panel; six factory presets (Composite
+  Video, Bad Reception, Clean Signal, Ghosting, VHS, Worn Tape); a
+  frame's grain comes from the seed and the frame's number together, so
+  scrubbing back shows the same picture again. The whole frame goes
+  through at once (the signal is filtered along and across the lines),
+  so no tiles; a frame past sixty-four megapixels is refused with a
+  message instead of the machine's memory. One of BananaV's effects, so
+  it animates, renders at any scale the preview asks for, and costs no
+  new download.
+
 ## 0.4.19 — 2026-12-10
 
 ### New

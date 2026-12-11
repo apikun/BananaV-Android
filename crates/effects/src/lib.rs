@@ -144,6 +144,7 @@ mod mirror;
 mod motion_blur;
 mod noise_tables;
 mod noise_texture;
+mod ntsc;
 mod ofx;
 mod optical_flow;
 mod picture_in_picture;
@@ -248,7 +249,7 @@ const fn plugin(
     })
 }
 
-static PLUGINS: [Shared; 120] = [
+static PLUGINS: [Shared; 121] = [
     // 2.0: Location counts the frame 0–1, VEGAS's way.
     plugin(crop::ID, 2, 0, crop::main),
     plugin(color_curves::ID, 1, 0, color_curves::main),
@@ -267,6 +268,7 @@ static PLUGINS: [Shared; 120] = [
     plugin(black_bar_fill::ID, 1, 0, black_bar_fill::main),
     plugin(unsharp_mask::ID, 1, 0, unsharp_mask::main),
     plugin(add_noise::ID, 1, 0, add_noise::main),
+    plugin(ntsc::ID, 1, 0, ntsc::main),
     plugin(timecode::ID, 1, 0, timecode::main),
     plugin(color_balance::ID, 1, 0, color_balance::main),
     // 1.1: Offset counts 8-bit steps, as the Color Corrector's.
@@ -579,6 +581,8 @@ pub fn presets(id: &str) -> Vec<Preset> {
         unsharp_mask::presets()
     } else if Some(id) == add_noise::ID.to_str().ok() {
         add_noise::presets()
+    } else if Some(id) == ntsc::ID.to_str().ok() {
+        ntsc::presets()
     } else if Some(id) == timecode::ID.to_str().ok() {
         timecode::presets()
     } else if Some(id) == color_balance::ID.to_str().ok() {

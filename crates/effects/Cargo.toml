@@ -18,6 +18,9 @@ bv-track.workspace = true
 # Titles & Text: the computer's fonts' outlines and metrics (TrueType and
 # CFF), MIT or Apache-2.0; egui already brings it.
 skrifa = "0.44"
+# The NTSC effect's simulation (see vendor/ntsc-rs/BANANAV.md), MIT, ISC
+# or Apache-2.0.
+ntsc-rs.workspace = true
 
 [dev-dependencies]
 bv-ofx.workspace = true

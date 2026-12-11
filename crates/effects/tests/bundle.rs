@@ -58,6 +58,7 @@ fn the_bundle_loads_in_a_host_and_crops() {
             "org.bananav.BlackBarFill",
             "org.bananav.UnsharpMask",
             "org.bananav.AddNoise",
+            "org.bananav.Ntsc",
             "org.bananav.Timecode",
             "org.bananav.ColorBalance",
             "org.bananav.ColorCorrectorSecondary",
