@@ -9,6 +9,8 @@
 mod i18n;
 
 mod agents;
+#[cfg(target_os = "android")]
+mod android_store;
 mod app;
 mod archive;
 mod ask;

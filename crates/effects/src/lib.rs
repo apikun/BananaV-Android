@@ -112,11 +112,13 @@ mod color_curves;
 mod color_gradient;
 pub mod color_grading;
 mod color_match;
+mod color_matrix;
 mod colors;
 mod compositors;
 mod cookie_cutter;
 mod credit_roll;
 mod crop;
+mod deinterlace;
 mod effect_mask;
 mod fft;
 mod filters;
@@ -149,12 +151,14 @@ mod ofx;
 mod optical_flow;
 mod picture_in_picture;
 mod pixelate;
+mod quantize;
 mod r250;
 mod recursive_gauss;
 mod saturation_adjust;
 mod scene_rotation;
 mod sepia;
 mod sharpen;
+mod shuffle;
 mod smart_zoom;
 mod spatial;
 mod spline;
@@ -249,7 +253,7 @@ const fn plugin(
     })
 }
 
-static PLUGINS: [Shared; 121] = [
+static PLUGINS: [Shared; 125] = [
     // 2.0: Location counts the frame 0–1, VEGAS's way.
     plugin(crop::ID, 2, 0, crop::main),
     plugin(color_curves::ID, 1, 0, color_curves::main),
@@ -269,6 +273,10 @@ static PLUGINS: [Shared; 121] = [
     plugin(unsharp_mask::ID, 1, 0, unsharp_mask::main),
     plugin(add_noise::ID, 1, 0, add_noise::main),
     plugin(ntsc::ID, 1, 0, ntsc::main),
+    plugin(color_matrix::ID, 1, 0, color_matrix::main),
+    plugin(shuffle::ID, 1, 0, shuffle::main),
+    plugin(quantize::ID, 1, 0, quantize::main),
+    plugin(deinterlace::ID, 1, 0, deinterlace::main),
     plugin(timecode::ID, 1, 0, timecode::main),
     plugin(color_balance::ID, 1, 0, color_balance::main),
     // 1.1: Offset counts 8-bit steps, as the Color Corrector's.
@@ -583,6 +591,10 @@ pub fn presets(id: &str) -> Vec<Preset> {
         add_noise::presets()
     } else if Some(id) == ntsc::ID.to_str().ok() {
         ntsc::presets()
+    } else if Some(id) == quantize::ID.to_str().ok() {
+        quantize::presets()
+    } else if Some(id) == deinterlace::ID.to_str().ok() {
+        deinterlace::presets()
     } else if Some(id) == timecode::ID.to_str().ok() {
         timecode::presets()
     } else if Some(id) == color_balance::ID.to_str().ok() {

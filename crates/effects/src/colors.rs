@@ -237,7 +237,7 @@ pub(crate) fn render_rgba(
 }
 
 /// [`render_rgba`] with `f` told each pixel's place, as [`render_at`].
-fn render_rgba_at(
+pub(crate) fn render_rgba_at(
     fx: Fx,
     args: Props,
     f: &(dyn Fn([u32; 2], [f32; 4]) -> [f32; 4] + Sync),

@@ -4,6 +4,50 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.21 — 2026-12-11
+
+### New
+
+- **Four of openfx-misc's effects, ported.** ColorMatrix (the color
+  through a 4×4 matrix: each output channel a mix of red, green, blue
+  and alpha, its rows the panel names, Clamp Black and Clamp White),
+  Shuffle (each output channel taken from the input channel it names —
+  red, green, blue, alpha — or from black or white: a channel swap, an
+  alpha from a channel), Quantize (every channel stepped onto a number
+  of levels — 8 makes a picture of 8 grays and their mixes — plain,
+  with a Bayer 2×2 pattern, or by random draws the seed and the pixel's
+  place make, the frame's time stirred in when Animate noise is on) and
+  Deinterlace (interlaced footage made progressive: Weave, Bob, Linear
+  and Blend, the field order named, BananaV's own four modes — the C++
+  ports of yadif are FFmpeg's LGPL code, which this workspace does not
+  take). The math is openfx-misc's, the code BananaV's own Rust, as its
+  VEGAS ports are: their repo is GPL-2.0, so nothing is copied, and
+  BananaV stays what it is. Quantize and Deinterlace carry factory
+  presets; the four sit in the plug-ins' Color and Utility groups like
+  the others.
+- A frame's worth of tests for each (the ramp's straight line, the
+  matrix's identity and clamps, the Bayer cells' thresholds, the hash
+  against its own steps worked out, the field's lines each mode mixes),
+  and the bundle's test lists the four where the hosts see them.
+
+### Fixed
+
+- **A project saved to the phone's own folders saves now.** Every save
+  into the shared storage — Documents, Download, Movies — was refused
+  by Android 11's rule (an app may not write there with the
+  filesystem's calls), and the save ended in "Permission denied" with
+  no file anywhere: the dialog pointed at Documents, the write could
+  not happen. The shared folders are written through the media store
+  now, the one door the system leaves open: the file is asked for
+  while it is written (nothing the user sees until the writing is
+  done), then it stands where the dialog pointed, in the phone's own
+  file manager, next to what the other apps made. A second save to the
+  same place rewrites its own file; one that another app made is not
+  touched (a new one is written beside it, as the store names it);
+  what the safe file promises — whole or not at all — the pending
+  state keeps. Below Android 10 the filesystem write is tried, whose
+  failure is the honest one.
+
 ## 0.4.20 — 2026-12-11
 
 ### New

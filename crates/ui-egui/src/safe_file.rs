@@ -29,6 +29,12 @@ pub(crate) fn backup_of(path: &Path) -> PathBuf {
 /// disk (settings are written often, from the interface's thread): safe
 /// from BananaV being closed half-way, which is what happens to them.
 pub(crate) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    // The phone's shared storage has no filesystem write to make (see
+    // `android_store`): the media store writes it, whole.
+    #[cfg(target_os = "android")]
+    if crate::android_store::takes_over(path) {
+        return crate::android_store::write_shared(path, bytes);
+    }
     replace(path, |f| f.write_all(bytes), false, false)
 }
 
@@ -37,6 +43,12 @@ pub(crate) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// held before kept beside it as `<name>.bak` — the project as it was
 /// saved the time before.
 pub(crate) fn save(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    // The phone's shared storage has no filesystem write to make (see
+    // `android_store`): the media store writes it, whole.
+    #[cfg(target_os = "android")]
+    if crate::android_store::takes_over(path) {
+        return crate::android_store::write_shared(path, bytes);
+    }
     replace(path, |f| f.write_all(bytes), true, true)
 }
 
