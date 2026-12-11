@@ -33,14 +33,9 @@ pub fn names_under(package: &Path, prefix: &str) -> Vec<String> {
     if file.read_exact(&mut tail).is_err() {
         return Vec::new();
     };
-    let Some(at) = tail
-        .windows(4)
-        .rposition(|w| w == EOCD.as_slice())
-        .map(|p| p as usize)
-    else {
+    let Some(e) = tail.windows(4).rposition(|w| w == EOCD.as_slice()) else {
         return Vec::new();
     };
-    let e = at;
     // Disk numbers are 0xffff when the counts moved to ZIP64 — a phone's
     // package has neither the size nor the count that needs them.
     let entries = u16::from_le_bytes([tail[e + 10], tail[e + 11]]) as u64;
