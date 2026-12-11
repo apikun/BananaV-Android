@@ -22,7 +22,7 @@
 #![allow(unsafe_code)]
 
 use std::ffi::c_void;
-use std::io;
+use std::io::{self, Write};
 use std::os::fd::FromRawFd;
 use std::path::Path;
 
@@ -64,9 +64,7 @@ fn sdk() -> i32 {
         }
         // SAFETY: the virtual machine is the system's own, alive for as
         // long as the program is.
-        let Ok(vm) = (unsafe { jni::JavaVM::from_raw(vm_raw.cast()) }) else {
-            return 0;
-        };
+        let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
         vm.attach_current_thread(|env| -> Result<i32, jni::errors::Error> {
             env.exception_clear();
             let v = env.get_static_field(
@@ -78,6 +76,11 @@ fn sdk() -> i32 {
         })
         .unwrap_or(0)
     })
+}
+
+/// A failing call to the system, as the write's caller names it.
+fn jni_io(e: jni::errors::Error) -> io::Error {
+    io::Error::other(format!("the call to the system failed: {e}"))
 }
 
 fn not_written(why: &str) -> io::Error {
@@ -105,11 +108,11 @@ pub(crate) fn write_shared(path: &Path, bytes: &[u8]) -> io::Result<()> {
         if outcome.is_err() {
             env.exception_clear();
         }
-        outcome
+        Ok::<io::Result<()>, jni::errors::Error>(outcome)
     });
     match written {
         Ok(r) => r,
-        Err(_) => Err(not_written("the call to the system failed")),
+        Err(e) => Err(jni_io(e)),
     }
 }
 
@@ -146,8 +149,10 @@ fn write_one<'local>(
             jni_str!("getContentResolver"),
             jni_sig!("()Landroid/content/ContentResolver;"),
             &[],
-        )?
-        .l()?;
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
     let files = uri(env, "content://media/external/file")?;
     // The file the folder and name already name, if the store has one and
     // it is ours: rewritten in place, the save's second time saving to the
@@ -161,35 +166,41 @@ fn write_one<'local>(
     }
     env.exception_clear();
     let made = insert(env, &resolver, &files, &folder, &name)?;
-    let written = (|| {
+    let written: io::Result<()> = (|| {
         let out = open_output(env, &resolver, &made)?;
         write_out(out, bytes)?;
         // The writing is done: the entry shown, the file whole or not
         // there until now.
         let zero = boxed_int(env, 0)?;
-        let values = env.new_object(
-            jni_str!("android/content/ContentValues"),
-            jni_sig!("()V"),
-            &[],
-        )?;
+        let values = env
+            .new_object(
+                jni_str!("android/content/ContentValues"),
+                jni_sig!("()V"),
+                &[],
+            )
+            .map_err(jni_io)?;
+        let pending = key(env, "is_pending")?;
         env.call_method(
             &values,
             jni_str!("put"),
             jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
-            &[key(env, "is_pending")?, jni::JValue::Object(&zero)],
-        )?;
+            &[jni::JValue::from(&pending), jni::JValue::Object(&zero)],
+        )
+        .map_err(jni_io)?;
         let null = jni::objects::JObject::null();
+        let made_obj = uri(env, &made)?;
         env.call_method(
             &resolver,
             jni_str!("update"),
             jni_sig!("(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I"),
             &[
-                jni::JValue::Object(&made_uri(env, &made)?),
-                jni::JValue::Object(&values),
-                jni::JValue::Object(&null),
-                jni::JValue::Object(&null),
+                jni::JValue::from(&made_obj),
+                jni::JValue::from(&values),
+                jni::JValue::from(&null),
+                jni::JValue::from(&null),
             ],
-        )?;
+        )
+        .map_err(jni_io)?;
         Ok(())
     })();
     if written.is_err() {
@@ -197,17 +208,20 @@ fn write_one<'local>(
         // not left with a file that holds half of nothing.
         env.exception_clear();
         let null = jni::objects::JObject::null();
-        let _ = env.call_method(
-            &resolver,
-            jni_str!("delete"),
-            jni_sig!("(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I"),
-            &[
-                jni::JValue::Object(&made_uri(env, &made)?),
-                jni::JValue::Object(&null),
-                jni::JValue::Object(&null),
-            ],
-        );
-        env.exception_clear();
+        let made_obj = uri(env, &made);
+        if let Ok(made_obj) = made_obj {
+            let _ = env.call_method(
+                &resolver,
+                jni_str!("delete"),
+                jni_sig!("(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I"),
+                &[
+                    jni::JValue::from(&made_obj),
+                    jni::JValue::from(&null),
+                    jni::JValue::from(&null),
+                ],
+            );
+            env.exception_clear();
+        }
         return written;
     }
     Ok(())
@@ -223,31 +237,43 @@ fn entry<'local>(
     name: &str,
 ) -> io::Result<Option<String>> {
     let null = jni::objects::JObject::null();
-    let id_column = env.new_string("_id")?;
-    let columns = env.new_object_array(1, jni_str!("java/lang/String"), &id_column)?;
-    let selection = env.new_string("relative_path=? AND _display_name=?")?;
-    let folder_j = env.new_string(folder)?;
-    let name_j = env.new_string(name)?;
-    let args = env.new_object_array(2, jni_str!("java/lang/String"), &null)?;
-    env.set_object_array_element(&args, 0, &folder_j)?;
-    env.set_object_array_element(&args, 1, &name_j)?;
+    let id_column = env.new_string("_id").map_err(jni_io)?;
+    let columns = env
+        .new_object_array(1, jni_str!("java/lang/String"), &id_column)
+        .map_err(jni_io)?;
+    let selection = env
+        .new_string("relative_path=? AND _display_name=?")
+        .map_err(jni_io)?;
+    let folder_j = env.new_string(folder).map_err(jni_io)?;
+    let name_j = env.new_string(name).map_err(jni_io)?;
+    let args = env
+        .new_object_array(2, jni_str!("java/lang/String"), &null)
+        .map_err(jni_io)?;
+    env.set_object_array_element(&args, 0, &folder_j)
+        .map_err(jni_io)?;
+    env.set_object_array_element(&args, 1, &name_j)
+        .map_err(jni_io)?;
     let cursor = env
         .call_method(
             resolver,
             jni_str!("query"),
             jni_sig!("(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;"),
             &[
-                jni::JValue::Object(files),
-                jni::JValue::Object(&columns),
-                jni::JValue::Object(&selection),
-                jni::JValue::Object(&args),
-                jni::JValue::Object(&null),
+                jni::JValue::from(files),
+                jni::JValue::from(&columns),
+                jni::JValue::from(&selection),
+                jni::JValue::from(&args),
+                jni::JValue::from(&null),
             ],
-        )?
-        .l()?;
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
     let started = env
-        .call_method(&cursor, jni_str!("moveToFirst"), jni_sig!("()Z"), &[])?
-        .z()?;
+        .call_method(&cursor, jni_str!("moveToFirst"), jni_sig!("()Z"), &[])
+        .map_err(jni_io)?
+        .z()
+        .map_err(jni_io)?;
     let found = if started {
         let id = env
             .call_method(
@@ -255,14 +281,19 @@ fn entry<'local>(
                 jni_str!("getString"),
                 jni_sig!("(I)Ljava/lang/String;"),
                 &[jni::JValue::Int(0)],
-            )?
-            .l()?;
-        let id = env.cast_local::<jni::objects::JString<'_>>(id)?;
+            )
+            .map_err(jni_io)?
+            .l()
+            .map_err(jni_io)?;
+        let id = env
+            .cast_local::<jni::objects::JString<'_>>(id)
+            .map_err(jni_io)?;
         Some(format!("content://media/external/file/{}", id.to_string()))
     } else {
         None
     };
-    env.call_method(&cursor, jni_str!("close"), jni_sig!("()V"), &[])?;
+    env.call_method(&cursor, jni_str!("close"), jni_sig!("()V"), &[])
+        .map_err(jni_io)?;
     Ok(found)
 }
 
@@ -276,42 +307,56 @@ fn insert<'local>(
     folder: &str,
     name: &str,
 ) -> io::Result<String> {
-    let values = env.new_object(
-        jni_str!("android/content/ContentValues"),
-        jni_sig!("()V"),
-        &[],
-    )?;
+    let values = env
+        .new_object(
+            jni_str!("android/content/ContentValues"),
+            jni_sig!("()V"),
+            &[],
+        )
+        .map_err(jni_io)?;
     let one = boxed_int(env, 1)?;
-    let name_j = env.new_string(name)?;
-    let folder_j = env.new_string(folder)?;
-    let mime_j = env.new_string(mime_of(name))?;
-    for (key, value) in [("_display_name", &name_j), ("relative_path", &folder_j), ("mime_type", &mime_j)] {
-        let key_j = env.new_string(key)?;
+    let name_j = env.new_string(name).map_err(jni_io)?;
+    let folder_j = env.new_string(folder).map_err(jni_io)?;
+    let mime_j = env.new_string(mime_of(name)).map_err(jni_io)?;
+    for (key, value) in [
+        ("_display_name", &name_j),
+        ("relative_path", &folder_j),
+        ("mime_type", &mime_j),
+    ] {
+        let key_j = env.new_string(key).map_err(jni_io)?;
         env.call_method(
             &values,
             jni_str!("put"),
             jni_sig!("(Ljava/lang/String;Ljava/lang/String;)V"),
-            &[jni::JValue::Object(&key_j), jni::JValue::Object(value)],
-        )?;
+            &[jni::JValue::from(&key_j), jni::JValue::from(value)],
+        )
+        .map_err(jni_io)?;
     }
+    let pending = key(env, "is_pending")?;
     env.call_method(
         &values,
         jni_str!("put"),
         jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
-        &[key(env, "is_pending")?, jni::JValue::Object(&one)],
-    )?;
+        &[jni::JValue::from(&pending), jni::JValue::Object(&one)],
+    )
+    .map_err(jni_io)?;
     let made = env
         .call_method(
             resolver,
             jni_str!("insert"),
             jni_sig!("(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;"),
-            &[jni::JValue::Object(files), jni::JValue::Object(&values)],
-        )?
-        .l()?;
-    if env.is_same_object(&made, jni::objects::JObject::null())? {
+            &[jni::JValue::from(files), jni::JValue::from(&values)],
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
+    if env
+        .is_same_object(&made, jni::objects::JObject::null())
+        .map_err(jni_io)?
+    {
         return Err(not_written("the media store refused the entry"));
     }
-    Ok(address(env, &made)?)
+    address(env, &made)
 }
 
 /// The entry's address as the rest of this module reads it: its
@@ -326,9 +371,13 @@ fn address<'local>(
             jni_str!("toString"),
             jni_sig!("()Ljava/lang/String;"),
             &[],
-        )?
-        .l()?;
-    let text = env.cast_local::<jni::objects::JString<'_>>(text)?;
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
+    let text = env
+        .cast_local::<jni::objects::JString<'_>>(text)
+        .map_err(jni_io)?;
     Ok(text.to_string())
 }
 
@@ -337,44 +386,37 @@ fn uri<'local>(
     env: &mut jni::Env<'local>,
     address: &str,
 ) -> io::Result<jni::objects::JObject<'local>> {
-    let address = env.new_string(address)?;
-    Ok(env
-        .call_static_method(
-            jni_str!("android/net/Uri"),
-            jni_str!("parse"),
-            jni_sig!("(Ljava/lang/String;)Landroid/net/Uri;"),
-            &[jni::JValue::from(&address)],
-        )?
-        .l()?)
+    let address = env.new_string(address).map_err(jni_io)?;
+    env.call_static_method(
+        jni_str!("android/net/Uri"),
+        jni_str!("parse"),
+        jni_sig!("(Ljava/lang/String;)Landroid/net/Uri;"),
+        &[jni::JValue::from(&address)],
+    )
+    .map_err(jni_io)?
+    .l()
+    .map_err(jni_io)
 }
 
-/// `content://…` as a Uri object again, for the entry's address string.
-fn made_uri<'local>(
-    env: &mut jni::Env<'local>,
-    address: &str,
-) -> io::Result<jni::objects::JObject<'local>> {
-    uri(env, address)
+/// A column's or a setting's name, as the store's calls take it.
+fn key<'local>(env: &mut jni::Env<'local>, key: &str) -> io::Result<jni::objects::JString<'local>> {
+    env.new_string(key).map_err(jni_io)
 }
 
-fn key<'local>(
-    env: &mut jni::Env<'local>,
-    key: &str,
-) -> io::Result<jni::objects::JString<'local>> {
-    Ok(env.new_string(key)?)
-}
-
+/// A whole number as Java's own, for the store's `put`.
 fn boxed_int<'local>(
     env: &mut jni::Env<'local>,
     value: i32,
 ) -> io::Result<jni::objects::JObject<'local>> {
-    Ok(env
-        .call_static_method(
-            jni_str!("java/lang/Integer"),
-            jni_str!("valueOf"),
-            jni_sig!("(I)Ljava/lang/Integer;"),
-            &[jni::JValue::Int(value)],
-        )?
-        .l()?)
+    env.call_static_method(
+        jni_str!("java/lang/Integer"),
+        jni_str!("valueOf"),
+        jni_sig!("(I)Ljava/lang/Integer;"),
+        &[jni::JValue::Int(value)],
+    )
+    .map_err(jni_io)?
+    .l()
+    .map_err(jni_io)
 }
 
 /// The stream to write the entry's contents with, whole: a file over the
@@ -385,18 +427,22 @@ fn open_output<'local>(
     address: &str,
 ) -> io::Result<std::fs::File> {
     let uri_obj = uri(env, address)?;
-    let mode = env.new_string("wt")?;
+    let mode = env.new_string("wt").map_err(jni_io)?;
     let pfd = env
         .call_method(
             resolver,
             jni_str!("openFileDescriptor"),
             jni_sig!("(Landroid/net/Uri;Ljava/lang/String;)Landroid/os/ParcelFileDescriptor;"),
             &[jni::JValue::from(&uri_obj), jni::JValue::from(&mode)],
-        )?
-        .l()?;
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
     let fd = env
-        .call_method(&pfd, jni_str!("getFd"), jni_sig!("()I"), &[])?
-        .i()?;
+        .call_method(&pfd, jni_str!("getFd"), jni_sig!("()I"), &[])
+        .map_err(jni_io)?
+        .i()
+        .map_err(jni_io)?;
     // The descriptor is the parcel's; ours is a copy of it, closed when
     // the writing is done (the file's own drop).
     // SAFETY: a descriptor number the system just handed out.
@@ -428,7 +474,6 @@ fn mime_of(name: &str) -> String {
         "webm" => "video/webm",
         "mkv" => "video/x-matroska",
         "avi" => "video/x-msvideo",
-        "veg" | "bvproj" | "json" | "txt" | "xml" => "application/octet-stream",
         _ => "application/octet-stream",
     }
     .to_string()
