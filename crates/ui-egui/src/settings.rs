@@ -1028,6 +1028,9 @@ pub struct Prefs {
     pub floating_dock: bool,
     pub high_dpi: bool,
     pub system_stats: bool,
+    /// Display (BananaV's own): "Interface scale", 50–200 %, drawn over
+    /// the screen's own scaling: the user's say in how big everything is.
+    pub interface_scale: f32,
 }
 
 /// The computer's memory in MB.
@@ -1223,6 +1226,7 @@ impl Default for Prefs {
             floating_dock: false,
             high_dpi: true,
             system_stats: false,
+            interface_scale: 1.0,
         }
     }
 }

@@ -3003,6 +3003,26 @@ impl PreferencesDialog {
             true,
             tr("BananaV's windows always follow the scale of the display each one is on."),
         );
+        // BananaV's own: the interface's size, over the screen's scaling,
+        // shown at once (kept with OK).
+        field_in(
+            ui,
+            column,
+            |ui| {
+                ui.label(tr("Interface scale:")).on_hover_text(tr(
+                    "How big the interface is drawn, over the screen's own scaling (50–200 %).",
+                ));
+            },
+            |ui| {
+                let w = (ui.available_width() - 48.0).max(80.0);
+                ui.add_sized(
+                    vec2(w, 18.0),
+                    egui::Slider::new(&mut p.interface_scale, 0.5..=2.0).show_value(false),
+                );
+                let percent = (p.interface_scale * 100.0).round() as i32;
+                ui.label(format!("{percent} %"));
+            },
+        );
         crate::widgets::checkbox(
             ui,
             &mut p.system_stats,

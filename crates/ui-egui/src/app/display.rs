@@ -78,11 +78,13 @@ impl BananaApp {
         };
         // "Use High DPI scaling" on: the scale just worked out (on a
         // desktop, the screen's own). Off: one screen pixel per point, as
-        // on a 100 % display.
+        // on a 100 % display. "Interface scale" (BananaV's own) over
+        // either: the user's say in how big everything is drawn.
+        let user = p.interface_scale.clamp(0.5, 2.0);
         let zoom = if p.high_dpi {
-            scale / native
+            scale * user / native
         } else {
-            1.0 / native
+            user / native
         };
         if self.zoom_applied != Some(zoom) {
             ctx.set_zoom_factor(zoom);
@@ -322,5 +324,15 @@ mod tests {
             theme::Interface::Dark.palette().panel
         );
         assert!((ctx.pixels_per_point() - 1.5).abs() < 1e-3);
+        // "Interface scale" over the screen's: three quarters drawn where
+        // the screen's own would be one.
+        h.state_mut().settings.prefs.high_dpi = false;
+        h.state_mut().settings.prefs.interface_scale = 0.75;
+        h.run_steps(2);
+        assert!(
+            (ctx.pixels_per_point() - 0.75).abs() < 1e-3,
+            "{}",
+            ctx.pixels_per_point()
+        );
     }
 }

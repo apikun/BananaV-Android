@@ -5770,6 +5770,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "O tamanho dos grãos: em 0, um 240 avos da altura do quadro.",
     ),
     (
+        "How big the interface is drawn, over the screen's own scaling (50–200 %).",
+        "O tamanho com que a interface é desenhada, por cima da escala da própria tela (50–200 %).",
+    ),
+    (
         "How big the loop is, a part of half the frame.",
         "O tamanho do laço, uma parte da metade do quadro.",
     ),
@@ -6957,6 +6961,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Intensity", "Intensidade"),
     ("Interface brightness:", "Brilho da interface:"),
     ("Interface language", "Idioma da interface"),
+    ("Interface scale:", "Escala da interface:"),
     ("Interface Type", "Tipo de interface"),
     ("interlaced", "entrelaçado"),
     (
