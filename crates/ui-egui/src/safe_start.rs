@@ -5,7 +5,8 @@
 //! graphics card has opened and compiled its kernels — or when BananaV
 //! closes normally. A start never crossed out ended early: the next one
 //! draws through the next graphics interface — on Windows Vulkan, then
-//! OpenGL with the processor compositing video; on Linux OpenGL — and the
+//! OpenGL with the processor compositing video; on Linux and Android
+//! OpenGL — and the
 //! one that works is kept. On Windows a crash while starting starts BananaV
 //! again at once, on the next interface. `Crash.log` in the logs folder says
 //! what ended each start (panics, crashes, a window that could not open).
@@ -39,6 +40,10 @@ impl Graphics {
         match self {
             Graphics::Preferred if cfg!(windows) => Some(Graphics::Vulkan),
             Graphics::Preferred if cfg!(target_os = "linux") => Some(Graphics::OpenGl),
+            // A phone whose Vulkan driver dies while the window opens
+            // (PowerVR's, as on a Motorola G54) draws its next start
+            // through OpenGL ES, as a Linux one does.
+            Graphics::Preferred if cfg!(target_os = "android") => Some(Graphics::OpenGl),
             Graphics::Vulkan => Some(Graphics::OpenGl),
             _ => None,
         }
