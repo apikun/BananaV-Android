@@ -24,6 +24,22 @@ downloads, and each release's notes say how to install it.
   matter: a VST 2/3 module needs its bundle folder, which a package
   cannot carry.
 
+- **"Interface scale"** (Options › Preferences › Display, BananaV's own):
+  how big the interface is drawn, 50–200 % over the screen's own scaling.
+  Until now a phone's scale was the screen's density, capped at one point
+  per pixel, and no one's to change; the editor's size on a phone is now
+  the user's to set.
+
+### Fixed
+
+- **A phone whose Vulkan driver dies while BananaV starts now gets in.**
+  The ladder of graphics interfaces — which one the next start draws
+  through when a start ended early — had no step of its own on Android,
+  so a driver that fails while the window opens (PowerVR's Vulkan, as on
+  a Motorola G54) took every start down the same way, and the program
+  never opened. The ladder now reaches OpenGL ES on Android as it does on
+  Linux: the second start draws, and the interface that works is kept.
+
 ## 0.4.18 — 2026-12-10
 
 ### Fixed
