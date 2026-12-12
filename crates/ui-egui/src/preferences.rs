@@ -7,8 +7,6 @@
 //! BananaV's own (VEGAS has none): English is the main language and the
 //! others are translations of it.
 
-use std::path::PathBuf;
-
 use bv_engine::{DecodeChoice, GpuChoice, GpuStatus};
 use bv_timeline::{FadeCurve, KeyCurve};
 
