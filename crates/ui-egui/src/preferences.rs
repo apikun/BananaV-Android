@@ -1420,10 +1420,10 @@ impl PreferencesDialog {
             false,
         );
         ui.label(tr("Preferred audio editor:"));
-        let path_row = |ui: &mut Ui,
-                        value: &mut Option<std::path::PathBuf>,
-                        enabled: bool,
-                        which: PathSetting| {
+        let mut path_row = |ui: &mut Ui,
+                            value: &mut Option<std::path::PathBuf>,
+                            enabled: bool,
+                            which: PathSetting| {
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
