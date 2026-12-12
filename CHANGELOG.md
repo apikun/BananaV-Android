@@ -4,6 +4,36 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.22 — 2026-12-12
+
+### Fixed
+
+- **Preferences' "Add path" and "Browse…" open the picker on the phone.**
+  The VST Effects page's Add path and Edit path and the Audio page's
+  Browse… buttons (the preferred audio editor, the metronome's two
+  sounds) asked the way the desktop does — waiting inside the frame for
+  the answer — and on Android that ask is an empty one: the buttons did
+  nothing at all. They now ask the way the phone's other dialogs do (the
+  picker opens, the editor keeps running, the answer comes back to the
+  page when the user is done), and the same code still answers at once on
+  the desktop. A dialog closed while its picker was open no longer hands
+  its late answer to the next ask.
+- The other buttons that still ask the desktop's way — an OFX plug-in's
+  file and folder parameters, VST presets' open and save, the camcorder
+  disc's folder, a picture taken from a file — say so in the status bar
+  on the phone instead of doing nothing silently.
+
+### Changed
+
+- **A plug-in file the phone cannot run says why.** A folder of OFX
+  plug-ins added on the Video FX tab is searched as on the desktop; a
+  file in it that cannot run on the phone used to fail with the loader's
+  own words. Now the file's first bytes say what it is: a Windows or a
+  macOS program's file (what a plug-in folder copied off a computer
+  holds), a build for another processor, or code Android keeps out of a
+  program's reach — the system opens a program's code from its own
+  package alone, and BananaV's plug-ins for the phone ship inside it.
+
 ## 0.4.21 — 2026-12-11
 
 ### New

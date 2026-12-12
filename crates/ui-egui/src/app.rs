@@ -1230,6 +1230,11 @@ impl BananaApp {
         if let Some(notice) = crate::safe_start::notice() {
             self.notify(notice);
         }
+        // A button that asked the computer's way on the phone says so.
+        #[cfg(target_os = "android")]
+        for line in crate::file_dialog::take_unsaid() {
+            self.notify(line);
+        }
         // A newer BananaV, asked of GitHub in the background: a window only
         // when there is one (Options › Preferences › General).
         if self.settings.prefs.check_updates {

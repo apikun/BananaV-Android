@@ -204,6 +204,43 @@ impl Binary {
         self.off.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 
+    /// Why a plug-in file cannot run on a phone, read from its first
+    /// bytes: another system's program (a plug-in folder copied off a
+    /// computer holds those), another processor's, or code the system
+    /// keeps out of a program's reach — Android opens a program's code
+    /// from its own package alone, and a phone's plug-ins ship inside
+    /// BananaV's. `None` when the bytes say none of that: the package's
+    /// own libraries are not a file to read, and are left to the loader.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    fn foreign_binary(head: &[u8]) -> Option<&'static str> {
+        const WINDOWS: &[u8] = b"MZ";
+        // macOS: Mach-O and its "fat" container, either byte order.
+        const MACOS: [[u8; 4]; 4] = [
+            [0xCF, 0xFA, 0xED, 0xFE],
+            [0xCE, 0xFA, 0xED, 0xFE],
+            [0xCA, 0xFE, 0xBA, 0xBE],
+            [0xBE, 0xBA, 0xFE, 0xCA],
+        ];
+        if head.starts_with(WINDOWS) {
+            return Some("it is a Windows program's file, and a phone cannot run those");
+        }
+        if MACOS.iter().any(|m| head.starts_with(m)) {
+            return Some("it is a macOS program's file, and a phone cannot run those");
+        }
+        if !head.starts_with(b"\x7fELF") || head.len() < 20 {
+            return Some("it is not a program this phone can run");
+        }
+        // The header's machine: 183 is the 64-bit ARM of phones, 62 the
+        // 64-bit Intel of an emulator.
+        let machine = u16::from_le_bytes([head[18], head[19]]);
+        if !matches!(machine, 183 | 62) {
+            return Some("it was built for another kind of processor");
+        }
+        Some(
+            "Android opens a program's code from its own package alone: a plug-in for the phone ships inside BananaV's package, not in a folder",
+        )
+    }
+
     /// Loads a binary. Its own folder is searched for the libraries it
     /// needs; when they cannot be loaded, the error says so (no box of the
     /// system's: `QuietErrors`).
@@ -238,6 +275,16 @@ impl Binary {
                 _ => Err(e),
             }
         });
+        // A plug-in file from a folder on the phone: the loader's own
+        // refusal would name a namespace; this says what the file is.
+        #[cfg(target_os = "android")]
+        if let Some(why) = std::fs::File::open(path).ok().and_then(|mut f| {
+            let mut head = [0u8; 20];
+            std::io::Read::read_exact(&mut f, &mut head).ok()?;
+            Self::foreign_binary(&head)
+        }) {
+            return Err(Error::Load(why.to_string()));
+        }
         #[cfg(unix)]
         // SAFETY: as above.
         let lib = unsafe {
@@ -793,6 +840,46 @@ pub fn package_binaries() -> Vec<PathBuf> {
         .filter(|rest| rest.ends_with(".so"))
         .map(|rest| PathBuf::from(format!("{}!/lib/{abi}/{rest}", package.display())))
         .collect()
+}
+
+#[cfg(test)]
+mod foreign_binary_tests {
+    use super::Binary;
+
+    /// An ELF header for a machine, as the loader's files begin.
+    fn elf(machine: u16) -> Vec<u8> {
+        let mut head = vec![0u8; 20];
+        head[..4].copy_from_slice(b"\x7fELF");
+        head[18..].copy_from_slice(&machine.to_le_bytes());
+        head
+    }
+
+    #[test]
+    fn a_windows_or_macos_plugin_says_so() {
+        let why = Binary::foreign_binary(b"MZ\x90\x00").unwrap();
+        assert!(why.contains("Windows"), "{why}");
+        for magic in [[0xCFu8, 0xFA, 0xED, 0xFE], [0xCA, 0xFE, 0xBA, 0xBE]] {
+            let why = Binary::foreign_binary(&magic).unwrap();
+            assert!(why.contains("macOS"), "{why}");
+        }
+    }
+
+    #[test]
+    fn a_phone_s_own_plugin_names_the_package() {
+        for machine in [183, 62] {
+            let why = Binary::foreign_binary(&elf(machine)).unwrap();
+            assert!(why.contains("package"), "{why}");
+        }
+    }
+
+    #[test]
+    fn another_processor_and_nothing_known_are_told_apart() {
+        let why = Binary::foreign_binary(&elf(40)).unwrap();
+        assert!(why.contains("processor"), "{why}");
+        let why = Binary::foreign_binary(b"not a program at all").unwrap();
+        assert!(why.contains("not a program"), "{why}");
+        assert!(Binary::foreign_binary(&[]).is_some());
+    }
 }
 
 #[cfg(all(test, windows))]

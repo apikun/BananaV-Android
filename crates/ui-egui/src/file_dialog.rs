@@ -131,7 +131,7 @@ impl FileDialog {
         }
         #[cfg(target_os = "android")]
         {
-            let _ = self;
+            unsaid();
             None
         }
     }
@@ -144,7 +144,7 @@ impl FileDialog {
         }
         #[cfg(target_os = "android")]
         {
-            let _ = self;
+            unsaid();
             None
         }
     }
@@ -157,10 +157,44 @@ impl FileDialog {
         }
         #[cfg(target_os = "android")]
         {
-            let _ = self;
+            unsaid();
             None
         }
     }
+}
+
+/// The computer's own ask (a wait for the answer inside the frame) made
+/// on the phone, where the picker cannot be waited for: it answers
+/// nothing, and leaves a line for the status bar — a button that does
+/// nothing at all only looks broken. The pages asked this way are to
+/// take the `ask_file` road; until then the line says what happened.
+#[cfg(target_os = "android")]
+static UNSAID: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+#[cfg(target_os = "android")]
+fn unsaid() {
+    const LINE: &str =
+        "That button opens the computer's file chooser, which a phone does not have yet.";
+    if let Ok(mut lines) = UNSAID.lock()
+        && lines.len() < 4
+    {
+        lines.push(crate::i18n::tr(LINE).to_string());
+    }
+}
+
+/// The lines the computer's asks left (see [`unsaid`]), taken once.
+#[cfg(target_os = "android")]
+pub(crate) fn take_unsaid() -> Vec<String> {
+    std::mem::take(&mut *UNSAID.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+/// A tag no earlier ask has used. A dialog closed while its picker was
+/// still open leaves its answer behind, and a later ask of its own must
+/// not take that one.
+pub(crate) fn fresh_tag(base: &str) -> String {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("{base}-{n}")
 }
 
 /// The system's dialog, as the builder asked for (the desktop).

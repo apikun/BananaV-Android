@@ -332,6 +332,8 @@ pub struct PreferencesDialog {
     /// The MIDI ports (MIDI), found when the tab is first shown.
     midi_ports: Option<MidiPorts>,
     vst: VstPage,
+    /// The Audio page's Browse… asked last, and the tag it answers under.
+    path_pick: Option<(PathSetting, String)>,
     /// External Control & Automation: the control surface whose window is
     /// open; Sync: its Advanced… window is open.
     device_dialog: Option<usize>,
@@ -597,6 +599,7 @@ impl PreferencesDialog {
             audio_devices: None,
             midi_ports: None,
             vst: VstPage::default(),
+            path_pick: None,
             device_dialog: None,
             surface_pick: SurfaceKind::MackieControl,
             generic_ui: Default::default(),
@@ -632,10 +635,10 @@ impl PreferencesDialog {
                             PrefTab::General => self.general(ui, app),
                             PrefTab::Video => self.video(ui, app),
                             PrefTab::PreviewDevice => self.preview_device(ui, app),
-                            PrefTab::Audio => self.audio(ui),
+                            PrefTab::Audio => self.audio(ui, app),
                             PrefTab::AudioDevice => self.audio_device(ui, app),
                             PrefTab::Midi => self.midi(ui),
-                            PrefTab::VstEffects => self.vst_effects(ui),
+                            PrefTab::VstEffects => self.vst_effects(ui, app),
                             PrefTab::Editing => self.editing(ui, app),
                             PrefTab::Display => self.display(ui),
                             PrefTab::CdSettings => self.cd_settings(ui),
@@ -1364,8 +1367,12 @@ impl PreferencesDialog {
     }
 
     /// VEGAS's Audio page.
-    fn audio(&mut self, ui: &mut Ui) {
+    fn audio(&mut self, ui: &mut Ui, app: &mut BananaApp) {
         ui.spacing_mut().item_spacing.y = 6.0;
+        self.take_path_pick(app);
+        // The Browse… pressed this frame, asked once the rows are drawn
+        // (the settings it reads are the rows' own).
+        let mut asked: Option<PathSetting> = None;
         let p = &mut self.draft.prefs;
         let waveforms = |w: RecordWaveforms| match w {
             RecordWaveforms::None => tr("Don't Show Waveforms"),
@@ -1413,35 +1420,17 @@ impl PreferencesDialog {
             false,
         );
         ui.label(tr("Preferred audio editor:"));
-        let pick = |current: &Option<std::path::PathBuf>, title: &str, programs: bool| {
-            let mut d =
-                crate::file_dialog::FileDialog::new().set_title(crate::i18n::os_text(title));
-            if programs {
-                d = d.add_filter(crate::i18n::os_text(tr("Programs")), &["exe"]);
-            } else {
-                d = d.add_filter(
-                    crate::i18n::os_text(tr("Sound files")),
-                    bv_engine::AUDIO_EXTENSIONS,
-                );
-            }
-            if let Some(dir) = current.as_ref().and_then(|c| c.parent()) {
-                d = d.set_directory(dir);
-            }
-            d.pick_file()
-        };
         let path_row = |ui: &mut Ui,
                         value: &mut Option<std::path::PathBuf>,
-                        title: &str,
-                        programs: bool,
-                        enabled: bool| {
+                        enabled: bool,
+                        which: PathSetting| {
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
                         .add_enabled(enabled, egui::Button::new(tr("Browse…")))
                         .clicked()
-                        && let Some(f) = pick(value, title, programs)
                     {
-                        *value = Some(f);
+                        asked = Some(which);
                     }
                     let mut text = value
                         .as_ref()
@@ -1458,13 +1447,7 @@ impl PreferencesDialog {
                 });
             });
         };
-        path_row(
-            ui,
-            &mut p.audio_editor,
-            tr("Preferred audio editor:"),
-            true,
-            true,
-        );
+        path_row(ui, &mut p.audio_editor, true, PathSetting::AudioEditor);
         ui.add_space(4.0);
         group(ui, tr("Metronome"), |ui| {
             ui.spacing_mut().item_spacing.y = 6.0;
@@ -1489,7 +1472,16 @@ impl PreferencesDialog {
                     ui.add_space(24.0);
                     ui.add_enabled(custom, egui::Label::new(label));
                     ui.add_space(8.0);
-                    path_row(ui, value, label_name(label), false, custom);
+                    path_row(
+                        ui,
+                        value,
+                        custom,
+                        if label == tr("Normal:") {
+                            PathSetting::MetronomeNormal
+                        } else {
+                            PathSetting::MetronomeAccent
+                        },
+                    );
                 });
             }
         });
@@ -1512,6 +1504,58 @@ impl PreferencesDialog {
             p.metronome_normal = defaults.metronome_normal;
             p.metronome_accent = defaults.metronome_accent;
             p.open_loudness_log = defaults.open_loudness_log;
+        }
+        if let Some(which) = asked {
+            self.ask_path(app, which);
+        }
+    }
+
+    /// The Audio page's Browse… pressed: asks the system for the file. On
+    /// the desktop the answer is here already; on the phone the picker
+    /// covers the editor, and the answer comes to a later frame (nothing
+    /// can wait for it inside this one, where the page is being drawn).
+    fn ask_path(&mut self, app: &mut BananaApp, which: PathSetting) {
+        let p = &self.draft.prefs;
+        let (title, programs, current) = match which {
+            PathSetting::AudioEditor => (tr("Preferred audio editor:"), true, &p.audio_editor),
+            PathSetting::MetronomeNormal => (label_name(tr("Normal:")), false, &p.metronome_normal),
+            PathSetting::MetronomeAccent => (label_name(tr("Accent:")), false, &p.metronome_accent),
+        };
+        let mut d = crate::file_dialog::FileDialog::new().set_title(crate::i18n::os_text(title));
+        if programs {
+            d = d.add_filter(crate::i18n::os_text(tr("Programs")), &["exe"]);
+        } else {
+            d = d.add_filter(
+                crate::i18n::os_text(tr("Sound files")),
+                bv_engine::AUDIO_EXTENSIONS,
+            );
+        }
+        if let Some(dir) = current.as_ref().and_then(|c| c.parent()) {
+            d = d.set_directory(dir);
+        }
+        let tag = crate::file_dialog::fresh_tag("bv-fd-pref-path");
+        app.ask_file(d, tag.clone());
+        self.path_pick = Some((which, tag));
+    }
+
+    /// The answer to the Audio page's last Browse…, when it has come.
+    fn take_path_pick(&mut self, app: &mut BananaApp) {
+        let Some((which, tag)) = &self.path_pick else {
+            return;
+        };
+        let which = *which;
+        let Some(mut got) = app.take_files(tag) else {
+            return;
+        };
+        let Some(file) = got.pop() else {
+            return;
+        };
+        self.path_pick = None;
+        let p = &mut self.draft.prefs;
+        match which {
+            PathSetting::AudioEditor => p.audio_editor = Some(file),
+            PathSetting::MetronomeNormal => p.metronome_normal = Some(file),
+            PathSetting::MetronomeAccent => p.metronome_accent = Some(file),
         }
     }
 
@@ -1748,11 +1792,63 @@ impl MidiPorts {
     }
 }
 
+/// Which of the Audio page's Browse… buttons was pressed.
+#[derive(Debug, Clone, Copy)]
+enum PathSetting {
+    AudioEditor,
+    MetronomeNormal,
+    MetronomeAccent,
+}
+
 /// The VST Effects page: the folder chosen in its list (the plug-ins
 /// found are the interface's one search's, `vst::plugins`).
 #[derive(Debug, Default)]
 struct VstPage {
     folder: Option<usize>,
+    /// The folder asked for last (a new one, or a new place for the one
+    /// chosen), and the tag the answer comes under.
+    ask: Option<(VstFolder, String)>,
+}
+
+/// Which folder the VST Effects page's button asked the system for.
+#[derive(Debug, Clone, Copy)]
+enum VstFolder {
+    /// "Add path": a folder to add to the list.
+    Add,
+    /// "Edit path": a new place for the folder number `n`.
+    Edit(usize),
+}
+
+impl PreferencesDialog {
+    /// The answer to the VST Effects page's last "Add path" or "Edit
+    /// path", when it has come. On the phone the picker covers the editor,
+    /// and the answer comes to a later frame — a page drawn then takes it.
+    fn take_vst_folder(&mut self, app: &mut BananaApp) {
+        let Some((which, tag)) = &self.vst.ask else {
+            return;
+        };
+        let which = *which;
+        let Some(mut got) = app.take_files(tag) else {
+            return;
+        };
+        let Some(dir) = got.pop() else {
+            return;
+        };
+        self.vst.ask = None;
+        let f = &mut self.draft.prefs.vst_folders;
+        match which {
+            VstFolder::Add => {
+                if !f.contains(&dir) {
+                    f.push(dir);
+                }
+            }
+            VstFolder::Edit(i) => {
+                if let Some(slot) = f.get_mut(i) {
+                    *slot = dir;
+                }
+            }
+        }
+    }
 }
 
 /// Height of a line of a list.
@@ -2080,7 +2176,8 @@ impl PreferencesDialog {
     /// the plug-ins found in them — each VST 3 module looked at in a
     /// BananaV of its own —, the VST 3 effects ticked offered as audio
     /// plug-ins, those that failed listed with why.
-    fn vst_effects(&mut self, ui: &mut Ui) {
+    fn vst_effects(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+        self.take_vst_folder(app);
         ui.spacing_mut().item_spacing.y = 4.0;
         let folders = self.draft.prefs.vst_folders.clone();
         let page = &mut self.vst;
@@ -2126,17 +2223,9 @@ impl PreferencesDialog {
             }
         });
         let chosen = page.folder.filter(|&i| i < folders.len());
-        let mut new_folders = None;
+        let mut asked = None;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let pick = |from: Option<&PathBuf>| {
-                    let mut d = crate::file_dialog::FileDialog::new()
-                        .set_title(crate::i18n::os_text(tr("VST search folders:")));
-                    if let Some(dir) = from {
-                        d = d.set_directory(dir);
-                    }
-                    d.pick_folder()
-                };
                 if ui
                     .add_enabled(chosen.is_some(), egui::Button::new(tr("Remove path")))
                     .clicked()
@@ -2145,30 +2234,33 @@ impl PreferencesDialog {
                     let mut f = folders.clone();
                     f.remove(i);
                     page.folder = None;
-                    new_folders = Some(f);
+                    self.draft.prefs.vst_folders = f;
                 }
                 if ui
                     .add_enabled(chosen.is_some(), egui::Button::new(tr("Edit path")))
                     .clicked()
                     && let Some(i) = chosen
-                    && let Some(dir) = pick(folders.get(i))
                 {
-                    let mut f = folders.clone();
-                    f[i] = dir;
-                    new_folders = Some(f);
+                    asked = Some(VstFolder::Edit(i));
                 }
-                if ui.button(tr("Add path")).clicked()
-                    && let Some(dir) = pick(None)
-                    && !folders.contains(&dir)
-                {
-                    let mut f = folders.clone();
-                    f.push(dir);
-                    new_folders = Some(f);
+                if ui.button(tr("Add path")).clicked() {
+                    asked = Some(VstFolder::Add);
                 }
             });
         });
-        if let Some(f) = new_folders {
-            self.draft.prefs.vst_folders = f;
+        if let Some(which) = asked {
+            let mut d = crate::file_dialog::FileDialog::new()
+                .set_title(crate::i18n::os_text(tr("VST search folders:")));
+            if let VstFolder::Edit(i) = which
+                && let Some(dir) = folders.get(i)
+            {
+                d = d.set_directory(dir);
+            }
+            let tag = crate::file_dialog::fresh_tag("bv-fd-pref-vst-folder");
+            app.ask_folder(d, tag.clone());
+            self.vst.ask = Some((which, tag));
+            // The desktop's answer is here already.
+            self.take_vst_folder(app);
         }
         let left_out = self.draft.prefs.vst_left_out.clone();
         let off = self.draft.prefs.vst_effects_off.clone();
