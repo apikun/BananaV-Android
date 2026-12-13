@@ -813,9 +813,7 @@ mod tests {
         eprintln!(
             "PROBE after steps: clip_fx={:?} fx_window={:?}",
             st.clip_windows.clip_fx,
-            st.clip_windows
-                .fx_window()
-                .map(|w| (w.target, w.node))
+            st.clip_windows.fx_window().map(|w| (w.target, w.node))
         );
         h.get_by_label("Filter Packages").click();
         h.run_steps(4);
