@@ -793,12 +793,26 @@ mod tests {
         // The Plug-In Chooser: the package in its folder; Replace makes it
         // the whole chain, OK gives it to the event.
         h.state_mut().show_tab_named("Project Media");
-        h.state_mut().open_clip_window("fx");
+        {
+            let st = h.state_mut();
+            eprintln!(
+                "PROBE before: selection={:?} primary={:?} clip_fx={:?}",
+                st.selection,
+                st.primary_clip(),
+                st.clip_windows.clip_fx
+            );
+            st.open_clip_window("fx");
+            eprintln!(
+                "PROBE after open: clip_fx={:?} fx_window_open={:?}",
+                st.clip_windows.clip_fx,
+                st.clip_windows.clip_fx.is_some()
+            );
+        }
         h.run_steps(4);
-        h.get_by_label("ZZZ-debug-dump").click(); // TEMP
-        h.get_by_label("Plug-In Chain…").click();
-        h.run_steps(6);
-        h.get_by_label("ZZZ-debug-dump-2").click(); // TEMP
+        eprintln!(
+            "PROBE after steps: clip_fx={:?}",
+            h.state().clip_windows.clip_fx
+        );
         h.get_by_label("Filter Packages").click();
         h.run_steps(4);
         h.get_by_label("Warm look").click();
