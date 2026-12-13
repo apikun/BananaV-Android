@@ -723,7 +723,10 @@ mod tests {
     fn click_when_there(h: &mut egui_kittest::Harness<'_, BananaApp>, label: &str) {
         use egui_kittest::kittest::Queryable;
         for _ in 0..30 {
-            if let Some(node) = h.query_all_by_label(label).next() {
+            // The floating windows render after the dock's panels: the
+            // last match is the window's, not the panel's row of the same
+            // name.
+            if let Some(node) = h.query_all_by_label(label).last() {
                 node.click();
                 return;
             }
