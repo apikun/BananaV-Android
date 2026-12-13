@@ -255,7 +255,48 @@ fn packages_section(ui: &mut egui::Ui, app: &mut BananaApp) {
     if !any {
         ui.label(RichText::new(tr("No filter packages yet.")).color(theme::text_dim()));
     }
+    add_ons_section(ui, app);
 }
+
+/// The add-ons' folders: `.bvfx` files dropped in for BananaV to read
+/// (Minecraft's way of an add-on — a package is data, no code), on the
+/// phone in the shared Documents' BananaV folder, wherever the user
+/// names besides.
+fn add_ons_section(ui: &mut egui::Ui, app: &mut BananaApp) {
+    const FOLDER: &str = "Add-ons folder\u{2026}";
+    const TITLE: &str = "Folder with add-on packages";
+    const LINE: &str = "Packages of these folders are listed above; a package file dropped in appears with Look Again.";
+    let folders = crate::fx_packages::folders_shown(&app.settings.fx_add_on_folders);
+    if !folders.is_empty() {
+        ui.label(RichText::new(tr(LINE)).color(theme::text_dim()));
+        for f in &folders {
+            ui.label(RichText::new(f.display().to_string()).color(theme::text_dim()));
+        }
+    }
+    ui.horizontal(|ui| {
+        if ui.button(tr(FOLDER)).clicked() {
+            app.ask_folder(
+                crate::file_dialog::FileDialog::new().set_title(crate::i18n::os_text(TITLE)),
+                ADD_ON_TAG,
+            );
+        }
+        if let Some(mut got) = app.take_files(ADD_ON_TAG)
+            && let Some(dir) = got.pop()
+            && !app.settings.fx_add_on_folders.contains(&dir)
+        {
+            app.settings.fx_add_on_folders.push(dir);
+            let _ = app.settings.save();
+            app.fx_packages
+                .set_add_ons(app.settings.fx_add_on_folders.clone());
+        }
+        if ui.button(tr("Look Again")).clicked() {
+            app.fx_packages.refresh();
+        }
+    });
+}
+
+/// The tag the add-ons' folder ask answers under.
+const ADD_ON_TAG: &str = "bv-fd-fx-add-ons";
 
 fn effect_row(ui: &mut egui::Ui, app: &mut BananaApp, kind: EffectKind) {
     let r = ui

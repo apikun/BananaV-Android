@@ -4,6 +4,26 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/acasoq-web/BananaV/releases) has the
 downloads, and each release's notes say how to install it.
 
+## 0.4.23 — 2026-12-12
+
+### New
+
+- **Add-on filter packages: files dropped into a folder, Minecraft's
+  way.** A package is a chain with its settings in a `.bvfx` file —
+  data, not code, so a folder of them reads the same on a phone as on a
+  computer. BananaV looks in `Documents/BananaV/Add-ons` (the phone's
+  shared Documents, which it reads once the system's all-files switch is
+  on — the file dialogs ask for it) and, elsewhere, in its configuration
+  folder's `BananaV/Add-ons`; more folders are added on the Video FX tab
+  under the packages ("Add-ons folder…", "Look Again"). A package
+  dropped in is listed with the others and applied like one, and its
+  menus offer no rename and no delete: the file is not BananaV's to
+  change. A chain saved under an add-on's name makes a package of
+  BananaV's own that stands for it. This is also the honest shape of
+  "plug-ins as add-ons" on a phone: Android loads a program's code from
+  its own package alone, so an `.ofx` file on the storage cannot run,
+  and a package of the effects BananaV ships is what a folder can hold.
+
 ## 0.4.22 — 2026-12-12
 
 ### Fixed

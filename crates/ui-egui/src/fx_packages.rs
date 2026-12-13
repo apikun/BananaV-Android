@@ -49,6 +49,11 @@ pub(crate) struct FxPackages {
     dir: Option<PathBuf>,
     /// Each with its file (none in memory), read when first asked for.
     list: Vec<(Package, Option<PathBuf>)>,
+    /// The add-ons' folders (files dropped in for BananaV to read, and
+    /// none of its own to change there), read with the rest.
+    add_ons: Vec<PathBuf>,
+    /// The packages of those folders.
+    add_on_list: Vec<Package>,
     read: bool,
     /// The Save Plug-In Package dialog (or Rename), while open.
     dialog: Option<NameDialog>,
@@ -98,12 +103,46 @@ impl FxPackages {
         self.dir.as_deref()
     }
 
-    /// Reads the folder again when next asked (the Filter Packages
+    /// Reads the folders again when next asked (the Filter Packages
     /// category's Refresh: files copied in from elsewhere).
     pub(crate) fn refresh(&mut self) {
-        if self.dir.is_some() {
+        if self.dir.is_some() || !self.add_ons.is_empty() {
             self.read = false;
         }
+    }
+
+    /// The folders of add-ons: files dropped in for BananaV to read, and
+    /// none of its own to change there. Reading them starts again.
+    pub(crate) fn set_add_ons(&mut self, dirs: Vec<PathBuf>) {
+        if self.add_ons != dirs {
+            self.add_ons = dirs;
+            self.read = false;
+        }
+    }
+
+    /// The add-ons' folders to look in: the user's, then the one a user
+    /// drops files into without telling BananaV.
+    pub(crate) fn folders_shown(user: &[PathBuf]) -> Vec<PathBuf> {
+        let mut dirs = user.to_vec();
+        if let Some(d) = default_add_ons()
+            && !dirs.contains(&d)
+        {
+            dirs.push(d);
+        }
+        dirs
+    }
+
+    /// Whether package `name` is an add-on's (BananaV has none of its own
+    /// named so): its menus offer no rename and no delete, for the file
+    /// is not its own to change.
+    pub(crate) fn is_add_on(&mut self, name: &str, audio: bool) -> bool {
+        self.ensure();
+        let name = name.trim();
+        self.position(name, audio).is_none()
+            && self
+                .add_on_list
+                .iter()
+                .any(|p| p.audio == audio && p.name == name)
     }
 
     fn ensure(&mut self) {
@@ -126,6 +165,23 @@ impl FxPackages {
             }
         }
         self.sort();
+        // The add-ons' folders, read after (their packages are added to
+        // the lists, never written over).
+        self.add_on_list.clear();
+        for dir in Self::folders_shown(&self.add_ons) {
+            let Ok(entries) = std::fs::read_dir(&dir) else {
+                continue;
+            };
+            for path in entries.flatten().map(|e| e.path()) {
+                let ours = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION));
+                if ours && let Some(p) = read_file(&path) {
+                    self.add_on_list.push(p);
+                }
+            }
+        }
     }
 
     fn sort(&mut self) {
@@ -140,20 +196,40 @@ impl FxPackages {
             .position(|(p, _)| p.audio == audio && p.name == name)
     }
 
-    /// The packages of audio chains (`audio`) or of video ones, by name.
+    /// The packages of audio chains (`audio`) or of video ones, by name
+    /// (the add-ons' among them, sorted in with their own).
     pub(crate) fn list(&mut self, audio: bool) -> Vec<Package> {
         self.ensure();
-        self.list
+        let mut all: Vec<Package> = self
+            .list
             .iter()
             .filter(|(p, _)| p.audio == audio)
             .map(|(p, _)| p.clone())
-            .collect()
+            .collect();
+        all.extend(
+            self.add_on_list
+                .iter()
+                .filter(|p| p.audio == audio)
+                .cloned(),
+        );
+        all.sort_by_cached_key(|p| (p.name.to_lowercase(), p.name.clone()));
+        all
     }
 
-    /// Package `name` of audio chains (`audio`) or of video ones.
+    /// Package `name` of audio chains (`audio`) or of video ones. One of
+    /// BananaV's own named as an add-on's is the one taken (saving under
+    /// an add-on's name makes a package of its own that stands for it).
     pub(crate) fn get(&mut self, name: &str, audio: bool) -> Option<Package> {
         self.ensure();
-        self.position(name, audio).map(|i| self.list[i].0.clone())
+        let name = name.trim();
+        self.position(name, audio)
+            .map(|i| self.list[i].0.clone())
+            .or_else(|| {
+                self.add_on_list
+                    .iter()
+                    .find(|p| p.audio == audio && p.name == name)
+                    .cloned()
+            })
     }
 
     /// Saves `chain` as package `name`, replacing one of that name.
@@ -318,8 +394,25 @@ fn same_file(a: &Path, b: &Path) -> bool {
 
 fn read_file(path: &Path) -> Option<Package> {
     let text = std::fs::read_to_string(path).ok()?;
-    let file: File = serde_json::from_str(&text).ok()?;
+    parse(&text)
+}
+
+/// A package's file's text: the package when the file says it is one.
+fn parse(text: &str) -> Option<Package> {
+    let file: File = serde_json::from_str(text).ok()?;
     (file.format == FORMAT).then_some(file.package)
+}
+
+/// The folder a user drops add-on packages into without telling BananaV:
+/// on the phone the shared Documents' BananaV folder (the program reads
+/// the phone's storage once the system's all-files switch is on, which
+/// the file dialogs ask for), elsewhere the configuration's BananaV
+/// folder, by the packages' own.
+pub(crate) fn default_add_ons() -> Option<PathBuf> {
+    if cfg!(target_os = "android") {
+        return bv_platform::shared_documents().map(|d| d.join("BananaV").join("Add-ons"));
+    }
+    bv_platform::config_dir().map(|d| d.join("BananaV").join("Add-ons"))
 }
 
 fn write_file(path: &Path, package: &Package) -> std::io::Result<()> {
@@ -518,6 +611,56 @@ mod tests {
             "the copy (named as the original) and the original"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn add_ons_are_listed_but_not_the_own_to_change() {
+        let dir = temp("add-ons-own");
+        let drops = temp("add-ons-dropped");
+        std::fs::create_dir_all(&drops).unwrap();
+        let mut packages = FxPackages::at(dir.clone());
+        packages.set_add_ons(vec![drops.clone()]);
+        assert!(packages.list(false).is_empty(), "nothing dropped yet");
+        packages.save("Mine", false, chain()).unwrap();
+        let dropped = Package {
+            name: "Dropped".into(),
+            audio: false,
+            chain: chain(),
+        };
+        let file = File {
+            format: FORMAT.into(),
+            version: 1,
+            package: dropped,
+        };
+        std::fs::write(
+            drops.join("Dropped.bvfx"),
+            serde_json::to_string(&file).unwrap(),
+        )
+        .unwrap();
+        packages.refresh();
+        let names: Vec<_> = packages
+            .list(false)
+            .iter()
+            .map(|p| p.name.clone())
+            .collect();
+        assert_eq!(names, vec!["Dropped".to_string(), "Mine".to_string()]);
+        assert_eq!(packages.get("Dropped", false).unwrap().chain, chain());
+        assert!(packages.is_add_on("Dropped", false));
+        assert!(!packages.is_add_on("Mine", false));
+        // Saved under an add-on's name: a package of BananaV's own stands
+        // for it, and the dropped file stays.
+        packages
+            .save("Dropped", false, vec![Effect::new(EffectKind::Invert)])
+            .unwrap();
+        assert!(drops.join("Dropped.bvfx").exists());
+        assert_eq!(packages.get("Dropped", false).unwrap().chain.len(), 1);
+        assert_eq!(
+            packages.list(false).len(),
+            3,
+            "the own one, the add-on, and Mine"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&drops);
     }
 
     #[test]

@@ -696,6 +696,10 @@ fn package_grid(
                 ui.close();
             }
             ui.separator();
+            if app.fx_packages.is_add_on(&package.name, false) {
+                // An add-on's file is not BananaV's to change.
+                return;
+            }
             if ui.button(tr("Rename…")).clicked() {
                 app.fx_packages.ask_rename(&package.name, false);
                 ui.close();

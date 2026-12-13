@@ -1574,6 +1574,10 @@ pub struct UiSettings {
     /// Folders searched for OFX plug-ins besides the standard ones.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ofx_folders: Vec<PathBuf>,
+    /// Folders of add-on filter packages (`.bvfx` files dropped in for
+    /// BananaV to read; its own folder's packages it cannot change).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fx_add_on_folders: Vec<PathBuf>,
     /// The columns a plug-in's settings take in the FX window (its
     /// Columns buttons; 0 is 1).
     #[serde(default)]

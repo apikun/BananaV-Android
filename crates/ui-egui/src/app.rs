@@ -1216,6 +1216,9 @@ impl BananaApp {
             ));
         }
         self.check_associations();
+        // The add-ons' filter packages: the folders of files dropped in.
+        self.fx_packages
+            .set_add_ons(self.settings.fx_add_on_folders.clone());
         // OFX plug-ins: the cache's at once, new ones in the background.
         self.ofx.scan(&self.settings.ofx_folders);
         // VST plug-ins too: each VST 3 module looked at in a BananaV of its
