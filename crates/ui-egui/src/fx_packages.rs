@@ -817,6 +817,10 @@ mod tests {
         );
         h.get_by_label("Filter Packages").click();
         h.run_steps(4);
+        eprintln!(
+            "PROBE chooser folder: {:?}",
+            h.state().clip_windows.chooser_folder()
+        );
         h.get_by_label("Warm look").click();
         h.run_steps(3);
         h.get_by_label("Replace").click();
