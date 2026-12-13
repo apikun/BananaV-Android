@@ -793,40 +793,31 @@ mod tests {
         // The Plug-In Chooser: the package in its folder; Replace makes it
         // the whole chain, OK gives it to the event.
         h.state_mut().show_tab_named("Project Media");
-        {
-            let st = h.state_mut();
-            eprintln!(
-                "PROBE before: selection={:?} primary={:?} clip_fx={:?}",
-                st.selection,
-                st.primary_clip(),
-                st.clip_windows.clip_fx
-            );
-            st.open_clip_window("fx");
-            eprintln!(
-                "PROBE after open: clip_fx={:?} fx_window_open={:?}",
-                st.clip_windows.clip_fx,
-                st.clip_windows.clip_fx.is_some()
-            );
-        }
+        h.state_mut().open_clip_window("fx");
         h.run_steps(4);
-        let st = h.state();
-        eprintln!(
-            "PROBE after steps: clip_fx={:?} fx_window={:?}",
-            st.clip_windows.clip_fx,
-            st.clip_windows.fx_window().map(|w| (w.target, w.node))
-        );
-        h.get_by_label("Filter Packages").click();
-        h.run_steps(4);
-        eprintln!(
-            "PROBE chooser folder: {:?}",
-            h.state().clip_windows.chooser_folder()
-        );
-        h.get_by_label("Warm look").click();
+        // The chooser takes a frame or two to lay its folders out, with
+        // the pack this big: each pick waits for its row.
+        click_when_there(&mut h, "Plug-In Chain…");
+        click_when_there(&mut h, "Filter Packages");
+        click_when_there(&mut h, "Warm look");
         h.run_steps(3);
-        h.get_by_label("Replace").click();
+        click_when_there(&mut h, "Replace");
         h.run_steps(3);
-        h.get_by_label("OK").click();
+        click_when_there(&mut h, "OK");
         h.run_steps(3);
         assert_eq!(h.state().project().clip(other).unwrap().effects, chain);
     }
+}
+
+/// Clicks `label` when it shows, stepping the frames it takes, at most
+/// thirty.
+fn click_when_there(h: &mut Harness<BananaApp>, label: &str) {
+    for _ in 0..30 {
+        if let Some(node) = h.query_all_by_label(label).next() {
+            node.click();
+            return;
+        }
+        h.run_steps(1);
+    }
+    panic!("{label} never showed");
 }
