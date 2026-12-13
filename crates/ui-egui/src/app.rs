@@ -405,6 +405,8 @@ pub struct BananaApp {
     pub(crate) analysis: Option<(crate::ofx::AnalysisAsk, f32)>,
     /// A Bézier Masking's mask being tracked (its Start).
     pub(crate) mask_tracking: Option<crate::mask_tracking::MaskTracking>,
+    /// A tracker's points being followed (the Tracker effect's Track).
+    pub(crate) point_tracking: Option<crate::point_tracking::PointTracking>,
     /// Configure Mackie Control is open (this frame): the surfaces show
     /// their channel mapping.
     pub(crate) mackie_mapping_shown: bool,
@@ -809,6 +811,7 @@ impl BananaApp {
             screen_capture: Default::default(),
             analysis: None,
             mask_tracking: None,
+            point_tracking: None,
             surround_write: None,
             dvd_import: Default::default(),
             device_explorer: Default::default(),
@@ -3036,6 +3039,7 @@ impl BananaApp {
             crate::archive::status(self, ui);
             crate::multicam::status(self, ui);
             crate::stabilize_ui::status(self, ui);
+            crate::point_tracking::status(self, ui);
             crate::mask_tracking::status(self, ui);
             self.agents_status(ui);
             if let Some((msg, at, error)) = &self.status {
@@ -5120,6 +5124,7 @@ impl BananaApp {
         self.follow_automation();
         self.follow_surround_write();
         self.follow_motion_tracking();
+        self.follow_point_tracking();
         self.follow_mask_tracking();
         self.follow_motion_analysis();
         self.follow_event_length();

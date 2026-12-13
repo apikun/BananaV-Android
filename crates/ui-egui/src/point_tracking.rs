@@ -102,7 +102,9 @@ impl BananaApp {
                 .iter()
                 .find(|(n, _)| n == name)
                 .and_then(|(_, v)| match v {
-                    bv_ofx::Value::Num(v) if v.len() >= 2 => Some([v[0], 1.0 - v[1]]),
+                    bv_ofx::Value::Num(v) if v.len() >= 2 => {
+                        Some([v[0] as f32, 1.0 - v[1] as f32])
+                    }
                     _ => None,
                 })
         };
@@ -169,8 +171,7 @@ impl BananaApp {
             else {
                 return;
             };
-            for (point, anchor, at) in &anchors {
-                let _ = point;
+            for (_, anchor, at) in &anchors {
                 let a = fx
                     .params
                     .entry(anchor.clone())
@@ -231,20 +232,20 @@ impl BananaApp {
         let (Some(first), Some(last)) = (keys.first(), keys.last()) else {
             return;
         };
-        let (lo, hi) = (first.at, last.at);
+        let (lo, hi) = (first.0, last.0);
         let from = rate.frame_at(pt.from);
         let mut made: Vec<(String, Vec<PluginKey>)> = Vec::new();
-        for k in keys {
-            let n = rate.frame_at(k.at) - from;
-            if n % pt.interval != 0 && k.at != lo && k.at != hi {
+        for (at, points) in keys {
+            let n = rate.frame_at(*at) - from;
+            if n % pt.interval != 0 && *at != lo && *at != hi {
                 continue;
             }
             for (i, name) in pt.names.iter().enumerate() {
-                let Some(p) = k.points.get(i) else {
+                let Some(p) = points.get(i) else {
                     continue;
                 };
                 let key = PluginKey::new(
-                    k.at,
+                    *at,
                     PluginValue::Num(vec![f64::from(p[0]), 1.0 - f64::from(p[1])]),
                     KeyCurve::Linear,
                 );
