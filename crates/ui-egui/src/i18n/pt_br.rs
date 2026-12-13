@@ -16168,6 +16168,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Zoomed Apart", "Separados por zoom"),
     ("{0}, {1} {2}, {3} {4}", "{0}, {2} de {1} de {3} {4}"),
     ("{0}, {1} {2}, {3}, {4}", "{0}, {2} de {1} de {3}, {4}"),
+    (
+        "{}\nDouble-click: add to the selected events",
+        "{}\nDuplo clique: adiciona aos eventos selecionados",
+    ),
     ("{} % to the bottom color", "{} % para a cor inferior"),
     ("{} % to the top color", "{} % para a cor superior"),
     ("{} (32-bit)", "{} (32 bits)"),
@@ -16319,10 +16323,6 @@ Duplo clique: adiciona aos eventos selecionados",
     (
         "{}: {} dB (double-click: 0 dB)",
         "{}: {} dB (clique duplo: 0 dB)",
-    ),
-    (
-        "{}\nDouble-click: add to the selected events",
-        "{}\nDuplo clique: adiciona aos eventos selecionados",
     ),
     ("• {} (bypassed)", "• {} (desativado)"),
 ];

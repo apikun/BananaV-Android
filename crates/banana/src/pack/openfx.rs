@@ -151,60 +151,33 @@ pub fn tracker_draw(b: &mut B<'_>) -> Slot {
 
 // The color effects.
 
-fn five(f: Fx, prefix: &'static str, label: &'static str) -> Fx {
-    f.within(
-        Box::leak(format!("{prefix}Saturation").into_boxed_str()),
-        Box::leak(format!("{label} Saturation").into_boxed_str()),
-        1.0,
-        0.0,
-        4.0,
-    )
-    .within(
-        Box::leak(format!("{prefix}Contrast").into_boxed_str()),
-        Box::leak(format!("{label} Contrast").into_boxed_str()),
-        1.0,
-        0.0,
-        4.0,
-    )
-    .within(
-        Box::leak(format!("{prefix}Gamma").into_boxed_str()),
-        Box::leak(format!("{label} Gamma").into_boxed_str()),
-        1.0,
-        0.2,
-        5.0,
-    )
-    .num(
-        Box::leak(format!("{prefix}Gain").into_boxed_str()),
-        Box::leak(format!("{label} Gain").into_boxed_str()),
-        1.0,
-        0.0,
-        4.0,
-    )
-    .num(
-        Box::leak(format!("{prefix}Offset").into_boxed_str()),
-        Box::leak(format!("{label} Offset").into_boxed_str()),
-        0.0,
-        -1.0,
-        1.0,
-    )
-}
-
 pub fn color_correct() -> Fx {
     let f = fx(
         "ColorCorrect",
         "Color Correct",
         Group::Color,
         "OpenFX's color correct: saturation, contrast, gamma, gain and offset for the whole picture, and again each for the shadows, the midtones and the highlights, weighed by where the light lies.",
-    );
-    let f = five(
-        five(
-            five(five(f, "m", "Master"), "s", "Shadows"),
-            "mid",
-            "Midtones",
-        ),
-        "h",
-        "Highlights",
-    );
+    )
+    .within("mSaturation", "Master Saturation", 1.0, 0.0, 4.0)
+    .within("mContrast", "Master Contrast", 1.0, 0.0, 4.0)
+    .within("mGamma", "Master Gamma", 1.0, 0.2, 5.0)
+    .num("mGain", "Master Gain", 1.0, 0.0, 4.0)
+    .num("mOffset", "Master Offset", 0.0, -1.0, 1.0)
+    .within("sSaturation", "Shadows Saturation", 1.0, 0.0, 4.0)
+    .within("sContrast", "Shadows Contrast", 1.0, 0.0, 4.0)
+    .within("sGamma", "Shadows Gamma", 1.0, 0.2, 5.0)
+    .num("sGain", "Shadows Gain", 1.0, 0.0, 4.0)
+    .num("sOffset", "Shadows Offset", 0.0, -1.0, 1.0)
+    .within("midSaturation", "Midtones Saturation", 1.0, 0.0, 4.0)
+    .within("midContrast", "Midtones Contrast", 1.0, 0.0, 4.0)
+    .within("midGamma", "Midtones Gamma", 1.0, 0.2, 5.0)
+    .num("midGain", "Midtones Gain", 1.0, 0.0, 4.0)
+    .num("midOffset", "Midtones Offset", 0.0, -1.0, 1.0)
+    .within("hSaturation", "Highlights Saturation", 1.0, 0.0, 4.0)
+    .within("hContrast", "Highlights Contrast", 1.0, 0.0, 4.0)
+    .within("hGamma", "Highlights Gamma", 1.0, 0.2, 5.0)
+    .num("hGain", "Highlights Gain", 1.0, 0.0, 4.0)
+    .num("hOffset", "Highlights Offset", 0.0, -1.0, 1.0);
     f.section("ranges", "Ranges", false)
         .within("shadowRange", "Shadows To", 9.0, 1.0, 50.0)
         .hint("The light below which the shadows' work fades out, as percents.")
@@ -1051,12 +1024,14 @@ pub fn retime() -> Fx {
 /// Every effect of this set, in the order they are listed.
 pub fn list() -> Vec<Fx> {
     let mut tracker = tracker();
-    for n in 0..4 {
-        tracker = tucked(tracker.point(
-            Box::leak(format!("anchor{}", n + 1).into_boxed_str()),
-            Box::leak(format!("Anchor {}", n + 1).into_boxed_str()),
-            [[0.4, 0.55], [0.6, 0.55], [0.4, 0.45], [0.6, 0.45]][n],
-        ));
+    let anchors = [
+        ("anchor1", "Anchor 1", [0.4, 0.55]),
+        ("anchor2", "Anchor 2", [0.6, 0.55]),
+        ("anchor3", "Anchor 3", [0.4, 0.45]),
+        ("anchor4", "Anchor 4", [0.6, 0.45]),
+    ];
+    for (name, label, at) in anchors {
+        tracker = tucked(tracker.point(name, label, at));
     }
     tracker = tracker
         .draw(tracker_draw)

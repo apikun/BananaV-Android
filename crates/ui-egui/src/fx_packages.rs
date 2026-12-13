@@ -796,13 +796,13 @@ mod tests {
         h.state_mut().open_clip_window("fx");
         h.run_steps(4);
         h.get_by_label("Plug-In Chain…").click();
-        h.run_steps(4);
+        h.run_steps(6);
         h.get_by_label("Filter Packages").click();
-        h.run_steps(2);
+        h.run_steps(4);
         h.get_by_label("Warm look").click();
-        h.run_steps(2);
+        h.run_steps(3);
         h.get_by_label("Replace").click();
-        h.run_steps(2);
+        h.run_steps(3);
         h.get_by_label("OK").click();
         h.run_steps(3);
         assert_eq!(h.state().project().clip(other).unwrap().effects, chain);
