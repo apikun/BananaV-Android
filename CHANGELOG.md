@@ -25,7 +25,7 @@
     adaptation), **Log2Lin** and **PLogLin** (film log either way),
     **Quantize (OpenFX)** (levels with a checker's or a scatter's
     dither).
-  - **Keying** (a folder of its own): **Chroma Keyer** (the key color's
+  - **Keying** (in the Color folder): **Chroma Keyer** (the key color's
     own axis in Y'PbPr, acceptance and suppression angles, the screen's
     color taken back off what stays), **Keyer** (by light, color,
     screen, saturation, least or greatest, with a despill of its own),

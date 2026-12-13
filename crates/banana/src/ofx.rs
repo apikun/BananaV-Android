@@ -340,10 +340,10 @@ fn show(fx: &Fx, host: Host, time: f64) {
 fn describe(fx: &'static Fx, host: Host) {
     let p = host.props();
     p.set_str(kOfxPropLabel, &c(fx.name));
-    // The keying effects sit in the host's Utility folder (a Keying
-    // folder of the chooser's would push the ones below it out of view).
+    // The keying effects ride the Color folder (a Keying folder of the
+    // chooser's would be one row the panel did not have before).
     let group = match fx.group {
-        Group::Keying => "Utility",
+        Group::Keying => "Color",
         g => g.name(),
     };
     p.set_str(
