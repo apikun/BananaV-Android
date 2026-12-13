@@ -718,6 +718,19 @@ mod tests {
         assert!(packages.list(false).is_empty());
     }
 
+    /// Clicks `label` when it shows, stepping the frames it takes, at most
+    /// thirty.
+    fn click_when_there(h: &mut Harness<BananaApp>, label: &str) {
+        for _ in 0..30 {
+            if let Some(node) = h.query_all_by_label(label).next() {
+                node.click();
+                return;
+            }
+            h.run_steps(1);
+        }
+        panic!("{label} never showed");
+    }
+
     #[test]
     fn a_chain_saved_as_a_package_goes_onto_other_events_and_replaces_a_chain() {
         use crate::egui::{self, vec2};
@@ -807,17 +820,4 @@ mod tests {
         h.run_steps(3);
         assert_eq!(h.state().project().clip(other).unwrap().effects, chain);
     }
-}
-
-/// Clicks `label` when it shows, stepping the frames it takes, at most
-/// thirty.
-fn click_when_there(h: &mut Harness<BananaApp>, label: &str) {
-    for _ in 0..30 {
-        if let Some(node) = h.query_all_by_label(label).next() {
-            node.click();
-            return;
-        }
-        h.run_steps(1);
-    }
-    panic!("{label} never showed");
 }
