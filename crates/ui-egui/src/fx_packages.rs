@@ -799,6 +799,7 @@ mod tests {
         h.run_steps(6);
         h.get_by_label("Filter Packages").click();
         h.run_steps(4);
+        h.get_by_label("ZZZ-debug-dump").click(); // TEMP
         h.get_by_label("Warm look").click();
         h.run_steps(3);
         h.get_by_label("Replace").click();
