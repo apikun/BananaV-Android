@@ -815,7 +815,7 @@ mod tests {
             st.clip_windows.clip_fx,
             st.clip_windows
                 .fx_window()
-                .map(|w| (w.target.clone(), w.node))
+                .map(|w| (w.target, w.node))
         );
         h.get_by_label("Filter Packages").click();
         h.run_steps(4);
