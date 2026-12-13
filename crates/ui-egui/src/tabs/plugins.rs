@@ -266,7 +266,7 @@ fn add_ons_section(ui: &mut egui::Ui, app: &mut BananaApp) {
     const FOLDER: &str = "Add-ons folder\u{2026}";
     const TITLE: &str = "Folder with add-on packages";
     const LINE: &str = "Packages of these folders are listed above; a package file dropped in appears with Look Again.";
-    let folders = crate::fx_packages::folders_shown(&app.settings.fx_add_on_folders);
+    let folders = crate::fx_packages::FxPackages::folders_shown(&app.settings.fx_add_on_folders);
     if !folders.is_empty() {
         ui.label(RichText::new(tr(LINE)).color(theme::text_dim()));
         for f in &folders {
