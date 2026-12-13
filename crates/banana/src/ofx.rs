@@ -15,7 +15,7 @@ use bv_ofx_sys::names::*;
 use bv_ofx_sys::*;
 
 use crate::cpu::{Picture, run};
-use crate::fx::{Frame, Fx, Kind, POINTS, Param, Shape, V, common};
+use crate::fx::{Frame, Fx, Group, Kind, POINTS, Param, Shape, V, common};
 use crate::overlay;
 
 /// The name BananaV gives the binary the pack is built into.
@@ -340,9 +340,15 @@ fn show(fx: &Fx, host: Host, time: f64) {
 fn describe(fx: &'static Fx, host: Host) {
     let p = host.props();
     p.set_str(kOfxPropLabel, &c(fx.name));
+    // The keying effects sit in the host's Utility folder (a Keying
+    // folder of the chooser's would push the ones below it out of view).
+    let group = match fx.group {
+        Group::Keying => "Utility",
+        g => g.name(),
+    };
     p.set_str(
         kOfxImageEffectPluginPropGrouping,
-        &c(&format!("{GROUPING}/{}", fx.group.name())),
+        &c(&format!("{GROUPING}/{group}")),
     );
     p.set_str(kOfxPropPluginDescription, &c(fx.about));
     let contexts: &[&CStr] = match fx.kind {

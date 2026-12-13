@@ -12,7 +12,6 @@ use crate::graph::{Data, Graph, Kernel, Params, Pass, ROWS, Slot};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Group {
     Color,
-    Keying,
     Blur,
     Distort,
     Light,
@@ -22,6 +21,7 @@ pub enum Group {
     Dissolves,
     Wipes,
     Motion,
+    Keying,
 }
 
 impl Group {
@@ -29,7 +29,6 @@ impl Group {
     pub fn name(self) -> &'static str {
         match self {
             Group::Color => "Color",
-            Group::Keying => "Keying",
             Group::Blur => "Blur & Sharpen",
             Group::Distort => "Distort",
             Group::Light => "Light",
@@ -39,6 +38,7 @@ impl Group {
             Group::Dissolves => "Dissolves",
             Group::Wipes => "Wipes",
             Group::Motion => "Motion",
+            Group::Keying => "Keying",
         }
     }
 }
