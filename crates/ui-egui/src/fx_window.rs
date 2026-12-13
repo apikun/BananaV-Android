@@ -3001,7 +3001,6 @@ impl Chooser {
 
     /// Shows the chooser; `vst` are the VST 3 effects found (offered on
     /// audio chains).
-
     pub fn show(
         &mut self,
         ctx: &egui::Context,
