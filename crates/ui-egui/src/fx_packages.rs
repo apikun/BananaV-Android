@@ -810,9 +810,17 @@ mod tests {
         h.state_mut().open_clip_window("fx");
         h.run_steps(4);
         // The chooser takes a frame or two to lay its folders out, with
-        // the pack this big: each pick waits for its row.
+        // the pack this big: each pick waits for its row, and the
+        // folder's click again if the first one landed while the window
+        // was still settling.
         click_when_there(&mut h, "Plug-In Chain…");
-        click_when_there(&mut h, "Filter Packages");
+        for _ in 0..10 {
+            click_when_there(&mut h, "Filter Packages");
+            h.run_steps(3);
+            if h.query_all_by_label("Warm look").next().is_some() {
+                break;
+            }
+        }
         click_when_there(&mut h, "Warm look");
         h.run_steps(3);
         click_when_there(&mut h, "Replace");
