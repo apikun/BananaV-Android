@@ -25,8 +25,75 @@ fn plural(n: u64) -> Plural {
 }
 
 pub(super) const ENTRIES: &[(&str, &str)] = &[
+    (
+        "  call <tool> [<project>]         Runs a tool. --args <JSON> or --args-file <file>, --save [<file>].",
+        "  call <tool> [<project>]         Roda uma ferramenta. --args <JSON> ou --args-file <arquivo>, --save [<arquivo>].",
+    ),
+    (
+        "  effects                         The effects there are. --kind video|audio|transition|generator, --search <text>.",
+        "  effects                         Os efeitos que existem. --kind video|audio|transition|generator, --search <texto>.",
+    ),
+    (
+        "  frame <project> <file.png>      A frame as a picture. --at <s>, --width <pixels>, --overwrite.",
+        "  frame <project> <file.png>      Um quadro como imagem. --at <s>, --width <pixels>, --overwrite.",
+    ),
     ("  help, version", "  help, version"),
+    (
+        "  info <project>                  What a project has: settings, tracks, events, media.",
+        "  info <project>                  O que um projeto tem: configurações, trilhas, eventos, mídias.",
+    ),
+    (
+        "  mcp                             Serves the Model Context Protocol on the standard input and output.",
+        "  mcp                             Serve o Model Context Protocol na entrada e na saída padrão.",
+    ),
+    (
+        "  render <project> <file>         Renders it. --template <name>, --from <s>, --to <s>, --overwrite.",
+        "  render <project> <file>         Renderiza o projeto. --template <nome>, --from <s>, --to <s>, --overwrite.",
+    ),
+    (
+        "  run <script.json> [<project>]   Runs a JSON list of {\"tool\", \"arguments\"} in order. --save [<file>].",
+        "  run <script.json> [<project>]   Roda em ordem uma lista JSON de {\"tool\", \"arguments\"}. --save [<arquivo>].",
+    ),
+    (
+        "  templates                       The render templates.",
+        "  templates                       Os modelos de renderização.",
+    ),
+    (
+        "  tools                           Every tool and its arguments (JSON Schema).",
+        "  tools                           Todas as ferramentas e seus argumentos (JSON Schema).",
+    ),
     (" · frozen", " · congelado"),
+    (
+        "\"paths\" is a list of files.",
+        "\"paths\" é uma lista de arquivos.",
+    ),
+    (
+        "\"points\" is a list of {\"at\": seconds, \"value\": number}.",
+        "\"points\" é uma lista de {\"at\": segundos, \"value\": número}.",
+    ),
+    (
+        "\"side\" is \"in\" or \"out\", not \"{}\".",
+        "\"side\" é \"in\" ou \"out\", não \"{}\".",
+    ),
+    (
+        "\"transition\" is \"in\" or \"out\", not \"{}\".",
+        "\"transition\" é \"in\" ou \"out\", não \"{}\".",
+    ),
+    (
+        "\"{}\" has keyframes: give \"at\" (a keyframe there), or \"clear_keyframes\".",
+        "\"{}\" tem keyframes: dê \"at\" (um keyframe ali) ou \"clear_keyframes\".",
+    ),
+    (
+        "\"{}\" is set in its window, not here.",
+        "\"{}\" se ajusta na janela dele, não aqui.",
+    ),
+    (
+        "\"{}\" takes a number from 0 to 1.",
+        "\"{}\" recebe um número de 0 a 1.",
+    ),
+    ("\"{}\" takes a number.", "\"{}\" recebe um número."),
+    ("\"{}\" takes one of: {}.", "\"{}\" recebe um destes: {}."),
+    ("\"{}\" takes {}.", "\"{}\" recebe {}."),
     ("(Custom)", "(Personalizada)"),
     ("(Default)", "(Padrão)"),
     ("(differing values)", "(valores diferentes)"),
@@ -37,29 +104,89 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("(partial translation)", "(tradução parcial)"),
     ("(Untitled)", "(Sem título)"),
     ("+ Add Effect", "+ Adicionar efeito"),
+    (
+        "--live: on the project open in BananaV's window (Options › BananaV Mods › AI agents).",
+        "--live: no projeto aberto na janela do BananaV (Opções › Mods BananaV › Agentes de IA).",
+    ),
+    (
+        "--save needs a file: no project was opened.",
+        "--save precisa de um arquivo: nenhum projeto foi aberto.",
+    ),
     ("--width takes pixels: {}", "--width recebe pixels: {}"),
     ("-90 Degrees", "-90 graus"),
     ("-Inf.", "-Inf."),
+    (
+        "0 clamps at the value; higher bends toward it.",
+        "0 corta no valor; maior se curva até ele.",
+    ),
     ("0 Degree", "0 grau"),
     ("0 keeps the grain still.", "0 mantém o grão parado."),
     ("0: every shade.", "0: todos os tons."),
     ("0: one per second", "0: um por segundo"),
+    (
+        "0: the blinds turn together; higher, one after another.",
+        "0: as persianas viram juntas; mais alto, uma depois da outra.",
+    ),
+    (
+        "0: the same grain for every color; 1: each color its own.",
+        "0: o mesmo grão para todas as cores; 1: cada cor com o seu.",
+    ),
     ("0° (original)", "0° (original)"),
     ("1 Hz flange", "Flange de 1 Hz"),
+    (
+        "1 leaves the text's size as it is; more enlarges it, less shrinks it (about the anchor point).",
+        "1 mantém o tamanho do texto; mais o aumenta, menos o diminui (em torno do ponto de ancoragem).",
+    ),
+    (
+        "1.5:1 compression starting at -24 dB",
+        "Compressão de 1,5:1 a partir de -24 dB",
+    ),
     ("1.8 kHz", "1,8 kHz"),
+    (
+        "1.85:1 Academy aspect ratio",
+        "Taxa de proporção 1.85:1 Academy",
+    ),
     ("1/2 second delay", "Delay de 1/2 segundo"),
     ("10 bit scale", "Escala de 10 bits"),
+    (
+        "10 min Full HD at 30 fps ≈ {} GB",
+        "10 min em Full HD a 30 fps ≈ {} GB",
+    ),
+    (
+        "10 min stereo audio ≈ {} MB",
+        "10 min de áudio estéreo ≈ {} MB",
+    ),
+    (
+        "100 as real ones; more draws the picture smaller first.",
+        "100 como os de verdade; mais que isso desenha a imagem menor antes.",
+    ),
     ("100% Black and White", "100% preto e branco"),
     ("100% Inversion", "100% de inversão"),
     ("100% Mono Digidelay 1-16", "Delay digital 100% mono 1-16"),
+    (
+        "100% Mono Digidelay 1-16 Tripl.",
+        "Delay digital 100% mono 1-16 tercina",
+    ),
     ("105mm (23 elements)", "105 mm (23 elementos)"),
     ("105mm Prime Lens", "Lente principal 105 mm"),
+    (
+        "10:1 compression starting at -9 dB",
+        "Compressão de 10:1 a partir de -9 dB",
+    ),
     ("12 bit", "12 bits"),
     ("12 dB/oct.", "12 dB/oit."),
+    (
+        "15 dB notch centered at 1000 Hz",
+        "Corte de 15 dB centrado em 1000 Hz",
+    ),
     ("16 bit", "16 bits"),
     ("16 mm", "16 mm"),
     ("16-bit PCM", "PCM de 16 bits"),
     ("16:9", "16:9"),
+    (
+        "16:9 Widescreen TV aspect ratio",
+        "Taxa de proporção da TV: 16:9 Widescreen",
+    ),
     ("16th", "Semicolcheia"),
     ("16th Note", "Semicolcheia"),
     ("16th Note Triplet", "Tercina de semicolcheia"),
@@ -80,6 +207,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("24-bit PCM", "PCM de 24 bits"),
     ("25%", "25%"),
     ("25% Black and White", "25% preto e branco"),
+    (
+        "2:1 compression starting at -18 dB",
+        "Compressão de 2:1 a partir de -18 dB",
+    ),
+    (
+        "2:1 Compression starting at -18 dB",
+        "Compressão de 2:1 a partir de -18 dB",
+    ),
+    (
+        "2:1 compression starting at -18 dB (ACX)",
+        "Compressão de 2:1 a partir de -18 dB (ACX)",
+    ),
     ("2D Glow", "Brilho 2D"),
     ("2D Shadow", "Sombra 2D"),
     ("3-Band EQ", "Equalizador de 3 bandas"),
@@ -91,6 +230,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("32 bit float", "32 bits flutuante"),
     ("32-bit", "32 bits"),
     ("32-bit floating point", "Ponto flutuante de 32 bits"),
+    (
+        "32-bit floating point (full range)",
+        "Ponto flutuante 32 bits (faixa completa)",
+    ),
+    (
+        "32-bit floating point (video levels)",
+        "Ponto flutuante 32 bits (níveis de vídeo)",
+    ),
     ("32nd", "Fusa"),
     ("32nd Note", "Fusa"),
     ("32nd Note Triplet", "Tercina de fusa"),
@@ -98,8 +245,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("35mm (9 elements)", "35 mm (9 elementos)"),
     ("35mm Lens", "Lente 35 mm"),
     ("360 Output", "Saída 360°"),
+    (
+        "360° media imported: the project's 360 Output is on.",
+        "Mídia 360° importada: a Saída 360° do projeto está ligada.",
+    ),
     ("360° Video Stabilization", "Estabilização de vídeo 360°"),
     ("360° View", "Visualização 360°"),
+    (
+        "360° View: turn on 360 Output in Project Properties' Advanced tab first.",
+        "Visualização 360°: ligue antes a Saída 360° na aba Avançado das Propriedades do projeto.",
+    ),
+    (
+        "3:1 compression starting at -15 dB",
+        "Compressão de 3:1 a partir de -15 dB",
+    ),
     ("3D Blinds", "Persianas 3D"),
     ("3D Cascade", "Cascata 3D"),
     ("3D Effects", "Efeitos 3D"),
@@ -113,15 +272,27 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("440 Hz noise", "Ruído de 440 Hz"),
     ("45 Degrees", "45 graus"),
     ("4:3", "4:3"),
+    (
+        "4:3 Standard TV aspect ratio",
+        "Taxa de proporção da TV: 4:3 Standard",
+    ),
     ("5.1 Surround", "Surround 5.1"),
     ("50%", "50%"),
     ("50% Black and White", "50% preto e branco"),
     ("6 dB/oct.", "6 dB/oit."),
     ("60 Degrees Extreme", "60 graus extremo"),
+    (
+        "60 Hz hum notch using four stacked filters",
+        "Corte do zumbido de 60 Hz com quatro filtros empilhados",
+    ),
     ("60%", "60%"),
     ("60% Inversion", "60% de inversão"),
     ("64th Note", "Semifusa"),
     ("64th Note Triplet", "Tercina de semifusa"),
+    (
+        "6:1 compression starting at -12 dB",
+        "Compressão de 6:1 a partir de -12 dB",
+    ),
     ("7.2 kHz", "7,2 kHz"),
     ("7.5 IRE Setup", "Setup de 7,5 IRE"),
     ("7.5 IRE setup", "Configuração 7,5 IRE"),
@@ -145,20 +316,521 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("<EMPTY>", "<VAZIO>"),
     ("[Default]", "[Padrão]"),
     ("[Premiere Pro]", "[Premiere Pro]"),
-    ("\"{}\" takes a number.", "\"{}\" recebe um número."),
-    ("\"{}\" takes one of: {}.", "\"{}\" recebe um destes: {}."),
-    ("\"{}\" takes {}.", "\"{}\" recebe {}."),
     ("A", "A"),
+    (
+        "A 32-bit plug-in: it runs in BananaV's 32-bit bridge, a process of its own.",
+        "Um plug-in de 32 bits: roda na ponte de 32 bits do BananaV, um processo próprio.",
+    ),
+    (
+        "A band (or a circle) in focus and the rest out of it, as a miniature.",
+        "Uma faixa (ou um círculo) em foco e o resto fora, como uma miniatura.",
+    ),
+    (
+        "A band of light rolling over the screen.",
+        "Uma faixa de luz rolando pela tela.",
+    ),
+    (
+        "A beam of light between two places.",
+        "Um feixe de luz entre dois lugares.",
+    ),
+    (
+        "A bloom in two widths that washes over the pictures.",
+        "Um brilho em duas larguras que banha as imagens.",
+    ),
+    (
+        "A blow shakes one picture into the other.",
+        "Um golpe sacode uma imagem até virar a outra.",
+    ),
+    (
+        "A bolt between two places, with its branches.",
+        "Um raio entre dois lugares, com seus ramos.",
+    ),
+    (
+        "A box grows from a place.",
+        "Uma caixa cresce a partir de um lugar.",
+    ),
+    (
+        "A box's height, as percents of the frame's.",
+        "A altura de uma caixa, em porcentos da do quadro.",
+    ),
+    (
+        "A broken digital signal: torn bands, moved blocks, lost colors.",
+        "Um sinal digital quebrado: faixas rasgadas, blocos movidos, cores perdidas.",
+    ),
+    (
+        "A camera's noise in the dark: colored specks and blotches.",
+        "O ruído de uma câmera no escuro: pontinhos e manchas coloridas.",
+    ),
+    (
+        "A camera-like flash of light between the pictures.",
+        "Um clarão de luz, como o de uma câmera, entre as imagens.",
+    ),
+    (
+        "A catalog number has 13 digits.",
+        "O número de catálogo tem 13 dígitos.",
+    ),
+    (
+        "A CD track cannot overlap another, and a disc holds 99 tracks.",
+        "Uma faixa de CD não pode se sobrepor a outra, e um disco tem no máximo 99 faixas.",
+    ),
+    (
+        "A change to either event changes both.",
+        "Mudar um dos eventos muda os dois.",
+    ),
+    (
+        "A chorus, flanger or wide ensemble of three voices a side.",
+        "Um coro, flanger ou ensemble largo de três vozes por lado.",
+    ),
+    (
+        "A circle grows from a place.",
+        "Um círculo cresce a partir de um lugar.",
+    ),
+    (
+        "A circle opens from the middle onto the next picture.",
+        "Um círculo se abre do meio para a próxima imagem.",
+    ),
+    (
+        "A clip is measured for an event's or a media's effects.",
+        "Um clipe é medido para os efeitos de um evento ou de uma mídia.",
+    ),
+    (
+        "A clock hand sweeps around, clockwise or not, revealing the next picture.",
+        "Um ponteiro de relógio gira, no sentido horário ou não, revelando a próxima imagem.",
+    ),
+    (
+        "A clock hand sweeps around, revealing the next picture.",
+        "Um ponteiro de relógio gira e revela a próxima imagem.",
+    ),
+    (
+        "A color made transparent, so another picture shows behind (blue or green screens).",
+        "Uma cor tornada transparente, para outra imagem aparecer atrás (fundos azuis ou verdes).",
+    ),
+    (
+        "A color of the picture that should be gray: pick it with the eyedropper.",
+        "Uma cor da imagem que deveria ser cinza: escolha-a com o conta-gotas.",
+    ),
+    (
+        "a color: [r, g, b] from 0 to 1, or \"#rrggbb\"",
+        "uma cor: [r, g, b] de 0 a 1, ou \"#rrggbb\"",
+    ),
+    (
+        "A compressor and a volume maximizer for mastering, up to 5.1.",
+        "Um compressor e um maximizador de volume para masterização, até 5.1.",
+    ),
     ("A Corner", "Um canto"),
+    (
+        "A crossfade with a zoom, pixelation or blur that peaks halfway and resolves into the next picture.",
+        "Uma fusão com zoom, pixelização ou desfoque que chega ao máximo no meio e se resolve na próxima imagem.",
+    ),
+    (
+        "A crowd's camera flashes over the picture.",
+        "Os flashes das câmeras de uma multidão sobre a imagem.",
+    ),
+    (
+        "A diamond grows from a place.",
+        "Um losango cresce a partir de um lugar.",
+    ),
+    (
+        "A file already there is replaced only once the render has finished well.",
+        "Um arquivo que já existe só é substituído quando a renderização termina bem.",
+    ),
+    (
+        "A file of that name is there already: pick another.",
+        "Já existe um arquivo com esse nome: escolha outro.",
+    ),
+    (
+        "A film's, a genre's or a style's look, as strong as wanted.",
+        "O visual de um filme, de um gênero ou de um estilo, na intensidade desejada.",
+    ),
+    (
+        "A filter package has this name: OK replaces it.",
+        "Já existe um pacote de filtros com este nome: OK o substitui.",
+    ),
+    (
+        "A frequency response you draw, accurate down to the lows.",
+        "Uma resposta de frequência que você desenha, precisa até nos graves.",
+    ),
+    (
+        "A glow full of drifting smoke.",
+        "Um brilho cheio de fumaça à deriva.",
+    ),
+    (
+        "A glow in three widths, each with its own strength and color.",
+        "Um brilho em três larguras, cada uma com sua força e sua cor.",
+    ),
+    (
+        "A glow of one color near the light and another far from it.",
+        "Um brilho de uma cor perto da luz e de outra longe dela.",
+    ),
+    (
+        "A glow screened in by the highlights' brightness: the highlights soften.",
+        "Um brilho misturado pela claridade das luzes altas: as luzes altas suavizam.",
+    ),
+    (
+        "A glow that is strong at one place and fades toward another.",
+        "Um brilho forte em um lugar e que some em direção a outro.",
+    ),
+    (
+        "A glow whose colors go round the rainbow.",
+        "Um brilho cujas cores percorrem o arco-íris.",
+    ),
+    (
+        "A gradient between two places.",
+        "Um degradê entre dois lugares.",
+    ),
+    (
+        "A gradient of three colors between two places.",
+        "Um degradê de três cores entre dois lugares.",
+    ),
+    (
+        "A gradient round a place: round, a cone or a diamond.",
+        "Um degradê em volta de um lugar: redondo, em cone ou em losango.",
+    ),
+    (
+        "A halo of light around the bright parts.",
+        "Um halo de luz em volta das partes claras.",
+    ),
+    (
+        "A hand's, a blow's or a machine's shake, with motion blur.",
+        "O tremor de uma mão, de um golpe ou de uma máquina, com desfoque de movimento.",
+    ),
+    (
+        "A hard bevel at 0, a round one toward 1.",
+        "Um chanfro duro em 0, um arredondado perto de 1.",
+    ),
+    (
+        "A haze of the picture's own light over everything.",
+        "Uma bruma da própria luz da imagem sobre tudo.",
+    ),
+    (
+        "A heart grows from a place.",
+        "Um coração cresce a partir de um lugar.",
+    ),
     ("A Hint", "Uma pitada"),
+    (
+        "A home tape: bleeding colors, wavering lines, tracking noise.",
+        "Uma fita caseira: cores sangrando, linhas tremidas, ruído de tracking.",
+    ),
+    (
+        "A lamp's pool of light on the picture, and its beam in the air.",
+        "A poça de luz de uma lâmpada na imagem, e seu feixe no ar.",
+    ),
+    (
+        "A layout in the menu is cleared from it before it is deleted.",
+        "Um layout que está no menu precisa ser tirado dele antes de ser excluído.",
+    ),
+    (
+        "A lens flare sweeps across and the picture has changed.",
+        "Um reflexo de lente atravessa e a imagem já mudou.",
+    ),
+    (
+        "A lens flare that finds the picture's brightest light and follows it.",
+        "Um reflexo de lente que encontra a luz mais forte da imagem e a segue.",
+    ),
+    (
+        "A lens out of focus whose colors part at the rims.",
+        "Uma lente fora de foco cujas cores se separam nas beiradas.",
+    ),
+    (
+        "A lens out of focus: the highlights become the iris's shape.",
+        "Uma lente fora de foco: os realces viram a forma da íris.",
+    ),
+    (
+        "A lens pulls out of focus on one picture and in on the other.",
+        "Uma lente perde o foco em uma imagem e o ganha na outra.",
+    ),
+    (
+        "A light dimmer than this gives no flare.",
+        "Uma luz mais fraca que isto não dá reflexo.",
+    ),
+    (
+        "A light leak washes over the cut.",
+        "Um vazamento de luz banha o corte.",
+    ),
+    (
+        "A light that flickers: a tube failing, a flame, a pulse.",
+        "Uma luz que pisca: um tubo falhando, uma chama, um pulso.",
+    ),
+    (
+        "A light's flare: its star, halo, streak and ghosts.",
+        "O reflexo de uma luz: sua estrela, halo, risco e fantasmas.",
+    ),
     ("A Line", "Uma linha"),
+    (
+        "A line crosses the frame, straight or wavering.",
+        "Uma linha cruza o quadro, reta ou ondulante.",
+    ),
+    (
+        "A line each: begin a title with a space, part two columns with a tab, begin a comment with //; quotation marks keep spaces.",
+        "Uma linha cada: comece um título com um espaço, separe duas colunas com Tab, comece um comentário com //; aspas mantêm os espaços.",
+    ),
+    (
+        "A liquid folding into itself.",
+        "Um líquido que se dobra sobre si mesmo.",
+    ),
+    (
+        "A liquid folds the other picture in.",
+        "Um líquido dobra a outra imagem para dentro.",
+    ),
+    (
+        "A little noise, so that no bands show.",
+        "Um pouco de ruído, para que não apareçam faixas.",
+    ),
+    (
+        "A low-, band- or high-pass filter that can ring at its frequency.",
+        "Um filtro passa-baixas, passa-banda ou passa-altas que pode ressoar na sua frequência.",
+    ),
+    (
+        "A magnifying glass over the picture.",
+        "Uma lupa sobre a imagem.",
+    ),
+    (
+        "A mirror tube turned on the picture.",
+        "Um tubo de espelhos voltado para a imagem.",
+    ),
+    (
+        "A moon with its seas and craters, at any phase.",
+        "Uma lua com seus mares e crateras, em qualquer fase.",
+    ),
+    (
+        "A musical compressor with parallel mix, soft clip and side-chain filter.",
+        "Um compressor musical com mistura paralela, clip suave e filtro de side chain.",
+    ),
+    (
+        "A nested project's sound can't be edited in an audio editor.",
+        "O som de um projeto aninhado não pode ser editado num editor de áudio.",
+    ),
+    (
+        "A net of glowing nerves that pulses.",
+        "Uma rede de nervos brilhantes que pulsa.",
+    ),
+    (
+        "A new noise in every frame; unchecked, the same noise stays still.",
+        "Um ruído novo a cada quadro; desmarcado, o mesmo ruído fica parado.",
+    ),
+    (
+        "A new project with these settings, in Project Properties",
+        "Um projeto novo com estas configurações, nas Propriedades do projeto",
+    ),
+    (
+        "A pencil's strokes on grainy paper.",
+        "Traços de lápis em papel granulado.",
+    ),
+    (
+        "A picture compressed too much: its 8 × 8 blocks show.",
+        "Uma imagem comprimida demais: seus blocos de 8 × 8 aparecem.",
+    ),
+    (
+        "A picture flies in from a point in space, or out to it, turning on the way.",
+        "Uma imagem voa de um ponto no espaço, ou até ele, girando no caminho.",
+    ),
+    (
+        "A picture moves in a circling slide, in or out, growing or shrinking.",
+        "Uma imagem se move num deslizar circular, para dentro ou para fora, crescendo ou encolhendo.",
+    ),
+    (
+        "A picture tube's lines, dots, curve and glow.",
+        "As linhas, os pontos, a curva e o brilho de um tubo de imagem.",
+    ),
+    (
+        "A plain text file gives each line a title five seconds long, from the project's start. With times, each line holds the start, the end, the length and the text (tabs in a .txt file, commas in a .csv one), in the ruler's format.",
+        "Num arquivo de texto simples, cada linha vira um título de cinco segundos a partir do início do projeto. Com tempos, cada linha traz o início, o fim, a duração e o texto (separados por tabulação num .txt e por vírgula num .csv), no formato da régua.",
+    ),
+    (
+        "A plate, room or hall, with size, time and damping.",
+        "Uma placa, sala ou salão, com tamanho, tempo e amortecimento.",
+    ),
+    (
+        "A polygon grows from a place.",
+        "Um polígono cresce a partir de um lugar.",
+    ),
+    (
+        "A printer's dots in one ink, two inks or four.",
+        "Os pontos de uma impressora em uma, duas ou quatro tintas.",
+    ),
+    (
+        "A project can't be nested in itself",
+        "Um projeto não pode ser aninhado nele mesmo",
+    ),
+    (
+        "A quick chorus: one to three modulated copies of the sound.",
+        "Um coro rápido: de uma a três cópias moduladas do som.",
+    ),
+    (
+        "A quick compressor, up to a limiter.",
+        "Um compressor rápido, até um limitador.",
+    ),
+    (
+        "A quick distortion, from warm to mangled.",
+        "Uma distorção rápida, do quente ao triturado.",
+    ),
+    (
+        "A quick echo, fed back by a share of itself.",
+        "Um eco rápido, realimentado por uma parte de si mesmo.",
+    ),
     ("A quick flange or wah-wah.", "Um flange ou wah-wah rápido."),
+    (
+        "A quick reverb: a room, its size and how lively it is.",
+        "Uma reverb rápida: uma sala, o tamanho dela e quão viva ela é.",
+    ),
+    (
+        "A render is going on: wait for it (render_status) or cancel it (cancel_render).",
+        "Há uma renderização em andamento: espere por ela (render_status) ou cancele (cancel_render).",
+    ),
+    (
+        "A ring of water spreads; inside it is the other picture.",
+        "Um anel de água se espalha; dentro dele está a outra imagem.",
+    ),
+    (
+        "A room's reverberation: 19 spaces, early reflections and pre-delay.",
+        "A reverberação de um ambiente: 19 espaços, primeiras reflexões e pré-atraso.",
+    ),
+    (
+        "A rough wall lit from one side.",
+        "Uma parede áspera iluminada de um lado.",
+    ),
+    (
+        "A round area around each pixel; else a rectangle.",
+        "Uma área redonda em volta de cada pixel; senão, um retângulo.",
+    ),
+    (
+        "A sample of the picture, as it is before this effect: its size, and a mosaic of it under it.",
+        "Uma amostra da imagem, como ela é antes deste efeito: o tamanho dela, e um mosaico dela embaixo.",
+    ),
+    (
+        "A script is a JSON array of steps: [{\"tool\": \"…\", \"arguments\": {…}}, …]",
+        "Um script é uma lista JSON de passos: [{\"tool\": \"…\", \"arguments\": {…}}, …]",
+    ),
     ("A shadow behind the text.", "Uma sombra atrás do texto."),
+    (
+        "A shape grows from a point (or closes on it) onto the next picture, repeated in rows and columns if you like, with a border.",
+        "Uma forma cresce a partir de um ponto (ou se fecha nele) sobre a próxima imagem, repetida em linhas e colunas se quiser, com borda.",
+    ),
+    (
+        "A shape: ellipse, rectangle, polygon, star, heart, cross or ring.",
+        "Uma forma: elipse, retângulo, polígono, estrela, coração, cruz ou anel.",
+    ),
+    (
+        "A sharp picture with a soft, glowing one over it, as a filter on the lens.",
+        "Uma imagem nítida com outra suave e brilhante por cima, como um filtro na lente.",
+    ),
+    (
+        "A sky of clouds going away to the horizon.",
+        "Um céu de nuvens que se afasta até o horizonte.",
+    ),
     ("A slight, fast blur.", "Um desfoque leve e rápido."),
+    (
+        "A smooth Gaussian blur, as wide as you like.",
+        "Um desfoque gaussiano suave, tão largo quanto você quiser.",
+    ),
+    (
+        "A soft shadow under a picture with transparency.",
+        "Uma sombra suave sob uma imagem com transparência.",
+    ),
+    (
+        "A softer edge inside the mask, in percent.",
+        "Uma borda mais suave dentro da máscara, em porcentagem.",
+    ),
+    (
+        "A softer edge outside the mask, in percent.",
+        "Uma borda mais suave fora da máscara, em porcentagem.",
+    ),
+    (
+        "A spiral of colors that turns.",
+        "Uma espiral de cores que gira.",
+    ),
+    (
+        "A spiral winds in or out.",
+        "Uma espiral se enrola ou desenrola.",
+    ),
+    (
+        "A spotlight's beam: lower, tighter; higher, wider.",
+        "O feixe de um holofote: menor, mais fechado; maior, mais aberto.",
+    ),
+    (
+        "A star grows (or shrinks) onto the next picture: its arms, their length, rings of stars.",
+        "Uma estrela cresce (ou encolhe) sobre a próxima imagem: suas pontas, o comprimento delas, anéis de estrelas.",
+    ),
+    (
+        "A star grows from a place.",
+        "Uma estrela cresce a partir de um lugar.",
+    ),
+    (
+        "A steady tone for checking the sound levels.",
+        "Um tom constante para conferir os níveis de som.",
+    ),
+    (
+        "A storm's clouds winding round its eye.",
+        "As nuvens de uma tempestade girando em volta do olho.",
+    ),
+    (
+        "A subclip needs a part of its media at least a frame long.",
+        "Um subclipe precisa de uma parte da mídia de pelo menos um quadro.",
+    ),
+    (
+        "A sweeping flange, phaser or wah-wah.",
+        "Um flange, phaser ou wah-wah que varre as frequências.",
+    ),
+    (
+        "A television changes channel: snow, a jump, the other picture.",
+        "Uma televisão troca de canal: chuvisco, um salto, a outra imagem.",
+    ),
+    (
+        "A television with a bad aerial: snow, rolling, ghosts and hum.",
+        "Uma televisão com antena ruim: chuvisco, rolagem, fantasmas e zumbido.",
+    ),
+    (
+        "A tile's height, a part of the frame's height (unless Square).",
+        "A altura de um bloco, uma parte da altura do quadro (a menos que Quadrado).",
+    ),
+    (
+        "A tile's width, a part of the frame's width.",
+        "A largura de um ladrilho, uma parte da largura do quadro.",
+    ),
+    (
+        "A transition is taken away with set_transition and \"remove\".",
+        "Uma transição se tira com set_transition e \"remove\".",
+    ),
+    (
+        "A transition's effect is set with set_transition.",
+        "O efeito de uma transição se define com set_transition.",
+    ),
+    (
+        "A tremolo, or an auto-pan when the sides move apart.",
+        "Um tremolo, ou um auto-pan quando os lados se separam.",
+    ),
     ("A twist round a place.", "Uma torção em volta de um lugar."),
+    (
+        "A voice's chain in one: high-pass, gate, de-esser, compressor and tone.",
+        "A cadeia de uma voz numa só: passa-altas, portão, de-esser, compressor e tom.",
+    ),
+    (
+        "A VST 3 plug-in keeps no banks.",
+        "Um plug-in VST 3 não guarda bancos.",
+    ),
+    (
+        "A VST effect's parameters change over time through envelopes, not keyframes here.",
+        "Os parâmetros de um efeito VST mudam com o tempo por envelopes, não por keyframes aqui.",
+    ),
     ("A weight of the matrix.", "Um peso da matriz."),
+    (
+        "A whirlpool takes one picture and gives back the other.",
+        "Um redemoinho leva uma imagem e devolve a outra.",
+    ),
+    (
+        "A wide lens's bulge, or a pinch, over the whole picture.",
+        "O abaulado de uma grande-angular, ou um aperto, na imagem toda.",
+    ),
+    (
+        "A01. Music 1 (minimum flange, may echo)",
+        "A01. Música 1 (flange mínimo, pode ecoar)",
+    ),
     ("A02. Music 2", "A02. Música 2"),
     ("A03. Music 3 (less echo)", "A03. Música 3 (menos eco)"),
+    (
+        "A04. Music 4 (fast, good for bass)",
+        "A04. Música 4 (rápido, bom para graves)",
+    ),
     ("A05. Music 5", "A05. Música 5"),
     ("A06. Music 6", "A06. Música 6"),
     ("A07. Speech 1", "A07. Fala 1"),
@@ -167,13 +839,49 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("A10. Solo instruments 1", "A10. Instrumentos solo 1"),
     ("A11. Solo instruments 2", "A11. Instrumentos solo 2"),
     ("A12. Solo instruments 3", "A12. Instrumentos solo 3"),
+    (
+        "A13. Solo instruments 4 (less echo)",
+        "A13. Instrumentos solo 4 (menos eco)",
+    ),
     ("A14. Solo instruments 5", "A14. Instrumentos solo 5"),
     ("A15. Solo instruments 6", "A15. Instrumentos solo 6"),
+    (
+        "A16. Solo instruments 7 (fast)",
+        "A16. Instrumentos solo 7 (rápido)",
+    ),
+    (
+        "A17. Drums, unpitched (minimum echo)",
+        "A17. Bateria sem afinação (eco mínimo)",
+    ),
+    (
+        "A18. Drums (better for toms)",
+        "A18. Bateria (melhor para tons)",
+    ),
     ("A19. Drums (tiny echo)", "A19. Bateria (eco pequeno)"),
     ("AAC Audio", "Áudio AAC"),
+    (
+        "AAC audio in an MPEG-4 file (.m4a).",
+        "Áudio AAC em um arquivo MPEG-4 (.m4a).",
+    ),
+    (
+        "AAF Export - Use clip-based audio envelope",
+        "Exportação AAF - Usar envelope de áudio por clipe",
+    ),
+    (
+        "AAF Export - Use frame unit for audio",
+        "Exportação AAF - Usar unidade de quadro para o áudio",
+    ),
     ("Aberration Dissolve", "Dissolução com aberração"),
     ("About", "Sobre"),
     ("About BananaV", "Sobre o BananaV"),
+    (
+        "Above 0 punches out of the center, below 0 pinches toward it.",
+        "Acima de 0 infla a partir do centro, abaixo de 0 aperta em direção a ele.",
+    ),
+    (
+        "Above 1 lightens the middle tones, below 1 darkens them.",
+        "Acima de 1 clareia os tons médios, abaixo de 1 os escurece.",
+    ),
     ("Absolute (-23 LUFS)", "Absoluto (-23 LUFS)"),
     ("Absolute Frames", "Quadros absolutos"),
     ("Abstract", "Abstrato"),
@@ -183,6 +891,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Accuracy", "Precisão"),
     ("Accurate", "Precisa"),
     ("ACES color space:", "Espaço de cor ACES:"),
+    (
+        "ACES needs the 32-bit floating point (full range) pixel format.",
+        "O ACES precisa do formato de pixel ponto flutuante 32 bits (faixa completa).",
+    ),
     ("ACES version:", "Versão do ACES:"),
     ("Acoustic Guitar", "Violão"),
     ("Across Only", "Só na horizontal"),
@@ -191,8 +903,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Action safe area (%):", "Área segura de ação (%):"),
     ("Action:", "Ação:"),
     ("Activate", "Ativar"),
+    (
+        "Activate Automation Controls",
+        "Ativar controles de automação",
+    ),
     ("Activate metronome", "Ativar o metrônomo"),
     ("Active", "Ativo"),
+    (
+        "Active control devices:",
+        "Dispositivos de controle ativos:",
+    ),
     ("Active Media Information", "Informações da mídia ativa"),
     ("Active take indicator:", "Indicador da tomada ativa:"),
     ("Active Take Information", "Informação de tomada ativa"),
@@ -205,23 +925,59 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Add 50Hz Flicker", "Adicionar cintilação de 50Hz"),
     ("Add 60Hz Flicker", "Adicionar cintilação de 60Hz"),
     ("Add a band", "Adicionar uma banda"),
+    (
+        "Add a control surface in Options › Preferences › External Control & Automation.",
+        "Adicione uma superfície de controle em Opções › Preferências › Controle externo e automação.",
+    ),
     ("Add a plug-in", "Adicionar um plug-in"),
+    (
+        "Add a region to track",
+        "Adicionar uma região para rastrear",
+    ),
     ("Add Across Time", "Adicionar ao longo do tempo"),
     ("Add Across Tracks", "Adicionar em trilhas"),
+    (
+        "Add air (3 dB peak at 15 kHz)",
+        "Dar ar (pico de 3 dB em 15 kHz)",
+    ),
+    (
+        "Add air (boost above 16k by 6 dB)",
+        "Dar ar (reforço de 6 dB acima de 16k)",
+    ),
     ("Add as CD Track", "Adicionar como faixa de CD"),
     ("Add as Takes", "Adicionar como takes"),
+    (
+        "Add at Project Frame Rate",
+        "Adicionar na taxa de quadros do projeto",
+    ),
     ("Add at the cursor and edit", "Adicionar no cursor e editar"),
     ("Add Band Here", "Adicionar banda aqui"),
     ("Add Bézier Masking", "Adicionar Mascaramento Bézier"),
     ("Add Capture Sources", "Adicionar fontes de captura"),
     ("Add Celluloid Flicker", "Adicionar cintilação de celulóide"),
     ("Add Channels", "Somar canais"),
+    (
+        "Add Channels (0 dB Center)",
+        "Somar canais (centro em 0 dB)",
+    ),
     ("Add Condition", "Adicionar condição"),
     ("Add Event", "Adicionar evento"),
     ("Add Folder…", "Adicionar pasta…"),
     ("Add Keyframe", "Adicionar quadro-chave"),
     ("Add Media", "Adicionar mídia"),
+    (
+        "Add Media from Cursor",
+        "Adicionar mídia a partir do cursor",
+    ),
     ("Add Media up to Cursor", "Adicionar mídia até o cursor"),
+    (
+        "Add Missing Stream for Selected Event",
+        "Adicionar fluxo ausente ao evento selecionado",
+    ),
+    (
+        "Add Missing Stream to Selected Event",
+        "Adicionar fluxo perdido para o evento selecionado",
+    ),
     ("Add Motion Blur", "Adicionar desfoque de movimento"),
     ("Add New Bus", "Adicionar novo barramento"),
     ("Add new note", "Adicionar nova nota"),
@@ -235,32 +991,160 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Add to hue", "Somar à matiz"),
     ("Add to Project", "Adicionar ao projeto"),
     ("Add to Project Media", "Adicionar à Mídia do projeto"),
+    (
+        "Add to the selected events",
+        "Adicionar aos eventos selecionados",
+    ),
+    (
+        "Add to the selected events and edit",
+        "Adicionar aos eventos selecionados e editar",
+    ),
     ("Add to Timeline", "Adicionar à timeline"),
+    (
+        "Add to Timeline from Cursor",
+        "Adicionar à timeline a partir do cursor",
+    ),
+    (
+        "Add to Timeline up to Cursor",
+        "Adicionar à timeline até o cursor",
+    ),
+    (
+        "Added to each channel: 1 adds white.",
+        "Somado a cada canal: 1 soma branco.",
+    ),
+    (
+        "Added to every channel: lighter to the right (1, white), darker to the left (−1, black).",
+        "Somado a todos os canais: mais claro à direita (1, branco), mais escuro à esquerda (−1, preto).",
+    ),
     ("Added to the channel.", "Somado ao canal."),
+    (
+        "Added to the noise: below 0 toward Color 1, above toward Color 2.",
+        "Somado ao ruído: abaixo de 0 em direção à Cor 1, acima em direção à Cor 2.",
+    ),
     ("Addition", "Adição"),
     ("Additional Rotation", "Rotação adicional"),
     ("Additional Translation", "Deslocamento adicional"),
     ("Additional Zoom", "Zoom adicional"),
     ("Additive Dissolve", "Dissolver aditivo"),
     ("Additive dissolve", "Dissolução aditiva"),
+    (
+        "Adds a point after the others, in the chosen one's color.",
+        "Adiciona um ponto depois dos outros, na cor do escolhido.",
+    ),
+    (
+        "Adds an offset to the position.",
+        "Adiciona um ajuste à posição.",
+    ),
+    (
+        "Adds an offset to the rotation. The Rotation (angle) parameter can be used to straighten the horizon.",
+        "Adiciona um ajuste à rotação. A rotação (ângulo) pode ser usada para endireitar o horizonte.",
+    ),
+    (
+        "Adds an offset to the zoom. You can zoom in to avoid black border or focus on the center of the image.",
+        "Adiciona um ajuste ao zoom. Você pode ampliar para evitar margens pretas ou destacar o centro da imagem.",
+    ),
+    (
+        "Adds blue where Type says (below 0, takes it away: yellow).",
+        "Adiciona azul onde o Tipo indica (abaixo de 0, tira o azul: amarelo).",
+    ),
+    (
+        "Adds colors to the dark, middle and light parts of the picture and changes its saturation and light.",
+        "Adiciona cores às partes escuras, aos tons médios e às partes claras da imagem e muda sua saturação e sua luz.",
+    ),
+    (
+        "Adds green where Type says (below 0, takes it away: magenta).",
+        "Adiciona verde onde o Tipo indica (abaixo de 0, tira o verde: magenta).",
+    ),
+    (
+        "Adds random noise to the picture, gray or colored, still or new in every frame: film grain, or a screen with no signal.",
+        "Adiciona ruído aleatório à imagem, cinza ou colorido, parado ou novo a cada quadro: granulação de filme, ou uma tela sem sinal.",
+    ),
+    (
+        "Adds red where Type says (below 0, takes it away: cyan).",
+        "Adiciona vermelho onde o Tipo indica (abaixo de 0, tira o vermelho: ciano).",
+    ),
+    (
+        "Adds the credits of a text file (.txt) after these, or puts them in place of the sample ones.",
+        "Acrescenta os créditos de um arquivo de texto (.txt) depois destes, ou os põe no lugar dos de exemplo.",
+    ),
+    (
+        "Adds to the brightness of what the limits pick, in 8-bit steps.",
+        "Soma ao brilho do que os limites escolhem, em passos de 8 bits.",
+    ),
+    (
+        "Adds to the picture's brightness, in 8-bit steps.",
+        "Soma ao brilho da imagem, em passos de 8 bits.",
+    ),
     ("Adjust Event Length", "Ajustar a duração do evento"),
+    (
+        "Adjust Event Length works on an event's effect.",
+        "Ajustar a duração do evento funciona no efeito de um evento.",
+    ),
+    (
+        "Adjust levels from studio RGB to computer RGB",
+        "Ajustar níveis de RGB de estúdio para RGB de computador",
+    ),
+    (
+        "Adjust Size and Quality for Optimal Playback",
+        "Ajustar tamanho e qualidade para reprodução ideal",
+    ),
+    (
+        "Adjust source media to better match project or render settings",
+        "Ajustar a mídia de origem às configurações do projeto ou da renderização",
+    ),
+    (
+        "Adjust the center in case your lens is off-centered.",
+        "Ajuste o centro caso sua lente esteja descentralizada.",
+    ),
     ("Adjustment Event", "Evento de ajuste"),
     ("Adjustment Track", "Trilha de ajuste"),
     ("Adjustment {}", "Ajuste {}"),
     ("Advanced", "Avançado"),
+    (
+        "Advanced Save: folder for the project and media",
+        "Salvamento avançado: pasta do projeto e da mídia",
+    ),
     ("Advanced Save…", "Salvamento avançado…"),
     ("Advanced Settings…", "Configurações avançadas…"),
+    (
+        "Advanced Sync Preferences",
+        "Preferências avançadas de sincronização",
+    ),
     ("Advanced…", "Avançado…"),
     ("Affect frequencies above", "Afetar frequências acima de"),
     ("Affected Tracks", "Trilhas afetadas"),
+    (
+        "Affected Tracks, Bus Tracks, Markers, and Regions",
+        "Trilhas afetadas, trilhas de barramento, marcadores e regiões",
+    ),
     ("After", "Depois"),
     ("After Cut", "Depois do corte"),
     ("Age", "Idade"),
+    (
+        "Aged tones of an old photograph.",
+        "Tons envelhecidos de fotografia antiga.",
+    ),
     ("Aggressive Bassdrum", "Bumbo agressivo"),
     ("Ahead", "À frente"),
     ("AI agent", "Agente de IA"),
     ("AI agents (MCP)", "Agentes de IA (MCP)"),
+    (
+        "AI agents edit the open project through the Model Context Protocol: their program starts \"bananav mcp --live\". Only programs on this computer connect; saving, rendering and opening another project wait for your yes, and every edit is an undo step.",
+        "Agentes de IA editam o projeto aberto pelo Model Context Protocol: o programa deles inicia \"bananav mcp --live\". Só programas deste computador se conectam; salvar, renderizar e abrir outro projeto esperam o seu sim, e cada edição é um passo de desfazer.",
+    ),
+    (
+        "AI agents were turned off in BananaV.",
+        "Os agentes de IA foram desligados no BananaV.",
+    ),
+    (
+        "AI Assistant (Early Access)",
+        "Assistente de IA (acesso antecipado)",
+    ),
     ("AI Auto Reframe", "IA Reenquadramento automático"),
+    (
+        "AI Auto Reframe from {} to {}",
+        "Reenquadramento automático por IA de {} para {}",
+    ),
     ("AI Dehaze", "Remoção de névoa por IA"),
     ("AI Dehaze.", "Remoção de névoa por IA."),
     ("AI Sharpen", "Ajuste de nitidez por IA"),
@@ -272,38 +1156,186 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Alignment:", "Alinhamento:"),
     ("All", "Todos"),
     ("All at Once", "Tudo de uma vez"),
+    (
+        "All bands use the same global band model",
+        "Todas as bandas usam o mesmo modelo global",
+    ),
+    (
+        "All edits were undone (Redo brings them back).",
+        "Todas as edições foram desfeitas (Refazer as traz de volta).",
+    ),
     ("All fields", "Todos os campos"),
     ("All Files", "Todos os arquivos"),
     ("All Media", "Toda a mídia"),
     ("All Media Files", "Todos os arquivos de mídia"),
     ("All Over", "Por toda parte"),
     ("All Plug-ins", "Todos os plug-ins"),
+    (
+        "All plug-ins; the magnifier searches them",
+        "Todos os plug-ins; a lupa pesquisa entre eles",
+    ),
+    (
+        "All Project and Media Files",
+        "Todos os arquivos de projeto e de mídia",
+    ),
+    (
+        "All project media is in use.",
+        "Toda a mídia do projeto está em uso.",
+    ),
+    (
+        "All results of the analysis are discarded.",
+        "Todos os resultados da análise são descartados.",
+    ),
     ("All tangents", "Todas as tangentes"),
     ("All the conditions", "Todas as condições"),
+    (
+        "All tracks, markers and regions after the cursor move to the right.",
+        "Todas as trilhas, marcadores e regiões após o cursor andam para a direita.",
+    ),
+    (
+        "All Tracks, Markers, and Regions",
+        "Todas as trilhas, marcadores e regiões",
+    ),
     ("Allow", "Permitir"),
+    (
+        "Allow Ctrl+drag cursor style scrub over events",
+        "Permitir arrastar com Ctrl para percorrer no estilo cursor sobre eventos",
+    ),
+    (
+        "Allow edit cursor to be dragged",
+        "Permitir arrastar o cursor de edição",
+    ),
+    (
+        "Allow floating windows to dock (hold Ctrl to override)",
+        "Permitir que janelas flutuantes se encaixem (segure Ctrl para inverter)",
+    ),
+    (
+        "Allow pulldown removal when opening 24p DV",
+        "Permitir remover o pulldown ao abrir DV 24p",
+    ),
+    (
+        "Allow Wave renders up to 4 GB",
+        "Permitir renderizações Wave de até 4 GB",
+    ),
     ("Along", "Ao longo"),
     ("Along a Line", "Ao longo de uma linha"),
     ("Along One Way", "Ao longo de um sentido"),
+    (
+        "Along ridges and veins, as ice cracking.",
+        "Por sulcos e veios, como gelo rachando.",
+    ),
     ("Alpha", "Alfa"),
     ("Alpha as Grayscale", "Alfa em escala de cinza"),
+    (
+        "Alpha channel scales RGB channels",
+        "Alfa escala os canais RGB",
+    ),
     ("Alpha channel weighting", "Ponderação: canal alfa"),
     ("Alpha channel:", "Canal alfa:"),
     ("Alpha From", "Alfa de"),
     ("Alpha Output", "Canal alfa"),
+    (
+        "Alpha Scaled Displacement",
+        "Deslocamento escalado pelo alfa",
+    ),
     ("Alpha to Gray", "Alfa em cinza"),
     ("Alpha:", "Alfa:"),
+    (
+        "Also list the formats this computer has no encoder for.",
+        "Listar também os formatos para os quais este computador não tem codificador.",
+    ),
+    (
+        "Alt+D, then D/A/C/S/T or 0–9",
+        "Alt+D, depois D/A/C/S/T ou 0–9",
+    ),
     ("Alternate", "Alternados"),
     ("Always ask", "Sempre perguntar"),
+    (
+        "Always draw marker lines",
+        "Sempre desenhar as linhas dos marcadores",
+    ),
+    (
+        "Always show Welcome Screen when program starts",
+        "Sempre mostrar a tela de boas-vindas ao iniciar o programa",
+    ),
     ("Amber Lines", "Linhas âmbar"),
     ("Amber Terminal", "Terminal âmbar"),
     ("Ambience", "Ambiência"),
+    (
+        "Ambient Bright Yellow Spotlight",
+        "Foco amarelo ambiente brilhante",
+    ),
     ("Ambient Red Spotlight", "Foco vermelho ambiente"),
     ("Amount", "Quantidade"),
     ("Amount (x:1)", "Quantidade (x:1)"),
     ("Amount of correction", "Quantidade de correção"),
+    (
+        "Amount of time to insert at the cursor:",
+        "Quantidade de tempo a inserir no cursor:",
+    ),
     ("Amount:", "Quantidade:"),
     ("Amplitude", "Amplitude"),
     ("Amplitude Modulation", "Modulação de amplitude"),
+    (
+        "An AI agent asks to open {} in place of this project.",
+        "Um agente de IA pede para abrir {} no lugar deste projeto.",
+    ),
+    (
+        "An AI agent asks to render the project to {}.",
+        "Um agente de IA pede para renderizar o projeto em {}.",
+    ),
+    (
+        "An AI agent asks to save the project.",
+        "Um agente de IA pede para salvar o projeto.",
+    ),
+    (
+        "An AI agent asks to start a new project in place of this one.",
+        "Um agente de IA pede para começar um projeto novo no lugar deste.",
+    ),
+    (
+        "An AI agent asks to write {}.",
+        "Um agente de IA pede para gravar {}.",
+    ),
+    (
+        "An area must move less than this (a percentage of the frame's width a frame) to be blurred.",
+        "Uma área precisa se mover menos que isto (uma porcentagem da largura do quadro por quadro) para ser desfocada.",
+    ),
+    (
+        "An area must move more than this (a percentage of the frame's width a frame) to be blurred.",
+        "Uma área precisa se mover mais que isto (uma porcentagem da largura do quadro por quadro) para ser desfocada.",
+    ),
+    (
+        "An audio effect from a VST 3 plug-in.",
+        "Um efeito de áudio de um plug-in VST 3.",
+    ),
+    (
+        "An echo, or many fading away, its time in seconds or in notes of the tempo.",
+        "Um eco, ou vários sumindo aos poucos, com o tempo em segundos ou em notas do andamento.",
+    ),
+    (
+        "An edge sweeps across the picture at any angle, revealing the next one; feather it for a softer change.",
+        "Uma beirada varre a imagem em qualquer ângulo, revelando a próxima; suavize-a para uma troca mais leve.",
+    ),
+    (
+        "An edge sweeps across the picture, revealing the next one.",
+        "Uma borda varre a imagem e revela a próxima.",
+    ),
+    (
+        "An effect from an OFX plug-in.",
+        "Um efeito de um plug-in OFX.",
+    ),
+    (
+        "An index goes inside a CD track, after its start (99 at most).",
+        "Um índice fica dentro de uma faixa de CD, depois do início dela (no máximo 99).",
+    ),
+    (
+        "An old tube camera's: light that blooms with a dark rim round it.",
+        "O de uma antiga câmera de tubo: luz que se espalha com uma beirada escura em volta.",
+    ),
+    (
+        "An OpenTimelineIO bundle is still being packed or unpacked.",
+        "Um pacote OpenTimelineIO ainda está sendo empacotado ou desempacotado.",
+    ),
     ("Analog", "Analógico"),
     ("Analog Dual Delay", "Delay duplo analógico"),
     ("Analog Feedback", "Realimentação analógica"),
@@ -316,9 +1348,29 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Analog MonoDelay 343ms", "Delay mono analógico 343 ms"),
     ("Analog MonoDelay 433ms", "Delay mono analógico 433 ms"),
     ("Analog PingPong 1-16", "Pingue-pongue analógico 1-16"),
+    (
+        "Analog PingPong 1-16 Dot.",
+        "Pingue-pongue analógico 1-16 pontuada",
+    ),
     ("Analog PingPong 1-2", "Pingue-pongue analógico 1-2"),
     ("Analog PingPong 1-4", "Pingue-pongue analógico 1-4"),
+    (
+        "Analog PingPong 1-4 Dot.",
+        "Pingue-pongue analógico 1-4 pontuada",
+    ),
+    (
+        "Analog PingPong 1-4 Tripl.",
+        "Pingue-pongue analógico 1-4 tercina",
+    ),
     ("Analog PingPong 1-8", "Pingue-pongue analógico 1-8"),
+    (
+        "Analog PingPong 1-8 Dot.",
+        "Pingue-pongue analógico 1-8 pontuada",
+    ),
+    (
+        "Analog PingPong 1-8 Tripl.",
+        "Pingue-pongue analógico 1-8 tercina",
+    ),
     ("Analog PingPong 120ms", "Pingue-pongue analógico 120 ms"),
     ("Analog PingPong 134ms", "Pingue-pongue analógico 134 ms"),
     ("Analog PingPong 644ms", "Pingue-pongue analógico 644 ms"),
@@ -344,8 +1396,28 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Angle:", "Ângulo:"),
     ("Animal Eyes", "Olhos de animal"),
     ("Animate", "Animar"),
+    (
+        "Animate the effect: its keyframe controller opens",
+        "Anima o efeito: abre o controlador de quadros-chave",
+    ),
+    (
+        "Animate the framing with keyframes (on), or keep the framing at the cursor all along (off)",
+        "Anima o enquadramento com quadros-chave (ligado) ou mantém o enquadramento do cursor o tempo todo (desligado)",
+    ),
+    (
+        "Animated: changes set keyframes. Click to stop animating.",
+        "Animado: as mudanças criam quadros-chave. Clique para parar de animar.",
+    ),
+    (
+        "Animated: edits the keyframe at the cursor.",
+        "Animado: edita o quadro-chave no cursor.",
+    ),
     ("Animation", "Animação"),
     ("Anime", "Anime"),
+    (
+        "Another number places the portals elsewhere.",
+        "Outro número coloca os portais em outros lugares.",
+    ),
     ("Anti alias", "Antisserrilhado"),
     ("Anti-DTMF talk-off", "Anti-DTMF (talk-off)"),
     ("Anti-DTMF Talkoff", "Anti-DTMF (talk-off)"),
@@ -356,10 +1428,42 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Apocalypse", "Apocalipse"),
     ("Apple Log to Linear", "Apple Log para linear"),
     ("Apple Log to REC.709", "Apple Log para REC.709"),
+    (
+        "Apple ProRes in QuickTime: an editing codec of constant quality. BananaV's own encoder.",
+        "Apple ProRes em QuickTime: um codec de edição de qualidade constante. Codificador próprio do BananaV.",
+    ),
     ("Apply", "Aplicar"),
+    (
+        "Apply an anti-alias filter during pitch shift",
+        "Aplicar um filtro anti-alias ao mudar o tom",
+    ),
+    (
+        "Apply Blue Light Artifact Fix",
+        "Aplicar correção de artefatos de luz azul",
+    ),
+    (
+        "Apply deinterlace filter",
+        "Aplicar filtro de desentrelaçamento",
+    ),
+    (
+        "Apply Non-Real-Time Event FX",
+        "Aplicar FX de evento em tempo não real",
+    ),
+    (
+        "Apply Non-Real-Time Event FX…",
+        "Aplicar FX de evento em tempo não real…",
+    ),
     ("Apply to", "Aplicar a"),
     ("Apply to FX", "Aplicar aos efeitos"),
+    (
+        "Apply to Selected Events",
+        "Aplicar aos eventos selecionados",
+    ),
     ("Apply to Track", "Aplicar à trilha"),
+    (
+        "Applys transitions based on GLSL language.",
+        "Aplica transições baseadas na linguagem GLSL.",
+    ),
     ("April", "abril"),
     ("Arcade", "Fliperama"),
     ("Arcade Cabinet", "Gabinete de fliperama"),
@@ -377,6 +1481,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Arrowhead upside down", "Ponta de seta para baixo"),
     ("Artifact Reduction", "Redução de artefatos"),
     ("Artist:", "Artista:"),
+    (
+        "As a compositor: swaps the picture and the map.",
+        "Como compositor: troca a imagem e o mapa.",
+    ),
     ("Aspect", "Proporção"),
     ("Aspect Ratio Angle", "Ângulo da proporção"),
     ("Aspect ratio: {}", "Proporção: {}"),
@@ -389,6 +1497,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("ATSC A/85", "ATSC A/85"),
     ("Attack", "Ataque"),
     ("Attack (ms)", "Ataque (ms)"),
+    (
+        "Attack Enhancer 6dB Kick",
+        "Realçar o ataque do bumbo (6 dB)",
+    ),
+    (
+        "Attack Enhancer 6dB Snare",
+        "Realçar o ataque da caixa (6 dB)",
+    ),
     ("Attack speed", "Velocidade de ataque"),
     ("Attack time", "Tempo de ataque"),
     ("Attenuate bass frequencies", "Atenuar os graves"),
@@ -402,6 +1518,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Audio Bus", "Barramento de áudio"),
     ("Audio Bus Tracks", "Trilhas de barramento de áudio"),
     ("Audio Busses", "Barramentos de áudio"),
+    (
+        "Audio busses or effects chains listed twice, or past their number, were removed.",
+        "Barramentos de áudio ou cadeias de efeitos listados duas vezes, ou além do seu número, foram removidos.",
+    ),
     ("Audio CD", "CD de áudio"),
     ("Audio CD Time", "Tempo de CD de áudio"),
     ("Audio CD Track Index", "Índice de faixa de CD de áudio"),
@@ -427,6 +1547,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Audio Mixing", "Mistura de áudio"),
     ("Audio Only", "Só o áudio"),
     ("Audio Properties…", "Propriedades de áudio…"),
+    (
+        "Audio routed to a bus that does not exist now plays into the Master bus.",
+        "O áudio enviado a um barramento que não existe agora toca no barramento Master.",
+    ),
+    (
+        "Audio routing that played in a circle was cut.",
+        "O roteamento de áudio que tocava em círculo foi cortado.",
+    ),
     ("Audio Settings", "Configurações de áudio"),
     ("Audio stream #{}", "Fluxo de áudio nº {}"),
     ("Audio Track", "Trilha de áudio"),
@@ -445,12 +1573,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Auto ({})", "Automático ({})"),
     ("Auto contrast stretch", "Esticar o contraste"),
     ("Auto correct", "Correção automática"),
+    (
+        "Auto Ducking (event): {}",
+        "Ducking automático (evento): {}",
+    ),
+    (
+        "Auto Ducking Controller",
+        "Controlador do ducking automático",
+    ),
     ("Auto Ducking Controls…", "Controles do ducking automático…"),
     ("Auto Ducking Listener", "Ouvinte do ducking automático"),
     ("Auto Ducking: {}", "Ducking automático: {}"),
     ("Auto Flare", "Reflexo automático"),
     ("Auto gain compensate", "Compensar o ganho automaticamente"),
     ("Auto gain compensation", "Compensação automática de ganho"),
+    (
+        "Auto Hide Docking Area",
+        "Ocultar automaticamente a área de encaixe",
+    ),
     ("Auto makeup", "Ganho de compensação automático"),
     ("Auto Modes", "Modos automáticos"),
     ("Auto Normalize", "Normalizar automaticamente"),
@@ -458,9 +1598,57 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Auto Preview", "Visualização automática"),
     ("Auto Ripple", "Ondulação automática"),
     ("Auto Zoom", "Zoom automático"),
+    (
+        "Auto-Save Trimmer Markers/Regions",
+        "Salvar marcadores/regiões da Unidade de corte automaticamente",
+    ),
     ("Automatic Contrast", "Contraste automático"),
     ("Automatic crop", "Recorte automático"),
     ("Automatic Crossfades", "Transições cruzadas automáticas"),
+    (
+        "Automatically create video proxies for greater than 4K resolution media:",
+        "Criar proxies de vídeo automaticamente para mídia acima da resolução 4K:",
+    ),
+    (
+        "Automatically crop still images added to timeline",
+        "Cortar automaticamente imagens estáticas adicionadas à timeline",
+    ),
+    (
+        "Automatically crop video files added to timeline",
+        "Cortar automaticamente arquivos de vídeo adicionados à timeline",
+    ),
+    (
+        "Automatically detect and offset for hardware recording latency",
+        "Detectar e compensar automaticamente a latência de gravação do hardware",
+    ),
+    (
+        "Automatically erase rewritable discs",
+        "Apagar automaticamente discos regraváveis",
+    ),
+    (
+        "Automatically hide docking area",
+        "Ocultar automaticamente a área de encaixe",
+    ),
+    (
+        "Automatically name regions and markers if not playing",
+        "Nomear regiões e marcadores automaticamente se não estiver reproduzindo",
+    ),
+    (
+        "Automatically open last project on startup",
+        "Abrir o último projeto automaticamente ao iniciar",
+    ),
+    (
+        "Automatically overlap multiple selected media when added",
+        "Sobrepor automaticamente várias mídias selecionadas ao adicioná-las",
+    ),
+    (
+        "Automatically save trimmer markers and regions with media file",
+        "Salvar automaticamente os marcadores e regiões da Unidade de corte com o arquivo de mídia",
+    ),
+    (
+        "Automatically Synchronize Main Timeline Storyboard",
+        "Sincronizar automaticamente o roteiro da linha do tempo principal",
+    ),
     ("Automation", "Automação"),
     ("Automation mode", "Modo de automação"),
     ("Automation Off", "Automação desligada"),
@@ -471,8 +1659,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Automation Write (Touch)", "Automação: gravação (toque)"),
     ("Autosave", "Salvamento automático"),
     ("Aux Vol {}", "Vol. auxiliar {}"),
+    (
+        "AV1 video and AAC audio in MP4: the most efficient web codec, encoded by recent graphics cards.",
+        "Vídeo AV1 e áudio AAC em MP4: o codec mais eficiente da web, codificado por placas de vídeo recentes.",
+    ),
     ("Available devices:", "Dispositivos disponíveis:"),
     ("Available host functions:", "Funções disponíveis:"),
+    (
+        "Available layouts in current folder:",
+        "Layouts disponíveis na pasta atual:",
+    ),
     ("Available toolbar buttons:", "Botões disponíveis:"),
     ("Average bit rate (Mb/s):", "Taxa de bits média (Mb/s):"),
     ("Average Speed:", "Velocidade média:"),
@@ -487,6 +1683,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Background No Blur", "Fundo sem desfoque"),
     ("Backward", "Para trás"),
     ("Backward Beats", "Batidas ao contrário"),
+    (
+        "Backward Scrolling, Primary Colors",
+        "Rolagem para trás, cores primárias",
+    ),
     ("Bad Cable", "Cabo ruim"),
     ("Bad Experience", "Experiência ruim"),
     ("Bad Reception", "Recepção ruim"),
@@ -499,18 +1699,94 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Banana", "Banana"),
     ("Banana & Night", "Banana e noite"),
     ("Banana Pop", "Banana pop"),
+    (
+        "BananaV always renders the sound before burning.",
+        "O BananaV sempre renderiza o som antes de gravar.",
+    ),
+    (
+        "BananaV asked to read your files — the phone's folders open once you tap Allow.",
+        "O BananaV pediu para ler seus arquivos — as pastas do celular abrem quando você toca em Permitir.",
+    ),
+    (
+        "BananaV cannot save files in {}: {}",
+        "O BananaV não consegue salvar arquivos em {}: {}",
+    ),
+    (
+        "BananaV closed before answering.",
+        "O BananaV fechou antes de responder.",
+    ),
     ("BananaV Community…", "Comunidade BananaV…"),
+    (
+        "BananaV could not look for updates: {}.",
+        "O BananaV não conseguiu procurar atualizações: {}.",
+    ),
+    (
+        "BananaV crashed last time",
+        "O BananaV fechou com erro da última vez",
+    ),
+    (
+        "BananaV did not close normally last time. Open the copy of {} it saved automatically?",
+        "O BananaV não foi fechado normalmente da última vez. Abrir a cópia de {} que ele salvou automaticamente?",
+    ),
+    (
+        "BananaV finished rendering: the computer shuts down in one minute.",
+        "O BananaV terminou a renderização: o computador será desligado em um minuto.",
+    ),
     ("BananaV Help", "Ajuda do BananaV"),
     ("BananaV Home Page", "Página inicial do BananaV"),
+    (
+        "BananaV is free. Support it from any country with a donation on Ko-fi.",
+        "O BananaV é gratuito. Apoie-o de qualquer país com uma doação no Ko-fi.",
+    ),
+    (
+        "BananaV is not open, or does not allow AI agents: turn on Options › BananaV Mods › AI agents in its window.",
+        "O BananaV não está aberto ou não permite agentes de IA: ligue Opções › Mods BananaV › Agentes de IA na janela dele.",
+    ),
+    (
+        "BananaV is not the program that opens BananaV projects (.bvproj). Make it the one?",
+        "O BananaV não é o programa que abre os projetos do BananaV (.bvproj). Torná-lo o programa que os abre?",
+    ),
     ("BananaV Mods", "Mods BananaV"),
     ("BananaV Mods…", "Mods BananaV…"),
+    (
+        "BananaV now opens its project files (.bvproj).",
+        "Agora o BananaV abre os seus arquivos de projeto (.bvproj).",
+    ),
     ("BananaV on GitHub", "BananaV no GitHub"),
     ("BananaV Preferences", "Preferências do BananaV"),
     ("BananaV Preferences.json", "Preferências BananaV.json"),
     ("BananaV Project", "Projeto BananaV"),
     ("BananaV project", "Projeto do BananaV"),
+    (
+        "BananaV Project File (*.bvproj)…",
+        "Arquivo de projeto BananaV (*.bvproj)…",
+    ),
+    (
+        "BananaV stops looking for updates as it starts (Options › Preferences › General turns it back on; Help › Check for Software Updates… looks at any time).",
+        "O BananaV deixa de procurar atualizações ao abrir (Opções › Preferências › Geral liga de novo; Ajuda › Verifique se há atualizações do software… procura a qualquer momento).",
+    ),
     ("BananaV Update", "Atualização do BananaV"),
+    (
+        "BananaV {} is available (you have {}).",
+        "O BananaV {} está disponível (você tem o {}).",
+    ),
+    (
+        "BananaV {} is downloaded: its installer opens as BananaV closes.",
+        "O BananaV {} foi baixado: o instalador abre quando o BananaV fechar.",
+    ),
+    (
+        "BananaV's command line, for people and AI agents. Results come as JSON.",
+        "A linha de comando do BananaV, para pessoas e agentes de IA. Os resultados saem em JSON.",
+    ),
     ("BananaV's website", "Site do BananaV"),
+    (
+        "BananaV's windows always follow the scale of the display each one is on.",
+        "As janelas do BananaV sempre seguem a escala da tela em que cada uma está.",
+    ),
+    (
+        "BananaV's windows always wait for the display's refresh: no tearing.",
+        "As janelas do BananaV sempre esperam a atualização da tela: sem rasgos na imagem.",
+    ),
     ("BananaV, version {}.{}", "BananaV, versão {}.{}"),
     ("Band", "Banda"),
     ("Band 1", "Banda 1"),
@@ -519,6 +1795,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Band 4", "Banda 4"),
     ("Band Pass", "Passa-banda"),
     ("Band Stop", "Rejeita-banda"),
+    (
+        "Band uses a linear phase model",
+        "A banda usa um modelo de fase linear",
+    ),
+    (
+        "Band uses a minimum phase model",
+        "A banda usa um modelo de fase mínima",
+    ),
     ("Band {}", "Banda {}"),
     ("Band-notch", "Banda"),
     ("Band-notch/boost", "Corte/reforço de banda"),
@@ -532,6 +1816,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Bands: High Pass 24 dB", "Bandas: passa-altas 24 dB"),
     ("Bands: High Pass 36 dB", "Bandas: passa-altas 36 dB"),
     ("Bands: High Pass 6 dB", "Bandas: passa-altas 6 dB"),
+    (
+        "Bands: Low + High Pass 12 dB",
+        "Bandas: passa-baixas + passa-altas 12 dB",
+    ),
+    (
+        "Bands: Low + High Pass 24 dB",
+        "Bandas: passa-baixas + passa-altas 24 dB",
+    ),
+    (
+        "Bands: Low + High Pass 36 dB",
+        "Bandas: passa-baixas + passa-altas 36 dB",
+    ),
+    (
+        "Bands: Low + High Pass 6 dB",
+        "Bandas: passa-baixas + passa-altas 6 dB",
+    ),
+    (
+        "Bands: Low + High Shelf",
+        "Bandas: prateleiras de graves + agudos",
+    ),
     ("Bands: Low Pass 12 dB", "Bandas: passa-baixas 12 dB"),
     ("Bands: Low Pass 24 dB", "Bandas: passa-baixas 24 dB"),
     ("Bands: Low Pass 36 dB", "Bandas: passa-baixas 36 dB"),
@@ -545,11 +1849,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Barn Door", "Porta de celeiro"),
     ("Barrel", "Barril"),
     ("Bars", "Barras"),
+    (
+        "Bars fall, each at its own moment.",
+        "Barras caem, cada uma no seu momento.",
+    ),
     ("Bars Wipe", "Cortina em barras"),
     ("Base", "Base"),
     ("Basic", "Básico"),
     ("Basket", "Cesto"),
     ("Bass", "Graves"),
+    (
+        "Bass attenuation frequency",
+        "Frequência de atenuação dos graves",
+    ),
     ("Bass Boost", "Graves reforçados"),
     ("Bass boost", "Reforço de graves"),
     ("Bass Guitar", "Baixo"),
@@ -571,6 +1883,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Bend Horizontally", "Curvar na horizontal"),
     ("Bend Vertically", "Curvar na vertical"),
     ("Bends", "Curvas"),
+    (
+        "Bends what is below the track as light through water whose surface the track's picture shapes: lighter is higher, and the slopes move the pixels.",
+        "Curva o que está abaixo da trilha como a luz através da água cuja superfície a imagem da trilha forma: mais claro é mais alto, e as inclinações movem os pixels.",
+    ),
     ("Best", "Melhor"),
     ("Best (Full)", "Melhor (cheia)"),
     ("Between", "Entre"),
@@ -590,12 +1906,28 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Black", "Preto"),
     ("Black & White Mixer", "Misturador de preto e branco"),
     ("Black and White", "Preto e branco"),
+    (
+        "Black and white by how much of each color makes the gray, as colored filters do.",
+        "Preto e branco conforme quanto de cada cor forma o cinza, como fazem os filtros coloridos.",
+    ),
+    (
+        "Black and white film: each pixel the average of its colors.",
+        "Filme preto e branco: cada pixel a média das suas cores.",
+    ),
+    (
+        "Black at 7.5 IRE, as NTSC video in the United States.",
+        "Preto em 7,5 IRE, como no vídeo NTSC dos Estados Unidos.",
+    ),
     ("Black Background", "Fundo preto"),
     ("Black Bar Fill", "Preenchimento de barras pretas"),
     ("Black Hole", "Buraco negro"),
     ("Black Lift", "Levantar pretos"),
     ("Black Marble", "Mármore preto"),
     ("Black on White", "Preto no branco"),
+    (
+        "Black or white (or each color on or off) either side of a level.",
+        "Preto ou branco (ou cada cor ligada ou desligada) de cada lado de um nível.",
+    ),
     ("Black Point", "Ponto de preto"),
     ("Black Restore", "Restaurar preto"),
     ("Blades", "Lâminas"),
@@ -606,9 +1938,25 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Blend amount", "Quantidade da mistura"),
     ("Blend fields", "Mesclar campos"),
     ("Blend graph edges", "Suavizar as pontas do gráfico"),
+    (
+        "Blend mixes the two frames around each one made; Nearest Frame takes the nearer one, moved along the motion.",
+        "Misturar combina os dois quadros em volta de cada um criado; Quadro mais próximo usa o mais próximo, movido ao longo do movimento.",
+    ),
+    (
+        "Blend mixes the two pictures, both moved to the same shape; Nearest Frame takes the nearer one, moved.",
+        "Misturar combina as duas imagens, ambas movidas para a mesma forma; Quadro mais próximo usa a mais próxima, movida.",
+    ),
     ("Blending", "Mesclagem"),
     ("Blending falloff", "Queda da mistura"),
     ("Blending strength", "Força da mistura"),
+    (
+        "Blinds open everywhere at once.",
+        "Persianas se abrem em todo lugar ao mesmo tempo.",
+    ),
+    (
+        "Blinds open one after another across the frame.",
+        "Persianas se abrem uma após a outra pelo quadro.",
+    ),
     ("Blinds Wipe", "Cortina de persianas"),
     ("Blizzard", "Nevasca"),
     ("Blob Wipe", "Cortina de bolhas disformes"),
@@ -617,6 +1965,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Block Size (px)", "Tamanho do bloco (px)"),
     ("Blockbuster", "Superprodução"),
     ("Blocks", "Blocos"),
+    (
+        "Blocks of one picture drag into the other.",
+        "Blocos de uma imagem se arrastam para dentro da outra.",
+    ),
+    (
+        "Blocks that go on moving as they should not.",
+        "Blocos que continuam se movendo como não deveriam.",
+    ),
+    (
+        "Blocks: squares, dots, diamonds, stones or hexagons.",
+        "Blocos: quadrados, pontos, losangos, pedras ou hexágonos.",
+    ),
     ("Blood Cells", "Células sanguíneas"),
     ("Blood Moon", "Lua de sangue"),
     ("Bloom strength", "Força do brilho"),
@@ -625,6 +1985,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Blotches", "Manchas coloridas"),
     ("Blown Sand", "Areia soprada"),
     ("Blows", "Golpes"),
+    (
+        "Blu-ray 1920x1080-24p video stream",
+        "Fluxo de vídeo Blu-ray 1920x1080-24p",
+    ),
     ("Blue", "Azul"),
     ("Blue as Grayscale", "Azul em escala de cinza"),
     ("Blue channel only", "Apenas canal azul"),
@@ -656,6 +2020,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Blue: {}", "Azul: {}"),
     ("Blueprint", "Planta técnica"),
     ("Blues and Yellows", "Azuis e amarelos"),
+    (
+        "Blues and yellows toward blue (left) or yellow (right).",
+        "Azuis e amarelos puxados para o azul (esquerda) ou o amarelo (direita).",
+    ),
     ("Bluesguitar", "Guitarra blues"),
     ("Blur", "Desfoque"),
     ("Blur %", "Desfoque %"),
@@ -667,21 +2035,73 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Blur Mask", "Máscara de desfoque"),
     ("Blur Mode", "Modo de desfoque"),
     ("Blurred", "Desfocada"),
+    (
+        "Blurred: the picture's edges fade away. Beveled: a frame lit from one side. Solid: a plain frame of one color.",
+        "Desfocada: as bordas da imagem somem aos poucos. Chanfrada: uma moldura iluminada de um lado. Sólida: uma moldura lisa de uma cor.",
+    ),
+    (
+        "Blurs only the edges, or everything but them.",
+        "Desfoca só os contornos, ou tudo menos eles.",
+    ),
+    (
+        "Blurs the bright parts (or the dark ones) and leaves the rest sharp.",
+        "Desfoca as partes claras (ou as escuras) e deixa o resto nítido.",
+    ),
+    (
+        "Blurs the colors and leaves the detail of the light.",
+        "Desfoca as cores e deixa o detalhe da luz.",
+    ),
     ("Boiling", "Fervendo"),
     ("Bokeh Lights", "Luzes em bokeh"),
     ("Bold", "Negrito"),
     ("Bolts", "Raios simultâneos"),
     ("Boomerang", "Bumerangue"),
     ("Boost", "Reforço"),
+    (
+        "Boost bass around 125 Hz by 6 dB",
+        "Reforçar 6 dB os graves perto de 125 Hz",
+    ),
+    (
+        "Boost bass around 80 Hz by 6 dB",
+        "Reforçar 6 dB os graves perto de 80 Hz",
+    ),
+    (
+        "Boost bass frequencies below 250 Hz by 4 dB",
+        "Reforçar 4 dB os graves abaixo de 250 Hz",
+    ),
+    (
+        "Boost frequencies above 7 kHz",
+        "Reforçar as frequências acima de 7 kHz",
+    ),
     ("Boost high frequencies", "Realçar as frequências altas"),
+    (
+        "Boost high frequencies above 4 kHz by 6 dB",
+        "Reforçar 6 dB os agudos acima de 4 kHz",
+    ),
+    (
+        "Boost high frequencies above 7 kHz by 6 dB",
+        "Reforçar 6 dB os agudos acima de 7 kHz",
+    ),
+    (
+        "Boost mid-range around 1 kHz by 6 dB",
+        "Reforçar 6 dB os médios perto de 1 kHz",
+    ),
     ("Boost Mids", "Realçar os meios-tons"),
     ("Boost Midtones", "Realçar tons médios"),
     ("Boost positive signal", "Reforçar o lado positivo"),
+    (
+        "Boost upper three octaves",
+        "Reforçar as três oitavas de cima",
+    ),
     ("Border", "Borda"),
     ("Border color", "Cor da borda"),
     ("Border size", "Tamanho da borda"),
     ("Borders", "Margens"),
     ("Both", "Ambos"),
+    (
+        "Both pictures blur as they change places.",
+        "As duas imagens desfocam enquanto trocam de lugar.",
+    ),
     ("Both Sides Of The Story", "Os dois lados da história"),
     ("Bottom", "Inferior"),
     ("Bottom Band", "Faixa inferior"),
@@ -692,10 +2112,38 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Bottom Right", "Inferior direito"),
     ("Bottom right", "Inferior direito"),
     ("Bottom to Top", "De baixo para cima"),
+    (
+        "Bottom-Left, Diagonal, Soft Edge",
+        "Inferior esquerdo, diagonal, borda suave",
+    ),
     ("Bottom-Left, Medium Curl", "Inferior esquerdo, rolo médio"),
     ("Bottom-Left, Medium Fold", "Inferior esquerdo, dobra média"),
+    (
+        "Bottom-Left, Small Translucent Loop",
+        "Inferior esquerdo, laço pequeno translúcido",
+    ),
+    (
+        "Bottom-Right, Diagonal, Soft Edge",
+        "Inferior direito, diagonal, borda suave",
+    ),
+    (
+        "Bottom-Right, Large Opaque Loop",
+        "Inferior direito, laço grande opaco",
+    ),
+    (
+        "Bottom-Right, Loose Fold, Opaque",
+        "Inferior direito, dobra solta, opaco",
+    ),
     ("Bottom-Right, Medium Curl", "Inferior direito, rolo médio"),
     ("Bottom-Right, Medium Fold", "Inferior direito, dobra média"),
+    (
+        "Bottom-Right, Slide, Loose Curl, Opaque",
+        "Inferior direito, deslizando, rolo solto, opaco",
+    ),
+    (
+        "Bottom-Right, Small Translucent Loop",
+        "Inferior direito, laço pequeno translúcido",
+    ),
     ("Bottom-Up, Hard Edge", "De baixo para cima, borda rígida"),
     ("Bottom…", "Inferior…"),
     ("Bounce", "Quique"),
@@ -724,11 +2172,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Bright Light", "Luz brilhante"),
     ("Bright Medium Room", "Sala média brilhante"),
     ("Bright Middle", "Meio claro"),
+    (
+        "Bright parts bloom softly around them.",
+        "As partes claras se espalham suavemente ao redor.",
+    ),
     ("Bright Rims", "Beiradas claras"),
     ("Bright Sky", "Céu claro"),
     ("Bright Small Room", "Sala pequena brilhante"),
     ("Brighten", "Clarear"),
     ("Brighten Brights", "Clarear os claros"),
+    (
+        "Brightens/darkens and raises/lowers the contrast.",
+        "Clareia/escurece e aumenta/reduz o contraste.",
+    ),
     ("Brighter", "Mais claro"),
     ("Brighter, Less Contrast", "Mais claro, menos contraste"),
     ("Brighter, More Contrast", "Mais claro, mais contraste"),
@@ -738,6 +2194,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Brightness:", "Brilho:"),
     ("Brilliance", "Fulgor"),
     ("Bring Forward", "Trazer para a frente"),
+    (
+        "Brings every color toward a pair of them, with glowing highlights.",
+        "Leva cada cor para um par delas, com realces brilhantes.",
+    ),
+    (
+        "Brings the brightness along with the colors; cleared, only the colors are matched.",
+        "Leva o brilho junto com as cores; desmarcado, só as cores são igualadas.",
+    ),
+    (
+        "Brings the picture's colors to those of another picture, the source image, as a sample of it, the target image, shows they differ.",
+        "Leva as cores da imagem às de outra imagem, a imagem de origem, conforme uma amostra dela, a imagem de destino, mostra que diferem.",
+    ),
     ("Bristle Size", "Tamanho das cerdas"),
     ("Bristles", "Cerdas"),
     ("Broadcast", "Transmissão"),
@@ -754,10 +2222,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Brush Size", "Tamanho do pincel"),
     ("Bubble Wipe", "Cortina de bolhas"),
     ("Bubbles", "Bolhas"),
+    (
+        "Bubbles grow until they fill the frame.",
+        "Bolhas crescem até encher o quadro.",
+    ),
     ("Bubbling", "Borbulhando"),
     ("Bucket brigade", "Bucket brigade"),
     ("Bucket Brigade In Space", "Bucket brigade no espaço"),
+    (
+        "Buffer underrun protection",
+        "Proteção contra falta de dados no buffer",
+    ),
+    (
+        "Build Dynamic RAM Preview",
+        "Criar pré-visualização de RAM dinâmica",
+    ),
     ("Building Blocks", "Blocos de montar"),
+    (
+        "Building Dynamic RAM Preview: {} of {} frames",
+        "Criando a visualização dinâmica na RAM: {} de {} quadros",
+    ),
     ("Bulge", "Abaulado"),
     ("Bull", "Touro"),
     ("Bullseye", "Alvo"),
@@ -770,12 +2254,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Burn audio", "Gravar áudio"),
     ("Burn CDs", "Gravar CDs"),
     ("Burn Disc", "Gravar o disco"),
+    (
+        "Burn Disc-at-Once Audio CD",
+        "Gravar CD de áudio Disc-at-Once",
+    ),
     ("Burn drive:", "Unidade de gravação:"),
     ("Burn DVD", "Gravar DVD"),
     ("Burn mode", "Modo de gravação"),
     ("Burn selection only", "Gravar só a seleção"),
     ("Burn speed:", "Velocidade de gravação:"),
     ("Burn Through", "Queimar até o outro"),
+    (
+        "Burn Track-at-Once Audio CD",
+        "Gravar CD de áudio Track-at-Once",
+    ),
     ("Burned Film", "Filme queimado"),
     ("Burning options", "Opções de gravação"),
     ("Burning the disc in {}…", "Gravando o disco em {}…"),
@@ -783,17 +2275,37 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Burnt Reel", "Rolo queimado"),
     ("Burst", "Explosão de cor"),
     ("Bus", "Barramento"),
+    (
+        "Bus Comp - Drums NY Style",
+        "Comp. de bus - bateria estilo NY",
+    ),
+    (
+        "Bus Comp - snare enhancement",
+        "Comp. de bus - realce da caixa",
+    ),
+    (
+        "Bus Comp - snare enhancement 2",
+        "Comp. de bus - realce da caixa 2",
+    ),
     ("Bus FX", "FX do barramento"),
     ("Bus Tracks", "Trilhas de barramento"),
     ("Bus {}", "Barramento {}"),
     ("Bus: {}", "Barramento: {}"),
     ("Butterfly Wave Scrawler", "Ondas de borboleta"),
     ("Button Highlight Color:", "Cor de destaque dos botões:"),
+    (
+        "Buttons the transport bar shows (the others are in its More menu):",
+        "Botões que a barra de transporte mostra (os outros ficam no menu More):",
+    ),
     ("By Direction", "Pela direção"),
     ("By Its Light", "Pela luz"),
     ("By Its Pattern", "Pelo padrão"),
     ("By Moving", "Movendo"),
     ("By Slipping", "Deslizando a mídia"),
+    (
+        "By the pictures' own light: bright parts first, or dark.",
+        "Pela própria luz das imagens: primeiro as partes claras, ou as escuras.",
+    ),
     ("Bypass", "Ignorar"),
     ("Bypass All Audio FX", "Ignorar todos os FX de áudio"),
     ("Bypass Color Grading", "Ignorar a matização de cores"),
@@ -807,12 +2319,28 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Bypass Zoom", "Ignorar o zoom"),
     ("Bypass {}", "Ignorar {}"),
     ("Bypassed", "Ignorado"),
+    (
+        "Bézier curve (locked tangents)",
+        "Curva de Bézier (tangentes travadas)",
+    ),
+    (
+        "Bézier curve (split tangents)",
+        "Curva de Bézier (tangentes separadas)",
+    ),
     ("Bézier handle", "Alça Bézier"),
     ("Bézier Mask", "Máscara Bézier"),
     ("Bézier Masking", "Mascaramento Bézier"),
     ("Calculate", "Calcular"),
+    (
+        "Calculate Brightness & Contrast",
+        "Calcular brilho e contraste",
+    ),
     ("Camcorder 1988", "Filmadora 1988"),
     ("Camera Flare", "Reflexo de câmera"),
+    (
+        "Camera flashes burst over the cut.",
+        "Flashes de câmera estouram sobre o corte.",
+    ),
     ("Camera Front", "Câmera de frente"),
     ("Camera LUT", "LUT da câmera"),
     ("Camera Rear", "Câmera de trás"),
@@ -835,6 +2363,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Cat", "Gato"),
     ("Cat at Night", "Gato à noite"),
     ("Catalog…", "Catálogo…"),
+    (
+        "Category: {}. Right-click the chain node to reorder, disable or remove it.",
+        "Categoria: {}. Clique com o botão direito no nó da cadeia para reordenar, desativar ou remover.",
+    ),
     ("Cathedral", "Catedral"),
     ("Cathedral 1", "Catedral 1"),
     ("Cathedral 2", "Catedral 2"),
@@ -852,6 +2384,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Cell Wipe", "Cortina de células"),
     ("Cells", "Células"),
     ("Cells change one by one.", "Células mudam uma a uma."),
+    (
+        "Cells, stones, bubbles or crystals.",
+        "Células, pedras, bolhas ou cristais.",
+    ),
     ("Center", "Centro"),
     ("Center and LFE", "Centro e LFE"),
     ("Center burst", "Explosão central"),
@@ -860,6 +2396,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Center Left", "Centro à esquerda"),
     ("Center Mask, Glint", "Máscara central, brilho"),
     ("Center Right", "Centro à direita"),
+    (
+        "Center View Around Cursor",
+        "Centralizar visualização em torno do cursor",
+    ),
     ("Center Width", "Largura central"),
     ("Center:", "Centro:"),
     ("Centered", "Centralizado"),
@@ -872,8 +2412,28 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Chalk Scribbles", "Rabiscos a giz"),
     ("Change", "Mudança"),
     ("Change At", "Mudar em"),
+    (
+        "Change cursor and selected event color when in Auto Ripple mode",
+        "Mudar a cor do cursor e dos eventos selecionados no modo Ondulação automática",
+    ),
     ("Changes", "Mudanças"),
     ("Changes a Second", "Mudanças por segundo"),
+    (
+        "Changes the colors' saturation by how saturated they are: a range of saturations, and the colors below and above it.",
+        "Muda a saturação das cores conforme o quanto elas são saturadas: uma faixa de saturações, e as cores abaixo e acima dela.",
+    ),
+    (
+        "Changes the event's length to make up for the Playback Rate's change.",
+        "Muda a duração do evento para compensar a mudança da Taxa de reprodução.",
+    ),
+    (
+        "Changes the picture's colors through a look-up table (a .cube file): a look, or a camera's log made viewable.",
+        "Muda as cores da imagem por uma tabela de cores (um arquivo .cube): um visual pronto, ou o log de uma câmera convertido para ver.",
+    ),
+    (
+        "Changes the red, green and blue channels through curves.",
+        "Muda os canais vermelho, verde e azul por curvas.",
+    ),
     ("Channel", "Canal"),
     ("Channel 1", "Canal 1"),
     ("Channel <", "Canal <"),
@@ -886,6 +2446,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Channel Blur", "Desfoque por canal"),
     ("Channel Change", "Troca de canal"),
     ("Channel count", "Número de canais"),
+    (
+        "Channel delay for stereo simulation",
+        "Atraso de canal para simular estéreo",
+    ),
     ("Channel List", "Lista de canais"),
     ("Channel Mapping", "Mapeamento de canais"),
     ("Channel mapping:", "Mapeamento de canais:"),
@@ -901,6 +2465,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Channel:", "Canal:"),
     ("Channels", "Canais"),
     ("Channels to affect", "Canais afetados"),
+    (
+        "Channels to use for the control signal",
+        "Canais que comandam",
+    ),
     ("Channels {}/{}", "Canais {}/{}"),
     ("Channels {}–{}", "Canais {}–{}"),
     ("Channels:", "Canais:"),
@@ -911,7 +2479,31 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Charcoal Scribbles", "Rabiscos a carvão"),
     ("Charged", "Carregado"),
     ("Cheap Lens", "Lente barata"),
+    (
+        "Cheap printing: the inks out of place on rough paper.",
+        "Impressão barata: as tintas fora do lugar em papel áspero.",
+    ),
     ("Cheap TV", "TV barata"),
+    (
+        "Check for Software Updates…",
+        "Verifique se há atualizações do software…",
+    ),
+    (
+        "Check for updates when BananaV starts",
+        "Procurar atualizações quando o BananaV abrir",
+    ),
+    (
+        "Check project file type associations at startup",
+        "Verificar as associações de tipo de arquivo de projeto ao iniciar",
+    ),
+    (
+        "Checked and striped patterns, sharp or blended.",
+        "Padrões xadrez e listrados, nítidos ou misturados.",
+    ),
+    (
+        "Checked and striped patterns: tiles of two colors, their edges sharp or blended.",
+        "Padrões xadrez e listrados: ladrilhos de duas cores, com bordas nítidas ou misturadas.",
+    ),
     ("Checker", "Xadrez"),
     ("Checkerboard", "Xadrez"),
     ("Checkerboard (OpenFX)", "Xadrez (OpenFX)"),
@@ -920,9 +2512,33 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Chess", "Xadrez clássico"),
     ("Chest Punch", "Soco no peito"),
     ("Children's Book", "Livro infantil"),
+    (
+        "Choose a color: it goes to the cursor.",
+        "Escolha uma cor: ela vai para o cursor.",
+    ),
     ("Choose Active…", "Escolher ativo…"),
     ("Choose its MIDI input", "Escolha a entrada MIDI dele"),
+    (
+        "Choose its MIDI input to learn from it.",
+        "Escolha a entrada MIDI dele para aprender com ela.",
+    ),
     ("Choose its MIDI ports", "Escolha as portas MIDI dele"),
+    (
+        "Choose the language of BananaV's interface. You can change it later in Options › Preferences › Language.",
+        "Escolha o idioma da interface do BananaV. Você pode mudá-lo depois em Opções › Preferências › Idioma.",
+    ),
+    (
+        "Choose the MIDI input for timecode in Options › Preferences › Sync.",
+        "Escolha a entrada MIDI do código de tempo em Opções › Preferências › Sincronização.",
+    ),
+    (
+        "Choose the MIDI output for the clock in Options › Preferences › Sync.",
+        "Escolha a saída MIDI do relógio em Opções › Preferências › Sincronização.",
+    ),
+    (
+        "Choose the MIDI output for timecode in Options › Preferences › Sync.",
+        "Escolha a saída MIDI do código de tempo em Opções › Preferências › Sincronização.",
+    ),
     ("Chooses the point after.", "Escolhe o ponto seguinte."),
     ("Chooses the point before.", "Escolhe o ponto anterior."),
     ("Chopper 1", "Picotador 1"),
@@ -966,11 +2582,23 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Circa 1980", "Aprox. 1980"),
     ("Circle", "Círculo"),
     ("Circle Crop", "Recorte circular"),
+    (
+        "Circle Cut Out, Center, Blurred",
+        "Círculo recortado, centro, desfocado",
+    ),
     ("Circle Open", "Círculo abrindo"),
     ("Circle Wipe", "Cortina circular"),
     ("Circle, Center", "Círculo, centro"),
     ("Circle, Moderate Bloom", "Círculo, brilho moderado"),
     ("Circle, Out, Center", "Círculo, para fora, centro"),
+    (
+        "Circle, Out, Upper Left, White Border",
+        "Círculo, para fora, canto superior esquerdo, borda branca",
+    ),
+    (
+        "Circle, Out, White Border",
+        "Círculo, para fora, borda branca",
+    ),
     ("Circles", "Círculos"),
     ("Circular", "Circular"),
     ("Circular area processing", "Processamento de área circular"),
@@ -983,21 +2611,85 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Class", "Classe"),
     ("Classic", "Clássico"),
     ("Classic Program Limiter", "Limitador de programa clássico"),
+    (
+        "Classic Snare Plate - wet",
+        "Placa clássica de caixa - só efeito",
+    ),
     ("Classic Vocal Plate", "Placa clássica de voz"),
+    (
+        "Classical Limiter (Transparent)",
+        "Limitador clássico (transparente)",
+    ),
+    (
+        "Clean lines of ink, from the difference of two blurs.",
+        "Linhas limpas de tinta, da diferença entre dois desfoques.",
+    ),
     ("Clean Project Media", "Limpar mídia de projeto"),
     ("Clean Projection", "Projeção limpa"),
     ("Clean Star", "Estrela limpa"),
     ("Clean Up Prerendered Video", "Limpar vídeo pré-renderizado"),
     ("Clear", "Limpar"),
     ("Clear All", "Limpar tudo"),
+    (
+        "Clear Dynamic RAM Preview",
+        "Limpar pré-visualização de RAM dinâmica",
+    ),
     ("Clear Edit History…", "Limpar o histórico de edições…"),
     ("Clear Middle", "Meio nítido"),
     ("Clear Motion Data", "Apagar dados de movimento"),
     ("Clear Point", "Ponto limpo"),
     ("Clear the edit history?", "Limpar o histórico de edições?"),
     ("Clear the search", "Limpar a pesquisa"),
+    (
+        "Clear Trimmer History",
+        "Limpar o histórico da Unidade de corte",
+    ),
     ("Clearer Voice", "Voz mais clara"),
+    (
+        "Clears the results of analysis.",
+        "Limpa os resultados da análise.",
+    ),
+    (
+        "Clears the results of motion analysis.",
+        "Apaga os resultados da análise de movimento.",
+    ),
+    (
+        "Clears the results of stabilization.",
+        "Apaga os resultados da estabilização.",
+    ),
+    (
+        "Click a color on the preview, or drag a rectangle over the colors, to set the limits to them.",
+        "Clique numa cor da prévia, ou arraste um retângulo sobre as cores, para ajustar os limites a elas.",
+    ),
+    (
+        "Click a marker to pick its stop, drag it to move it; click the bar to add a stop; drag a marker well below the bar to take it away.",
+        "Clique num marcador para escolher a sua parada, arraste-o para movê-la; clique na barra para adicionar uma parada; arraste um marcador bem para baixo da barra para retirá-la.",
+    ),
+    (
+        "Click a media file (Project Media or Explorer) to open it here.",
+        "Clique numa mídia (Mídia do projeto ou Explorador) para abri-la aqui.",
+    ),
     ("Click removal amount", "Quantidade de remoção de cliques"),
+    (
+        "Click the Video Preview, or drag a rectangle over it",
+        "Clique na pré-visualização de vídeo ou arraste um retângulo sobre ela",
+    ),
+    (
+        "Click to add Motion Blur to horizontal camera pans.",
+        "Clique para adicionar desfoque de movimento às panorâmicas horizontais da câmera.",
+    ),
+    (
+        "Click to automatically zoom in to avoid black borders.",
+        "Clique para ampliar automaticamente e evitar margens pretas.",
+    ),
+    (
+        "Click to clear the clip lights",
+        "Clique para apagar as luzes de clipping",
+    ),
+    (
+        "Click to split the event and drag left or right to trim from the split point.",
+        "Clique para dividir o evento e arraste para a esquerda ou a direita para aparar a partir do ponto de divisão.",
+    ),
     ("clip", "clipe"),
     ("Clip Buttons", "Botões dos clipes"),
     ("Clip Controls", "Controles do clipe"),
@@ -1018,21 +2710,65 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Clockwise, Hard Edge", "Sentido horário, beirada dura"),
     ("Clockwise, Soft Edge", "Sentido horário, beirada suave"),
     ("Close", "Fechar"),
+    (
+        "Close audio and MIDI ports when not the active application",
+        "Fechar as portas de áudio e MIDI quando não for o aplicativo ativo",
+    ),
+    (
+        "Close dialog when rendering is complete",
+        "Fechar a janela quando a renderização terminar",
+    ),
     ("Close disc", "Fechar o disco"),
+    (
+        "Close disc when done burning",
+        "Fechar o disco ao terminar de gravar",
+    ),
     ("Close Gaps", "Fechar lacunas"),
+    (
+        "Close media files when not the active application",
+        "Fechar os arquivos de mídia quando não for o aplicativo ativo",
+    ),
     ("Close Plug-In Window", "Fechar a janela do plug-in"),
+    (
+        "Closed Captioning CC1 (Primary)",
+        "Legendas ocultas CC1 (principal)",
+    ),
     ("Closed Captioning CC2", "Legendas ocultas CC2"),
+    (
+        "Closed Captioning CC3 (Secondary)",
+        "Legendas ocultas CC3 (secundária)",
+    ),
     ("Closed Captioning CC4", "Legendas ocultas CC4"),
     ("Closed Captioning Files", "Arquivos de legendas ocultas"),
     ("Closed Captioning…", "Legendagem oculta…"),
     ("Closing Heart", "Coração fechando"),
     ("Closing the disc in {}…", "Fechando o disco em {}…"),
     ("Cloth", "Tecido"),
+    (
+        "Cloth in folds, with its sheen.",
+        "Tecido em dobras, com seu lustre.",
+    ),
     ("Cloud Ceiling", "Teto de nuvens"),
     ("Cloud Cover", "Camada de nuvens"),
     ("Cloud Sea", "Mar de nuvens"),
     ("Cloud Wipe", "Cortina de nuvens"),
     ("Clouds", "Nuvens"),
+    (
+        "Clouds of three colors, each going its own way.",
+        "Nuvens de três cores, cada uma indo para o seu lado.",
+    ),
+    (
+        "Clouds part and the other picture is behind.",
+        "Nuvens se abrem e a outra imagem está atrás.",
+    ),
+    (
+        "Clouds that drift and billow.",
+        "Nuvens que flutuam e se avolumam.",
+    ),
+    (
+        "Clouds whose colors turn round the rainbow.",
+        "Nuvens cujas cores percorrem o arco-íris.",
+    ),
     ("Cloudy Fix", "Correção de tempo nublado"),
     ("Club Strobe", "Estrobo de boate"),
     ("Coarse", "Grosseira"),
@@ -1044,9 +2780,17 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Cold", "Frio"),
     ("Cold Morning", "Manhã fria"),
     ("Cold Night", "Noite fria"),
+    (
+        "Collapse loop region when no time selection is present",
+        "Recolher a região de loop quando não houver seleção de tempo",
+    ),
     ("Collapse Track Group", "Recolher o grupo de trilhas"),
     ("Color", "Cor"),
     ("Color 1", "Cor 1"),
+    (
+        "Color 1 and Color 2 change places.",
+        "A Cor 1 e a Cor 2 trocam de lugar.",
+    ),
     ("Color 2", "Cor 2"),
     ("Color 3", "Cor 3"),
     ("Color 4", "Cor 4"),
@@ -1060,11 +2804,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Color Bars (OpenFX)", "Barras de cor (OpenFX)"),
     ("Color bars (PAL)", "Barras de cor (PAL)"),
     ("Color Bars (PAL)", "Barras de cor (PAL)"),
+    (
+        "Color bars and other patterns for checking the picture.",
+        "Barras de cor e outros padrões para conferir a imagem.",
+    ),
     ("Color Bleed", "Sangramento de cor"),
     ("Color bleed", "Sangramento de cor"),
     ("Color Bleed Fast Alpha", "Sangramento de cor, alfa rápido"),
     ("Color Bleed Fast Blue", "Sangramento de cor, azul rápido"),
     ("Color Bleed Fast Green", "Sangramento de cor, verde rápido"),
+    (
+        "Color Bleed Fast Red",
+        "Sangramento de cor, vermelho rápido",
+    ),
     ("Color bleed speed", "Velocidade do sangramento de cor"),
     ("Color Blur", "Desfoque de cor"),
     ("Color C", "Cor C"),
@@ -1072,6 +2824,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Color Correct", "Correção de cor"),
     ("Color Correction", "Correção de cor"),
     ("Color Corrector", "Corretor de cor"),
+    (
+        "Color Corrector (Secondary)",
+        "Corretor de cor (secundário)",
+    ),
     ("Color Curves", "Curvas de cor"),
     ("Color D", "Cor D"),
     ("Color depth", "Profundidade de cor"),
@@ -1085,13 +2841,29 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Color G", "Cor G"),
     ("Color Gradient", "Gradiente de cor"),
     ("Color Grading", "Matização de cores"),
+    (
+        "Color Grading is not available.",
+        "A matização de cores não está disponível.",
+    ),
     ("Color H", "Cor H"),
     ("Color Levels", "Níveis de cor"),
     ("Color Limiter", "Limitador de cor"),
     ("Color Loss", "Perda de cor"),
     ("Color Match", "Correspondência de cores"),
     ("Color Morph", "Transformação de cor"),
+    (
+        "Color Morph Fast Alpha",
+        "Transformação de cor, alfa rápido",
+    ),
     ("Color Morph Fast Blue", "Transformação de cor, azul rápido"),
+    (
+        "Color Morph Fast Green",
+        "Transformação de cor, verde rápido",
+    ),
+    (
+        "Color Morph Fast Red",
+        "Transformação de cor, vermelho rápido",
+    ),
     ("Color morph speed", "Velocidade da transformação de cor"),
     ("Color Noise", "Ruído de cor"),
     ("Color Phase", "Fase de cor"),
@@ -1100,6 +2872,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Color Print Zoomed", "Impressão a cores ampliada"),
     ("Color range (YCbCr output):", "Faixa de cor (saída YCbCr):"),
     ("Color range:", "Faixa de cor:"),
+    (
+        "Color Selector: click a color on the Video Preview, or drag a rectangle over some",
+        "Seletor de cor: clique numa cor da pré-visualização de vídeo ou arraste um retângulo sobre algumas",
+    ),
     ("Color Separation", "Separação de cores"),
     ("Color space", "Espaço de cor"),
     ("Color space:", "Espaço de cor:"),
@@ -1118,7 +2894,27 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Colorize Amount", "Quantidade de colorir"),
     ("Colors", "Cores"),
     ("Colors Apart", "Cores separadas"),
+    (
+        "Colors blending into each other across the frame or around a center.",
+        "Cores que se fundem pelo quadro ou ao redor de um centro.",
+    ),
+    (
+        "Colors blending into each other from control points: straight across, around a center or in rectangles.",
+        "Cores que se fundem a partir de pontos de controle: em linha reta, ao redor de um centro ou em retângulos.",
+    ),
     ("Colors Only", "Só as cores"),
+    (
+        "Colors run wild over the picture, by noise and by its light.",
+        "Cores soltas sobre a imagem, pelo ruído e pela luz dela.",
+    ),
+    (
+        "Colors this far from the key or farther are opaque.",
+        "As cores tão longe da chave ou mais longe ficam opacas.",
+    ),
+    (
+        "Colors this near the key or nearer are transparent.",
+        "As cores tão perto da chave ou mais perto ficam transparentes.",
+    ),
     ("Column 1", "Coluna 1"),
     ("Column 2", "Coluna 2"),
     ("Column 3", "Coluna 3"),
@@ -1154,6 +2950,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Composite Mode:", "Modo de composição:"),
     ("Compositing", "Composição"),
     ("Compositing gamma:", "Gama de composição:"),
+    (
+        "Compositing in linear light, 32-bit float.",
+        "Composição em luz linear, float de 32 bits.",
+    ),
     ("Compositing Mode", "Modo de composição"),
     ("Compositing Mode: {}", "Modo de composição: {}"),
     ("Compositors", "Compositores"),
@@ -1161,15 +2961,39 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Compress Vertically", "Comprimir verticalmente"),
     ("Compressed", "Compactado"),
     ("Compression", "Compressão"),
+    (
+        "Compression, limiting or gating drawn as an input/output curve.",
+        "Compressão, limitação ou portão desenhados como uma curva de entrada/saída.",
+    ),
     ("Compressor (legacy)", "Compressor (antigo)"),
+    (
+        "Compressor adaptive release",
+        "Liberação adaptativa do compressor",
+    ),
     ("Compressor attack", "Ataque do compressor"),
+    (
+        "Compressor auto makeup",
+        "Compensação automática do compressor",
+    ),
     ("Compressor/Gate", "Compressor/portão"),
+    (
+        "Computer RGB to Studio RGB",
+        "RGB de computador para RGB de estúdio",
+    ),
     ("Computer sound", "Som do computador"),
     ("Concert", "Show musical"),
     ("Concert Hall", "Sala de concertos"),
     ("Cone", "Cone"),
     ("Configure Generic Control", "Configurar controle genérico"),
     ("Configure Mackie Control", "Configurar Mackie Control"),
+    (
+        "Confirm media file deletion when still in use",
+        "Confirmar a exclusão de arquivo de mídia ainda em uso",
+    ),
+    (
+        "Conform to Project Frame Rate",
+        "Conformar à taxa de quadros do projeto",
+    ),
     ("Connect Sides With", "Ligar os lados com"),
     ("Conservative", "Conservador"),
     ("Conservative - 7.5 Setup", "Conservador - Configuração 7,5"),
@@ -1179,12 +3003,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Constant Power", "Potência constante"),
     ("Constant quality", "Qualidade constante"),
     ("contains", "contém"),
+    (
+        "Contains a set of lens models.",
+        "Contém um conjunto de modelos de lentes.",
+    ),
     ("Contents", "Sumário"),
     ("Contents and Index", "Sumário e índice"),
     ("Contour (drop middle)", "Contorno (sem médios)"),
     ("Contour Rainbow", "Arco-íris em contornos"),
     ("Contours", "Contornos"),
     ("Contrast", "Contraste"),
+    (
+        "Contrast between neighboring areas, for the middle tones.",
+        "Contraste entre áreas vizinhas, nos tons médios.",
+    ),
     ("Contrast center", "Centro do contraste"),
     ("Contrast Center:", "Centro do contraste:"),
     ("Contrast:", "Contraste:"),
@@ -1192,15 +3024,35 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Control Change", "Control Change"),
     ("Control Points", "Pontos de controle"),
     ("Controls the modes.", "Controla os modos."),
+    (
+        "Controls the reduction modes.",
+        "Controla os modos de redução.",
+    ),
     ("Convert to grayscale", "Converter para escala de cinza"),
+    (
+        "Converts to grayscale by luminance.",
+        "Converte para tons de cinza pela luminância.",
+    ),
     ("Convolution Kernel", "Núcleo de convolução"),
     ("Cookie Cutter", "Cortador de formas"),
     ("Cool", "Frio"),
     ("Cool Colors", "Cores frias"),
     ("Cool Light", "Luz fria"),
     ("Cool Print", "Cópia fria"),
+    (
+        "Copies from the clip on the clipboard to the selected ones:",
+        "Copia do clipe da área de transferência para os selecionados:",
+    ),
     ("Copper Plate", "Chapa de cobre"),
     ("Copy", "Copiar"),
+    (
+        "Copy a clip first (Ctrl+C).",
+        "Copie um clipe primeiro (Ctrl+C).",
+    ),
+    (
+        "Copy a snapshot to compare it here.",
+        "Copie um snapshot para compará-lo aqui.",
+    ),
     ("Copy A to B", "Copiar A para B"),
     ("Copy All", "Copiar tudo"),
     ("Copy B to A", "Copiar B para A"),
@@ -1208,12 +3060,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Copy MCP configuration", "Copiar configuração MCP"),
     ("Copy Media", "Copiar mídia"),
     ("Copy Media with Project", "Copiar a mídia com o projeto"),
+    (
+        "Copy Snapshot to Clipboard",
+        "Copiar snapshot para a área de transferência",
+    ),
     ("Copy source media", "Copiar a mídia de origem"),
     ("Copy the report", "Copiar o relatório"),
     ("Copy to:", "Copiar para:"),
     ("Copy.bvproj", "Cópia.bvproj"),
     ("Copying Generated Media", "Cópia de mídia gerada"),
     ("Copying the media to {}", "Copiando a mídia para {}"),
+    (
+        "Copying the picked files…",
+        "Copiando os arquivos escolhidos…",
+    ),
     ("Copying {} of {}", "Copiando {} de {}"),
     ("Copyright:", "Direitos autorais:"),
     ("Core", "Núcleo"),
@@ -1225,29 +3085,241 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Correction hue", "Matiz de correção"),
     ("Corrections", "Correções"),
     ("Corrects Lens Distortions", "Corrige distorções de lentes"),
+    (
+        "Corrects only the colors it picks: a range of brightness, of saturation and of hue.",
+        "Corrige só as cores que escolhe: uma faixa de brilho, de saturação e de matiz.",
+    ),
+    (
+        "Corrects what the limits leave out instead.",
+        "Corrige, em vez disso, o que os limites deixam de fora.",
+    ),
     ("Corridor", "Corredor"),
     ("Corrupted File", "Arquivo corrompido"),
+    (
+        "Could not copy the file: {}",
+        "Não foi possível copiar o arquivo: {}",
+    ),
+    (
+        "Could not copy the media: {}",
+        "Não foi possível copiar a mídia: {}",
+    ),
+    (
+        "Could not copy {} from the removable drive: {}",
+        "Não foi possível copiar {} da unidade removível: {}",
+    ),
     ("Could not copy {}: {}", "Não foi possível copiar {}: {}"),
     ("Could not copy: {}", "Não foi possível copiar: {}"),
+    (
+        "Could not create the folder: {}",
+        "Não foi possível criar a pasta: {}",
+    ),
+    (
+        "Could not delete the filter package: {}",
+        "Não foi possível apagar o pacote de filtros: {}",
+    ),
+    (
+        "Could not delete the map: {}",
+        "Não foi possível apagar o mapa: {}",
+    ),
+    (
+        "Could not delete the preset: {}",
+        "Não foi possível excluir a predefinição: {}",
+    ),
     ("Could not delete {}: {}", "Não foi possível excluir {}: {}"),
+    (
+        "Could not draw the snapshot.",
+        "Não foi possível desenhar o snapshot.",
+    ),
+    (
+        "Could not export the LUT: {}",
+        "Não foi possível exportar a LUT: {}",
+    ),
     ("Could not export: {}", "Não foi possível exportar: {}"),
+    (
+        "Could not import {}: {}",
+        "Não foi possível importar {}: {}",
+    ),
     ("Could not import: {}", "Não foi possível importar: {}"),
     ("Could not listen: {}", "Não foi possível escutar: {}"),
+    (
+        "Could not make BananaV open its project files: {}",
+        "Não foi possível fazer o BananaV abrir os seus arquivos de projeto: {}",
+    ),
+    (
+        "Could not make the proxy of {}: {}",
+        "Não foi possível criar o proxy de {}: {}",
+    ),
+    (
+        "Could not move it to the Recycle Bin: {}",
+        "Não foi possível mandar para a Lixeira: {}",
+    ),
+    (
+        "Could not open the editor: {}",
+        "Não foi possível abrir o editor: {}",
+    ),
+    (
+        "Could not open the folder: {}",
+        "Não foi possível abrir a pasta: {}",
+    ),
+    (
+        "Could not open the nested timeline: {}",
+        "Não foi possível abrir a linha do tempo aninhada: {}",
+    ),
+    (
+        "Could not open the preset: {}",
+        "Não foi possível abrir o preset: {}",
+    ),
+    (
+        "Could not open the project: {}",
+        "Não foi possível abrir o projeto: {}",
+    ),
+    (
+        "Could not open the timeline: {}",
+        "Não foi possível abrir a linha do tempo: {}",
+    ),
+    (
+        "Could not read the EDL: {}",
+        "Não foi possível ler a EDL: {}",
+    ),
+    (
+        "Could not read the project: {}",
+        "Não foi possível ler o projeto: {}",
+    ),
+    (
+        "Could not read the target event's sound: {}",
+        "Não foi possível ler o som do evento-alvo: {}",
+    ),
     ("Could not read {}: {}", "Não foi possível ler {}: {}"),
+    (
+        "Could not record into {}: {}",
+        "Não foi possível gravar em {}: {}",
+    ),
+    (
+        "Could not rename the file: {}",
+        "Não foi possível renomear o arquivo: {}",
+    ),
+    (
+        "Could not render in real time: {}",
+        "Não foi possível renderizar em tempo real: {}",
+    ),
+    (
+        "Could not replace the media file: {}",
+        "Não foi possível substituir o arquivo de mídia: {}",
+    ),
+    (
+        "Could not save the filter package: {}",
+        "Não foi possível salvar o pacote de filtros: {}",
+    ),
+    (
+        "Could not save the layout: {}",
+        "Não foi possível salvar o layout: {}",
+    ),
+    (
+        "Could not save the map: {}",
+        "Não foi possível salvar o mapa: {}",
+    ),
+    (
+        "Could not save the markers and regions of {}: {}",
+        "Não foi possível salvar os marcadores e as regiões de {}: {}",
+    ),
+    (
+        "Could not save the preset: {}",
+        "Não foi possível salvar a predefinição: {}",
+    ),
+    (
+        "Could not save the shortcuts: {}",
+        "Não foi possível salvar os atalhos: {}",
+    ),
     ("Could not save: {}", "Não foi possível salvar: {}"),
+    (
+        "Could not start recording: {}",
+        "Não foi possível começar a gravar: {}",
+    ),
+    (
+        "Could not store the layout.",
+        "Não foi possível guardar o layout.",
+    ),
+    (
+        "Could not write the captions file: {}",
+        "Não foi possível gravar o arquivo de legendas: {}",
+    ),
     ("Could not write {}: {}", "Não foi possível gravar {}: {}"),
     ("Count", "Quantidade"),
+    (
+        "Counter Clockwise, Blend In",
+        "Sentido anti-horário, mesclado",
+    ),
+    (
+        "Counter Clockwise, Hard Edge",
+        "Sentido anti-horário, borda rígida",
+    ),
+    (
+        "Counter Clockwise, Soft Edge",
+        "Sentido anti-horário, borda suave",
+    ),
     ("Counterclockwise", "Sentido anti-horário"),
+    (
+        "Counting each frame's histograms…",
+        "Contando os histogramas de cada quadro…",
+    ),
     ("Countryside", "Interior"),
     ("Cover", "Cobrir"),
     ("Cover the Rest", "Cobrir o resto"),
     ("CPU Usage:", "Uso da CPU:"),
     ("CPU: {} %", "CPU: {} %"),
     ("Crack Wipe", "Cortina de rachaduras"),
+    (
+        "Cracks spread from a place and the pieces go.",
+        "Rachaduras se espalham de um lugar e os pedaços somem.",
+    ),
     ("Craters", "Crateras"),
     ("Crazy Parametric Fun", "Curva paramétrica maluca"),
+    (
+        "Create a loop region by dragging on the bar above the ruler.",
+        "Crie uma região de loop arrastando na barra acima da régua.",
+    ),
+    (
+        "Create a new copy of the source media",
+        "Criar uma nova cópia da mídia de origem",
+    ),
     ("Create a new project", "Criar um novo projeto"),
+    (
+        "Create a podcast with balanced quality and file size.",
+        "Crie um podcast com qualidade e tamanho de arquivo equilibrados.",
+    ),
+    (
+        "Create a reference to the original media",
+        "Criar uma referência à mídia original",
+    ),
+    (
+        "Create a video sized for social media platforms.",
+        "Crie um vídeo no tamanho das plataformas de redes sociais.",
+    ),
+    (
+        "Create a video that streams efficiently online.",
+        "Crie um vídeo que é transmitido com eficiência on-line.",
+    ),
+    (
+        "Create a video with the settings YouTube recommends.",
+        "Crie um vídeo com as configurações que o YouTube recomenda.",
+    ),
+    (
+        "Create high-quality media for finishing and exchange.",
+        "Crie mídia de alta qualidade para finalização e intercâmbio.",
+    ),
+    (
+        "Create image sequences for motion graphics and compositing.",
+        "Crie sequências de imagens para motion graphics e composição.",
+    ),
     ("Create Keyframe at Cursor", "Criar quadro-chave no cursor"),
+    (
+        "Create lossless audio for high-fidelity exchange.",
+        "Crie áudio sem perdas para intercâmbio em alta fidelidade.",
+    ),
+    (
+        "Create media ready for DVD or Blu-ray authoring.",
+        "Crie mídia pronta para autoria de DVD ou Blu-ray.",
+    ),
     ("Create Multicamera Track", "Criar trilha de multicâmera"),
     ("Create Nested Timeline", "Criar linha do tempo aninhada"),
     ("Create New", "Criar novo"),
@@ -1257,10 +3329,58 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Create Slideshow", "Criar apresentação de slides"),
     ("Create Subclip", "Criar subclipe"),
     ("Create Subclip…", "Criar subclipe…"),
+    (
+        "Create Sync Link with Selected Events",
+        "Criar vínculo de sincronia com os eventos selecionados",
+    ),
+    (
+        "Create trimmed copies of source media",
+        "Criar cópias aparadas da mídia de origem",
+    ),
+    (
+        "Create undos for FX parameter changes",
+        "Criar desfazer para alterações de parâmetros de FX",
+    ),
     ("Create Video Proxy", "Criar proxy de vídeo"),
     ("Created: {}", "Criado: {}"),
+    (
+        "Creates a QuickTime file (Apple ProRes 422, PCM audio) for editing and finishing.",
+        "Cria um arquivo QuickTime (Apple ProRes 422, áudio PCM) para edição e finalização.",
+    ),
+    (
+        "Creates a QuickTime file (Apple ProRes 4444 with alpha, PCM audio) for finishing and exchange.",
+        "Cria um arquivo QuickTime (Apple ProRes 4444 com alfa, áudio PCM) para finalização e intercâmbio.",
+    ),
+    (
+        "Creates a Windows Media file (WMV 9 video, WMA audio) for older players.",
+        "Cria um arquivo Windows Media (vídeo WMV 9, áudio WMA) para players mais antigos.",
+    ),
+    (
+        "Creates an MP4 file (AV1/AAC) for modern web platforms.",
+        "Cria um arquivo MP4 (AV1/AAC) para plataformas web modernas.",
+    ),
+    (
+        "Creates an MP4 file (AVC/AAC) for internet upload and progressive download.",
+        "Cria um arquivo MP4 (AVC/AAC) para envio à internet e download progressivo.",
+    ),
+    (
+        "Creates an MP4 file (HEVC/AAC): smaller than AVC at the same quality.",
+        "Cria um arquivo MP4 (HEVC/AAC): menor que AVC com a mesma qualidade.",
+    ),
+    (
+        "Creates an MPEG-1 stream for Video CD authoring.",
+        "Cria um fluxo MPEG-1 para autoria de Video CD.",
+    ),
+    (
+        "Creates an MPEG-2 stream for DVD or Blu-ray authoring.",
+        "Cria um fluxo MPEG-2 para autoria de DVD ou Blu-ray.",
+    ),
     ("Creative", "Criativos"),
     ("Credit Roll", "Lista de créditos"),
+    (
+        "Credits scrolling over the event's length, or shown a few lines at a time: titles, items and two columns, each in its own style.",
+        "Créditos rolando ao longo do evento, ou mostrados algumas linhas por vez: títulos, itens e duas colunas, cada um no seu estilo.",
+    ),
     ("Credits Text", "Texto dos créditos"),
     ("Crescent", "Crescente"),
     ("Crisp", "Nítido"),
@@ -1268,12 +3388,28 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Crop background to text", "Recortar o fundo ao texto"),
     ("Crop bottom", "Corte base"),
     ("Crop Bottom", "Corte inferior"),
+    (
+        "Crop Bottom Half, No Angle, Opaque",
+        "Cortar metade de baixo, sem ângulo, opaco",
+    ),
     ("Crop left", "Corte esquerda"),
     ("Crop Left", "Corte à esquerda"),
+    (
+        "Crop Left Half, No Angle, Opaque",
+        "Cortar metade esquerda, sem ângulo, opaco",
+    ),
     ("Crop right", "Corte direita"),
     ("Crop Right", "Corte à direita"),
+    (
+        "Crop Right Half, No Angle, Opaque",
+        "Cortar metade direita, sem ângulo, opaco",
+    ),
     ("Crop top", "Corte topo"),
     ("Crop Top", "Corte superior"),
+    (
+        "Crop Top Half, No Angle, Opaque",
+        "Cortar metade de cima, sem ângulo, opaco",
+    ),
     ("Cross", "Cruz"),
     ("Cross Blur A Only", "Desfoque cruzado só em A"),
     ("Cross Blur A/B", "Desfoque cruzado A/B"),
@@ -1301,6 +3437,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Crystal Blocks", "Blocos de cristal"),
     ("Crystal Prism", "Prisma de cristal"),
     ("Crystals", "Cristais"),
+    (
+        "Ctrl+{} has no Quick Tag yet: type a tag in Add Tags and press Ctrl+Shift+{}.",
+        "Ctrl+{} ainda não tem tag rápida: digite uma tag em Adicionar tags e pressione Ctrl+Shift+{}.",
+    ),
+    (
+        "Ctrl+{} now tags media {}.",
+        "Ctrl+{} agora dá a tag {} às mídias.",
+    ),
     ("Ctrl: with its children", "Ctrl: com as trilhas-filhas"),
     ("Cube", "Cubo"),
     ("Cube LUT", "LUT Cube"),
@@ -1315,6 +3459,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Cursor", "Cursor"),
     ("Cursor Position", "Posição do cursor"),
     ("Cursor Preview", "Pré-visualização do cursor"),
+    (
+        "Cursor preview duration (seconds):",
+        "Duração da pré-visualização do cursor (segundos):",
+    ),
     ("Curtain", "Cortina"),
     ("Curtains", "Cortinas"),
     ("Curtains of Fire", "Cortinas de fogo"),
@@ -1339,6 +3487,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Custom Settings - {}", "Configurações personalizadas - {}"),
     ("Customize Keyboard", "Personalizar teclado"),
     ("Customize Keyboard…", "Personalizar teclado…"),
+    (
+        "Customize Timeline Toolbar…",
+        "Personalizar barra de ferramentas de linha de tempo…",
+    ),
     ("Customize Toolbar", "Personalizar barra de ferramentas"),
     ("Customize Toolbar…", "Personalizar barra de ferramentas…"),
     ("Customize…", "Personalizar…"),
@@ -1348,9 +3500,37 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Cut All", "Cortar tudo"),
     ("Cut away all but section", "Recortar tudo menos a forma"),
     ("Cut away section", "Recortar a forma"),
+    (
+        "Cut high frequencies above 4 kHz by 12 dB",
+        "Cortar 12 dB os agudos acima de 4 kHz",
+    ),
+    (
+        "Cut low frequencies below 125 Hz by 60 dB",
+        "Cortar 60 dB os graves abaixo de 125 Hz",
+    ),
+    (
+        "Cut mid-range around 1 kHz by 6 dB",
+        "Cortar 6 dB os médios perto de 1 kHz",
+    ),
     ("Cut Out Color", "Cor recortada"),
+    (
+        "Cut, copy, and delete grouped events",
+        "Recortar, copiar e excluir eventos agrupados",
+    ),
+    (
+        "Cut-to-overlap conversion (seconds):",
+        "Conversão de corte em sobreposição (segundos):",
+    ),
+    (
+        "Cutoff frequency for low-pass filter (Hz):",
+        "Frequência de corte do filtro passa-baixa (Hz):",
+    ),
     ("Cutout", "Recorte"),
     ("Cuts", "Cortes"),
+    (
+        "Cuts back and forth, faster or slower, before it stays.",
+        "Corta para lá e para cá, mais rápido ou mais devagar, antes de ficar.",
+    ),
     ("Cyan", "Ciano"),
     ("Cyan Spotlight", "Foco ciano"),
     ("Cyanotype", "Cianótipo"),
@@ -1359,6 +3539,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Damping", "Amortecimento"),
     ("Dance Limiter (Loud)", "Limitador dance (alto)"),
     ("Dance Limiter (Moderate)", "Limitador dance (moderado)"),
+    (
+        "Dance Limiter (Tight Bass)",
+        "Limitador dance (grave firme)",
+    ),
     ("Dark", "Escuro"),
     ("Dark Colors", "Cores escuras"),
     ("Dark Corners", "Cantos escuros"),
@@ -1370,11 +3554,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Dark Rims", "Beiradas escuras"),
     ("Darken", "Escurecer"),
     ("Darken Mids", "Escurecer os meios-tons"),
+    (
+        "Darkens the edges of the frame.",
+        "Escurece as bordas do quadro.",
+    ),
     ("Darker", "Mais escuro"),
     ("Darker, Less Contrast", "Mais escuro, menos contraste"),
     ("Darker, More Contrast", "Mais escuro, mais contraste"),
     ("Darkest", "Mais escuro"),
     ("Darkness", "Escuridão"),
+    (
+        "Darkness that spreads from the dark parts, deepening silhouettes.",
+        "Escuridão que se espalha das partes escuras, aprofundando silhuetas.",
+    ),
     ("Darkroom", "Câmara escura"),
     ("Dashes", "Traços"),
     ("Data Mosh", "Data mosh"),
@@ -1384,6 +3576,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Daylight", "Luz do dia"),
     ("De-ess frequency", "Frequência do de-esser"),
     ("De-esser", "De-esser"),
+    (
+        "Deactivate Software on This Computer…",
+        "Desativar software neste equipamento…",
+    ),
     ("Deband", "Remover faixas"),
     ("Decay", "Decaimento"),
     ("Decay multiplier", "Multiplicador do decaimento"),
@@ -1401,11 +3597,39 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("DeEsser", "De-esser"),
     ("Default", "Padrão"),
     ("Default (ACES2065-1)", "Padrão (ACES2065-1)"),
+    (
+        "Default - no AutoMakeup",
+        "Padrão - sem compensação automática",
+    ),
     ("Default All", "Restaurar tudo"),
     ("Default all parameters", "Todos os parâmetros no padrão"),
+    (
+        "Default audio recording device:",
+        "Dispositivo padrão de gravação de áudio:",
+    ),
     ("Default Background", "Fundo padrão"),
+    (
+        "Default center and LFE playback device:",
+        "Dispositivo padrão de reprodução do centro e LFE:",
+    ),
     ("Default Layout", "Layout predefinido"),
     ("default output", "saída padrão"),
+    (
+        "Default rear playback device:",
+        "Dispositivo padrão de reprodução traseira:",
+    ),
+    (
+        "Default stereo and front playback device:",
+        "Dispositivo padrão de reprodução estéreo e frontal:",
+    ),
+    (
+        "Default time between CD tracks:",
+        "Tempo padrão entre faixas do CD:",
+    ),
+    (
+        "Default track fade colors",
+        "Cores padrão de fade das trilhas",
+    ),
     ("Defaults", "Padrões"),
     ("Defocus", "Desfocar"),
     ("Defocus Dissolve", "Dissolução com foco"),
@@ -1435,6 +3659,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Delete Event", "Excluir evento"),
     ("Delete Filter Package", "Apagar pacote de filtros"),
     ("Delete Keyframe", "Excluir quadro-chave"),
+    (
+        "Delete Keyframe at Cursor",
+        "Excluir o quadro-chave do cursor",
+    ),
     ("Delete Layout", "Excluir layout"),
     ("Delete Note", "Apagar nota"),
     ("Delete Point", "Excluir ponto"),
@@ -1444,10 +3672,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Delete Take", "Excluir take"),
     ("Delete Template", "Excluir modelo"),
     ("Delete the band", "Excluir a banda"),
+    (
+        "Delete the filter package {}? Its file is deleted from the filter packages' folder.",
+        "Apagar o pacote de filtros {}? O arquivo dele é apagado da pasta dos pacotes de filtros.",
+    ),
     ("Delete this preset", "Excluir esta predefinição"),
     ("Delete this template", "Excluir este modelo"),
     ("Delete Track", "Excluir trilha"),
     ("Delete Video Proxy", "Excluir proxy de vídeo"),
+    (
+        "Deletes the chosen point (two stay at least).",
+        "Apaga o ponto escolhido (ficam pelo menos dois).",
+    ),
     ("Delete…", "Apagar…"),
     ("Denoise", "Redução de ruído"),
     ("Dense room", "Sala densa"),
@@ -1457,6 +3693,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Deprecated Features:", "Recursos obsoletos:"),
     ("Depth", "Profundidade"),
     ("Desaturate", "Dessaturar"),
+    (
+        "Desaturate All but Reds",
+        "Dessaturar tudo menos os vermelhos",
+    ),
     ("Desaturate Highs", "Dessaturar os realces"),
     ("Description: {}", "Descrição: {}"),
     ("Deselect", "Desmarcar"),
@@ -1479,10 +3719,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Details", "Detalhes"),
     ("Details:", "Detalhes:"),
     ("Detect and Split", "Detectar e dividir"),
+    (
+        "Detect Scenes and Add to Timeline",
+        "Detectar cenas e adicionar à timeline",
+    ),
+    (
+        "Detect Scenes and Add to Timeline from Cursor",
+        "Detectar cenas e adicionar à timeline a partir do cursor",
+    ),
+    (
+        "Detect Scenes and Create Subclips",
+        "Detectar cenas e criar subclipes",
+    ),
     ("Detect Scenes and Split", "Detectar cenas e dividir"),
+    (
+        "Detect Scenes and Split — {}",
+        "Detectar cenas e dividir — {}",
+    ),
     ("Detect Scenes and Split…", "Detectar cenas e dividir…"),
     ("Detected tempo:", "Andamento detectado:"),
     ("Detecting Scenes — {}", "Detectando cenas — {}"),
+    (
+        "Determines how strongly an adjustment to one mesh point affects all other points.  Hold Shift to limit the effect to only directly neighboring points.",
+        "Determina quanto um ajuste em um ponto da malha afeta todos os outros pontos. Segure Shift para limitar o efeito apenas aos pontos vizinhos diretos.",
+    ),
     ("Device", "Dispositivo"),
     ("Device connected", "Dispositivo conectado"),
     ("Device Defaults", "Padrões do dispositivo"),
@@ -1493,12 +3753,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Dew", "Orvalho"),
     ("Diagonal", "Diagonal"),
     ("Diamond", "Losango"),
+    (
+        "Diamond Cut Out, Bottom Right",
+        "Losango recortado, inferior direito",
+    ),
     ("Diamond Wipe", "Cortina em losango"),
     ("Diamond, Center, Blurred", "Losango, centro, desfocado"),
+    (
+        "Diamond, In, Feathered Edge",
+        "Losango, para dentro, borda suavizada",
+    ),
     ("Diamond, Out, Center", "Losango, para fora, centro"),
     ("Diamonds", "Losangos"),
     ("Difference", "Diferença"),
     ("Difference Squared", "Diferença ao quadrado"),
+    (
+        "Differences smaller than this stay as they are.",
+        "Diferenças menores que isto ficam como estão.",
+    ),
     ("Diffusion", "Difusão"),
     ("Digidelay 1-4", "Delay digital 1-4"),
     ("Digidelay 1-4 dot.", "Delay digital 1-4 pontuada"),
@@ -1530,16 +3802,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Disc-at-Once Audio CD…", "CD de áudio Disc-at-Once…"),
     ("Disc:", "Disco:"),
     ("Discard", "Descartar"),
+    (
+        "Discharges crawling along the picture's outlines.",
+        "Descargas que rastejam pelos contornos da imagem.",
+    ),
     ("Disco", "Discoteca"),
     ("Discord community", "Comunidade no Discord"),
+    (
+        "Discs of light out of focus drifting over the picture.",
+        "Discos de luz fora de foco à deriva sobre a imagem.",
+    ),
     ("Disk usage:", "Uso do disco:"),
     ("Displace", "Deslocar"),
     ("Displacement Map", "Displacement Map"),
     ("Display", "Exibição"),
     ("Display adapter:", "Adaptador de vídeo:"),
     ("Display at project size", "Exibir no tamanho do projeto"),
+    (
+        "Display frames in video preview window during playback",
+        "Mostrar quadros na janela de prévia de vídeo durante a reprodução",
+    ),
     ("Display take names", "Exibir os nomes das tomadas"),
     ("Display take numbers", "Exibir os números das tomadas"),
+    (
+        "Display timeline at bottom of main window",
+        "Mostrar a linha do tempo embaixo na janela principal",
+    ),
     ("Display {}", "Tela {}"),
     ("Dissolve", "Dissolver"),
     ("Dissolves", "Dissoluções"),
@@ -1557,10 +3845,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Distribute Red", "Distribuir vermelho"),
     ("Dither", "Pontilhado"),
     ("Dither for 16-bit", "Dither para 16 bits"),
+    (
+        "Dither for 16-bit (low sample rate)",
+        "Dither para 16 bits (taxa de amostragem baixa)",
+    ),
     ("Dither for 8-bit", "Dither para 8 bits"),
+    (
+        "Dither for 8-bit (low sample rate)",
+        "Dither para 8 bits (taxa de amostragem baixa)",
+    ),
     ("Dither type", "Tipo de dither"),
     ("Divider Width", "Largura da divisória"),
+    (
+        "Divides by the numbers' sum, so that the light stays.",
+        "Divide pela soma dos números, para manter a luz.",
+    ),
     ("Divisions", "Divisões"),
+    (
+        "Do not create .bvpk files to store peak data",
+        "Não criar arquivos .bvpk para guardar os picos",
+    ),
+    (
+        "Do not quantize to frames for audio-only edits",
+        "Não quantizar em quadros as edições só de áudio",
+    ),
     ("Dock", "Encaixar"),
     ("Dock Area", "Área de encaixe"),
     ("Documents", "Documentos"),
@@ -1568,6 +3876,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("does not contain", "não contém"),
     ("Dog", "Cachorro"),
     ("Dolby consumer/DVD", "Dolby doméstico/DVD"),
+    (
+        "Dolby Digital (AC-3), for DVD and Blu-ray.",
+        "Dolby Digital (AC-3), para DVD e Blu-ray.",
+    ),
     ("Don't Show Again", "Não mostrar novamente"),
     ("Don't Show Waveforms", "Não mostrar formas de onda"),
     ("Donate", "Doação"),
@@ -1582,6 +3894,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Dot Wipe", "Cortina em pontos"),
     ("Dots", "Bolinhas"),
     ("Dots Curtain", "Cortina de pontos"),
+    (
+        "Dots grow until they meet.",
+        "Pontos crescem até se encontrarem.",
+    ),
+    (
+        "Dots in rows, staggered or scattered.",
+        "Pontos em fileiras, alternados ou espalhados.",
+    ),
+    (
+        "Dots of each cell's color, black dots, or three inks a little apart, as an offset press prints.",
+        "Pontos da cor de cada célula, pontos pretos, ou três tintas um pouco afastadas, como numa impressão offset.",
+    ),
     ("Dotted 16th Note", "Semicolcheia pontuada"),
     ("Dotted 32nd Note", "Fusa pontuada"),
     ("Dotted 64th Note", "Semifusa pontuada"),
@@ -1589,6 +3913,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Dotted Half Note", "Mínima pontuada"),
     ("Dotted Quarter Note", "Semínima pontuada"),
     ("Double Circles", "Círculos duplos"),
+    (
+        "Double Click event edge to toggle Expanded Edit Mode",
+        "Clicar duas vezes na borda do evento alterna o Modo de edição expandida",
+    ),
+    (
+        "Double click on media file loads into Trimmer instead of tracks",
+        "Clicar duas vezes no arquivo de mídia o abre na Unidade de corte em vez das trilhas",
+    ),
     ("Double Flash Glow", "Brilho de dois flashes"),
     ("Double Gears", "Engrenagens duplas"),
     ("Double NTSC", "NTSC duplo"),
@@ -1596,9 +3928,45 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Double PAL", "PAL duplo"),
     ("Double Speed", "Dobro da velocidade"),
     ("Double Squares", "Quadrados duplos"),
+    (
+        "Double-click the graph or press + to add a band.",
+        "Clique duas vezes no gráfico ou pressione + para adicionar uma banda.",
+    ),
     ("Double-click to rename", "Clique duas vezes para renomear"),
+    (
+        "Double-click to rename; drag to move the channel",
+        "Duplo clique para renomear; arraste para mover o canal",
+    ),
+    (
+        "Double-click to set it up",
+        "Clique duas vezes para configurá-lo",
+    ),
+    (
+        "Double-click to show the docking area",
+        "Clique duas vezes para mostrar a área de encaixe",
+    ),
+    (
+        "Double-click to type the value",
+        "Duplo clique para digitar o valor",
+    ),
+    (
+        "Double-click: add or delete a point · drag: move it · middle click: delete · arrows: move the point picked (Shift: its tangents)",
+        "Duplo clique: adiciona ou apaga um ponto · arrastar: move · clique do meio: apaga · setas: movem o ponto escolhido (Shift: suas tangentes)",
+    ),
+    (
+        "Double-click: add to the selected events",
+        "Clique duplo: adicionar aos eventos selecionados",
+    ),
     ("Down", "Para baixo"),
+    (
+        "Download the BananaV User Manual",
+        "Fazer o download do manual do usuário do BananaV",
+    ),
     ("Downloading BananaV {}…", "Baixando o BananaV {}…"),
+    (
+        "Downloads its installer, which opens as BananaV closes.",
+        "Baixa o instalador, que abre quando o BananaV fechar.",
+    ),
     ("Downmix / Split Screen", "Downmix / Tela dividida"),
     ("Downmix Output", "Downmix da saída"),
     ("Downmix Output: mono", "Downmix da saída: mono"),
@@ -1606,10 +3974,102 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Downpour", "Aguaceiro"),
     ("Draft", "Rascunho"),
     ("Drafting", "Desenho técnico"),
+    (
+        "Drag events to move them; drag the edges to trim; S splits at the cursor. The top corners adjust fades and the horizontal line adjusts the level. Ctrl+Z undoes.",
+        "Arraste eventos para mover; arraste as bordas para aparar; S divide no cursor. Os cantos de cima ajustam fades e a linha horizontal ajusta o nível. Ctrl+Z desfaz.",
+    ),
+    (
+        "Drag on the bar above the ruler or use I and O. Q turns looping on. Ctrl+T trims the selected events to the selection.",
+        "Arraste na barra acima da régua ou use I e O. Q liga a repetição. Ctrl+T apara os eventos selecionados à seleção.",
+    ),
     ("Drag Origin", "Origem do arrasto"),
+    (
+        "Drag sideways to turn the hues round · double-click: back",
+        "Arraste para os lados para girar as matizes · duplo clique: volta",
+    ),
+    (
+        "Drag to adjust the ending point of the event.",
+        "Arraste para ajustar o ponto final do evento.",
+    ),
+    (
+        "Drag to adjust the starting point of the event.",
+        "Arraste para ajustar o ponto inicial do evento.",
+    ),
+    (
+        "Drag to change the track list's width; double-click: the full width or only the color bars",
+        "Arraste para mudar a largura da lista de trilhas; clique duplo: largura total ou só as barras de cor",
+    ),
+    (
+        "Drag to change the track's height",
+        "Arraste para mudar a altura da trilha",
+    ),
+    (
+        "Drag to create the loop region · double-click: remove it (with none, the whole project) · right-click on it: remove it",
+        "Arraste para criar a região de loop · duplo clique: remove a região (sem nenhuma, o projeto inteiro) · clique com o botão direito sobre ela: remove a região",
+    ),
     ("Drag to move the channel", "Arraste para mover o canal"),
+    (
+        "Drag to move the color (Ctrl: finer) · double-click: reset · right double-click: jump there · mouse wheel: move it (Alt: across, Shift: out and in, Shift+Alt: round)",
+        "Arraste para mover a cor (Ctrl: mais fino) · duplo clique: redefine · duplo clique com o botão direito: pula para lá · roda do mouse: move (Alt: na horizontal, Shift: para fora e para dentro, Shift+Alt: em volta)",
+    ),
+    (
+        "Drag to move the crossfade.",
+        "Arraste para mover o crossfade.",
+    ),
+    (
+        "Drag to resize the keyframe controller",
+        "Arraste para mudar a altura do controlador de quadros-chave",
+    ),
+    (
+        "Drag to show more or fewer sends",
+        "Arraste para mostrar mais ou menos envios",
+    ),
+    (
+        "Drag to slip-trim the event, moving the media with the edge as it is trimmed.",
+        "Arraste para aparar o evento com deslize, levando a mídia junto com a borda enquanto ela é aparada.",
+    ),
+    (
+        "Drag to the timeline: an event of this part",
+        "Arraste para a timeline: um evento desta parte",
+    ),
+    (
+        "Drag to time-stretch (or compress) the event.",
+        "Arraste para esticar (ou comprimir) o tempo do evento.",
+    ),
+    (
+        "Drag to trim the selected event and the adjacent one together.",
+        "Arraste para aparar o evento selecionado e o adjacente ao mesmo tempo.",
+    ),
+    (
+        "Drag video effects and transitions onto the timeline events.",
+        "Arraste efeitos de vídeo e transições para os eventos da timeline.",
+    ),
     ("Dragged", "Arrastado"),
     ("Drawing Paper", "Papel de desenho"),
+    (
+        "Draws a border around the frame: the picture's edges blurred away, a bevel lit from one side, or a plain color.",
+        "Desenha uma borda em volta do quadro: as bordas da imagem desfocadas, um chanfro iluminado de um lado ou uma cor lisa.",
+    ),
+    (
+        "Draws out more to one side than the other.",
+        "Estica mais para um lado que para o outro.",
+    ),
+    (
+        "Draws the curve on the preview: a press adds an anchor, a drag its tangents, a click on the first anchor closes it.",
+        "Desenha a curva na pré-visualização: um clique adiciona uma âncora, arrastar puxa as tangentes, um clique na primeira âncora fecha a curva.",
+    ),
+    (
+        "Draws the picture out along a direction.",
+        "Estica a imagem ao longo de uma direção.",
+    ),
+    (
+        "Draws the picture's edges out over black bars or an uneven frame.",
+        "Estica as bordas da imagem sobre as barras pretas ou um quadro irregular.",
+    ),
+    (
+        "Draws the three ranges instead of the picture.",
+        "Desenha as três faixas em vez do quadro.",
+    ),
     ("Dream", "Sonho"),
     ("Dream Dust", "Poeira de sonho"),
     ("Dream-verb", "Reverb de sonho"),
@@ -1627,11 +4087,43 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Drop", "Projetada"),
     ("Drop Frame (1/1.001)", "Drop Frame (1/1,001)"),
     ("Drop Shadow", "Sombra projetada"),
+    (
+        "Drop Shadow With Dark Inner Glow",
+        "Sombra projetada com brilho interno escuro",
+    ),
+    (
+        "Drop Shadow With Down Light",
+        "Sombra projetada com luz descendente",
+    ),
     ("Drop Shadow With Embossing", "Sombra projetada com relevo"),
+    (
+        "Drop Shadow With Light Above",
+        "Sombra projetada com luz no alto",
+    ),
+    (
+        "Drop Shadow With Subtle Opacity",
+        "Sombra projetada com opacidade sutil",
+    ),
+    (
+        "Drop Shadow With Up Light",
+        "Sombra projetada com luz ascendente",
+    ),
+    (
+        "Drop Shadow With Upper Left Light",
+        "Sombra projetada com luz no alto à esquerda",
+    ),
     ("Drop Split", "Queda dividida"),
     ("Drop-Outs", "Falhas da fita"),
     ("Dropping Words", "Palavras caindo"),
+    (
+        "Drops on the glass, with a misted window behind them.",
+        "Gotas no vidro, com uma janela embaçada por trás.",
+    ),
     ("Drum Buss Ambience", "Ambiência do bus de bateria"),
+    (
+        "Drum Buss Ambience & Fatness",
+        "Ambiência e peso do bus de bateria",
+    ),
     ("Drum Buss Fattener +6dB", "Engordar o bus de bateria +6 dB"),
     ("Drum Plate", "Placa de bateria"),
     ("Drum Resonator", "Ressonador de bateria"),
@@ -1639,6 +4131,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Drums", "Bateria"),
     ("Dry out", "Saída seca"),
     ("Dual", "Dentro e fora"),
+    (
+        "Dual Fish Eye Stitching",
+        "Stitching de olho de peixe duplo",
+    ),
     ("Dual Item", "Item duplo"),
     ("Dub Delay", "Delay dub"),
     ("Duotone", "Duas cores"),
@@ -1652,13 +4148,73 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("DVD & Blu-ray", "DVD e Blu-ray"),
     ("DVD Camcorder Disc…", "Disco de câmera DVD…"),
     ("DVD NTSC video stream", "Fluxo de vídeo DVD NTSC"),
+    (
+        "DVD NTSC Widescreen video stream",
+        "Fluxo de vídeo DVD NTSC widescreen",
+    ),
     ("DVD PAL video stream", "Fluxo de vídeo DVD PAL"),
+    (
+        "DVD PAL Widescreen video stream",
+        "Fluxo de vídeo DVD PAL widescreen",
+    ),
     ("DVD Subtitles", "Legendas de DVD"),
+    (
+        "Dynamic RAM Preview built.",
+        "Visualização dinâmica na RAM criada.",
+    ),
+    (
+        "Dynamic RAM Preview max:",
+        "Máximo da prévia dinâmica na RAM:",
+    ),
     ("Dynamics", "Dinâmica"),
     ("Each Channel", "Cada canal"),
+    (
+        "Each event can be edited on its own.",
+        "Cada evento pode ser editado separadamente.",
+    ),
     ("Each Its Own", "Cada um do seu jeito"),
+    (
+        "Each named region becomes a title over it, its name the text.",
+        "Cada região com nome vira um título sobre ela, com o nome como texto.",
+    ),
+    (
+        "Each of red, green and blue full where it reaches the threshold, else none.",
+        "Vermelho, verde e azul cheios onde atingem o limiar; abaixo dele, nenhum.",
+    ),
+    (
+        "Each of red, green and blue this bright or brighter becomes full, darker none.",
+        "Cada um de vermelho, verde e azul com este brilho ou mais fica cheio; mais escuro, nenhum.",
+    ),
+    (
+        "Each output's weights and offset scaled to add up to 1.",
+        "Os pesos e o deslocamento de cada saída escalados para somar 1.",
+    ),
+    (
+        "Each part of the picture from another moment.",
+        "Cada parte da imagem de um momento diferente.",
+    ),
+    (
+        "Each pixel takes its area's darkest or its brightest value.",
+        "Cada pixel fica com o valor mais escuro ou o mais claro da sua área.",
+    ),
+    (
+        "Each pixel the middle value of its surroundings: noise smoothed away, or a painted look.",
+        "Cada pixel com o valor do meio dos vizinhos: ruído suavizado, ou um ar de pintura.",
+    ),
+    (
+        "Each pixel worked out from its neighbours by a matrix of weights: blurs, embossing, sharpening.",
+        "Cada pixel calculado a partir dos vizinhos por uma matriz de pesos: desfoques, relevo, nitidez.",
+    ),
+    (
+        "Each pixel worked out from the nine around it, by your own numbers.",
+        "Cada pixel calculado a partir dos nove ao redor, com os seus próprios números.",
+    ),
     ("Each Sees", "Cada um vê"),
     ("Each Smaller By", "Cada um menor em"),
+    (
+        "Each version's downloads and what changed in it, and where to tell us about a problem.",
+        "Os downloads de cada versão e o que mudou nela, e onde nos contar um problema.",
+    ),
     ("Ear Sugar", "Açúcar para os ouvidos"),
     ("Early", "Adiantado"),
     ("Early out", "Saída das primeiras reflexões"),
@@ -1674,12 +4230,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("EBU PPM", "PPM EBU"),
     ("EBU R 128", "EBU R 128"),
     ("EBU R 128 Mode", "Modo EBU R 128"),
+    (
+        "EBU R 128 reference: −23 LUFS (difference {} LU).",
+        "Referência EBU R 128: −23 LUFS (diferença {} LU).",
+    ),
     ("Echo chamber", "Câmara de eco"),
     ("Echo-vibrato 1", "Eco-vibrato 1"),
     ("Echo-vibrato 2", "Eco-vibrato 2"),
     ("Echo-vibrato 3", "Eco-vibrato 3"),
     ("Echo-vibrato 4", "Eco-vibrato 4"),
     ("Echoes", "Ecos"),
+    (
+        "Echoes of the frames before, fading.",
+        "Ecos dos quadros anteriores, sumindo.",
+    ),
+    (
+        "Echoes that blur as they fade.",
+        "Ecos que desfocam enquanto somem.",
+    ),
+    (
+        "Echoes that flow: swirled by noise, pulled by the picture's own light.",
+        "Ecos que fluem: girados pelo ruído, puxados pela própria luz da imagem.",
+    ),
+    (
+        "Echoes that zoom, turn and move as a camera's that films its own screen.",
+        "Ecos que ampliam, giram e se movem como uma câmera que filma a própria tela.",
+    ),
     ("Eclipse", "Eclipse"),
     ("Edge", "Na borda"),
     ("Edge blending", "Mistura das bordas"),
@@ -1687,6 +4263,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Edge Filling", "Preenchimento das bordas"),
     ("Edge Glow", "Brilho da borda"),
     ("Edge Glow Blue", "Brilho na borda azul"),
+    (
+        "Edge Glow With Inner Shadow",
+        "Brilho na borda com sombra interna",
+    ),
     ("Edge pixel handling", "Pixels da borda"),
     ("Edge Point", "Ponto da borda"),
     ("Edge Rays", "Raios dos contornos"),
@@ -1697,6 +4277,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Edge Threshold", "Limiar de contornos"),
     ("Edge Width", "Largura dos contornos"),
     ("Edges", "Bordas"),
+    (
+        "Edges and contrast made crisper.",
+        "Bordas e contraste mais nítidos.",
+    ),
     ("Edit", "Editar"),
     ("Edit Details", "Editar detalhes"),
     ("Edit Events", "Editar eventos"),
@@ -1704,6 +4288,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Edit in Object Space", "Editar no espaço do objeto"),
     ("Edit MIDI Message", "Editar mensagem MIDI"),
     ("Edit Mode", "Modo de edição"),
+    (
+        "Edit Multicamera Audio with Video",
+        "Editar áudio multicâmera com vídeo",
+    ),
     ("Edit path", "Editar caminho"),
     ("Edit Quick Tags", "Editar tags rápidas"),
     ("Edit Quick Tags…", "Editar tags rápidas…"),
@@ -1711,6 +4299,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Edit Search…", "Editar pesquisa…"),
     ("Edit Source Project", "Editar projeto de origem"),
     ("Edit Tool", "Ferramenta de edição"),
+    (
+        "Edit Visible Button Set (Trimmer)",
+        "Editar botões visíveis (Trimmer)",
+    ),
+    (
+        "Edit Visible Button Set (Video Preview)",
+        "Editar botões visíveis (Video Preview)",
+    ),
     ("Edit Visible Button Set…", "Editar botões visíveis…"),
     ("Edit Visible Buttons…", "Editar botões visíveis…"),
     ("Editing", "Edição"),
@@ -1718,12 +4314,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Editing Tool", "Ferramenta de edição"),
     ("Edit…", "Editar…"),
     ("EDL Text File (*.edl)…", "Arquivo de texto EDL (*.edl)…"),
+    (
+        "EDL Text File (*.edl, *.txt)…",
+        "Arquivo de texto EDL (*.edl, *.txt)…",
+    ),
     ("Effect", "Efeito"),
     ("Effect / Original", "Efeito / original"),
     ("Effect only", "Apenas o efeito"),
     ("Effect settings", "Configurações do efeito"),
     ("Effect: {}", "Efeito: {}"),
     ("Effects", "Efeitos"),
+    (
+        "Effects before this button work on the track's own picture; those after it on its compositing group's picture, once the track is composited into it.",
+        "Os efeitos antes deste botão agem sobre a imagem da própria trilha; os depois dele, sobre a imagem do grupo de composição, depois que a trilha é composta nele.",
+    ),
     ("Effects:", "Efeitos:"),
     ("Eight Colors", "Oito cores"),
     ("Eighth Note Triplets", "Tercinas de colcheia"),
@@ -1742,6 +4346,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Ellipse", "Elipse"),
     ("Elliptical", "Elíptico"),
     ("Elliptical Ring", "Anel elíptico"),
+    (
+        "Elliptical Transparent to Black",
+        "Elíptico de transparente a preto",
+    ),
     ("Elliptical White to Black", "Elíptico de branco a preto"),
     ("Ember", "Brasa"),
     ("Embers", "Brasas"),
@@ -1756,24 +4364,112 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Enable 3", "Ativar 3"),
     ("Enable 4", "Ativar 4"),
     ("Enable 5", "Ativar 5"),
+    (
+        "Enable auto-detection of 360° media",
+        "Ativar a detecção automática de mídia 360°",
+    ),
+    (
+        "Enable Automatic FX Window Resizing",
+        "Ativar o redimensionamento automático da janela de FX",
+    ),
     ("Enable autosave", "Ativar o salvamento automático"),
+    (
+        "Enable direct GPU import path",
+        "Ativar o caminho direto de importação pela GPU",
+    ),
     ("Enable enhancement", "Habilitar aprimoramento"),
     ("Enable hard clipping", "Corte duro"),
+    (
+        "Enable Hardware Decoding for supported formats",
+        "Ativar a decodificação por hardware nos formatos suportados",
+    ),
     ("Enable high shelf", "Ativar a prateleira de agudos"),
     ("Enable Hover Scrub", "Ativar scrub ao passar o mouse"),
     ("Enable joystick support", "Ativar o suporte a joystick"),
+    (
+        "Enable looping on events by default",
+        "Ativar o loop nos eventos por padrão",
+    ),
     ("Enable low shelf", "Ativar a prateleira de graves"),
+    (
+        "Enable low-pass filter on LFE (surround projects only)",
+        "Ativar filtro passa-baixa no LFE (só projetos surround)",
+    ),
+    (
+        "Enable MKV Reader (experimental)",
+        "Ativar o leitor de MKV (experimental)",
+    ),
     ("Enable Multicamera Editing", "Ativar edição multicâmera"),
+    (
+        "Enable multichannel mapping",
+        "Ativar mapeamento multicanal",
+    ),
+    (
+        "Enable no-recompress rendering",
+        "Ativar a renderização sem recompressão",
+    ),
+    (
+        "Enable OpenCL/GL Interop for Intel GPU",
+        "Ativar a interoperabilidade OpenCL/GL em GPU Intel",
+    ),
+    (
+        "Enable or disable the smart enhancement.",
+        "Habilite ou desabilite o aprimoramento inteligente.",
+    ),
+    (
+        "Enable Overwrite of Timeline Events",
+        "Ativar sobrescrita de eventos da timeline",
+    ),
     ("Enable particles", "Ativar partículas"),
     ("Enable Preview Scaling", "Ativar dimensionamento da prévia"),
+    (
+        "Enable QSV Encoding and Decoding (where available)",
+        "Ativar codificação e decodificação QSV (onde houver)",
+    ),
     ("Enable Rotation", "Ativar rotação"),
     ("Enable Snapping", "Ativar encaixe"),
+    (
+        "Enable Snapping (Hold Shift to Override)",
+        "Ativar encaixe (segure Shift para ignorar)",
+    ),
     ("Enable Snapping to Grid", "Ativar encaixe na grade"),
     ("Enable snapping to grid", "Ativar o encaixe na grade"),
     ("Enable ST.2084 HDR Scope", "Ativar alcance HDR ST.2084"),
+    (
+        "Enable support for 32-bit VST plug-ins",
+        "Ativar suporte a plug-ins VST de 32 bits",
+    ),
+    (
+        "Enable support for 32-bit VST plug-ins (experimental)",
+        "Ativar suporte a plug-ins VST de 32 bits (experimental)",
+    ),
+    (
+        "Enable Timeline Overwrite",
+        "Ativar sobrescrita na timeline",
+    ),
     ("Enable track buffering", "Ativar buffer por trilha"),
     ("Enable Warp Effect", "Ativar efeito de distorção"),
     ("Encode mode:", "Modo de codificação:"),
+    (
+        "Encoded by Intel Quick Sync Video.",
+        "Codificado pelo Intel Quick Sync Video.",
+    ),
+    (
+        "Encoded by the AMD graphics card (VCE/AMF).",
+        "Codificado pela placa de vídeo AMD (VCE/AMF).",
+    ),
+    (
+        "Encoded by the Mac's media engine (VideoToolbox).",
+        "Codificado pelo mecanismo de mídia do Mac (VideoToolbox).",
+    ),
+    (
+        "Encoded by the NVIDIA graphics card (NVENC).",
+        "Codificado pela placa de vídeo NVIDIA (NVENC).",
+    ),
+    (
+        "Encoded by the Qualcomm graphics card (Adreno).",
+        "Codificado pela placa de vídeo Qualcomm (Adreno).",
+    ),
     ("Encrypted", "Criptografado"),
     ("End", "Fim"),
     ("End of the Reel", "Fim do rolo"),
@@ -1785,18 +4481,54 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Energy", "Energia"),
     ("Engine", "Motor"),
     ("Engineer:", "Engenheiro:"),
+    (
+        "English is BananaV's main language; other languages are translations of it. Texts not translated yet show in English.",
+        "O inglês é o idioma principal do BananaV; os outros idiomas são traduções dele. Textos ainda não traduzidos aparecem em inglês.",
+    ),
     ("Engraving", "Gravura"),
+    (
+        "Enhances detail (unsharp mask).",
+        "Realça detalhes (máscara de nitidez).",
+    ),
+    (
+        "Enlarges the picture to hide the edges.",
+        "Amplia a imagem para esconder as bordas.",
+    ),
     ("Ensemble", "Ensemble"),
+    (
+        "Enter a lens model name to search for.",
+        "Digite o nome de um modelo de lente para procurar.",
+    ),
     ("Enter default label", "Digite o rótulo padrão"),
+    (
+        "Enter Expanded Edit Mode",
+        "Entrar no modo de edição expandida",
+    ),
     ("Enter from Bottom", "Entrar por baixo"),
     ("Enter from Left", "Entrar pela esquerda"),
     ("Enter from Right", "Entrar pela direita"),
     ("Enter from Top", "Entrar por cima"),
+    (
+        "Enter or Exit Expanded Edit Mode",
+        "Entrar ou sair do modo de edição expandida",
+    ),
+    (
+        "Enter your GL transition code",
+        "Insira seu código de transição GL",
+    ),
+    (
+        "Enumerates all lenses fulling query.",
+        "Lista todas as lentes que atendem à busca.",
+    ),
     ("Envelope Appearance", "Aparência dos envelopes"),
     ("Envelope Appearance…", "Aparência dos envelopes…"),
     ("Envelope Colors", "Cores dos envelopes"),
     ("Envelope Edit Tool", "Ferramenta de edição de envelope"),
     ("Envelope Point", "Ponto de envelope"),
+    (
+        "Envelope points with events",
+        "Pontos de envelope com os eventos",
+    ),
     ("Envelope Type:", "Tipo de envelope:"),
     ("Envelope: {}", "Envelope: {}"),
     ("EQ / Original", "EQ / original"),
@@ -1805,12 +4537,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Equalize Histogram", "Equalizar histograma"),
     ("Equalizer", "Equalizador"),
     ("Erase RW disc", "Apagar disco RW"),
+    (
+        "Erase RW disc before burning",
+        "Apagar o disco RW antes de gravar",
+    ),
     ("Erasing the disc in {}…", "Apagando o disco em {}…"),
     ("Error: {}", "Erro: {}"),
     ("Estimated file size:", "Tamanho estimado do arquivo:"),
     ("Estimated Properties", "Propriedades estimadas"),
     ("Etched", "Gravado"),
     ("Even spacing", "Espaçamento uniforme"),
+    (
+        "Evens out the level, from gentle compression to a limiter.",
+        "Iguala o nível, de uma compressão suave até um limitador.",
+    ),
     ("Event", "Evento"),
     ("Event Buttons", "Botões de evento"),
     ("Event Channels", "Canais do evento"),
@@ -1824,15 +4564,55 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Event Level", "Nível do evento"),
     ("Event Media Markers", "Marcadores de mídia de eventos"),
     ("Event Pan/Crop", "Panorâmica/recorte do evento"),
+    (
+        "Event Pan/Crop Position Keyframe",
+        "Quadro-chave da posição da panorâmica/do recorte do evento",
+    ),
     ("Event Pan/Crop: {}", "Panorâmica/corte do evento: {}"),
     ("Event Playback Rate", "Taxa de reprodução do evento"),
     ("Event Properties", "Propriedades do evento"),
     ("Event Switches", "Interruptores do evento"),
     ("Event Transition", "Transição do evento"),
+    (
+        "Event Trim / Center Cursor",
+        "Aparar evento / Centralizar cursor",
+    ),
     ("Event Velocity", "Velocidade do evento"),
     ("Event: {}", "Evento: {}"),
     ("Events", "Eventos"),
+    (
+        "Events out of order on their track were put in order.",
+        "Eventos fora de ordem na sua trilha foram postos em ordem.",
+    ),
+    (
+        "Events take their track's color and their waveforms the darker one.",
+        "Os eventos ficam com a cor da trilha e as formas de onda com a mais escura.",
+    ),
+    (
+        "Events that started before the timeline's start were moved to it.",
+        "Eventos que começavam antes do início da linha do tempo foram movidos para ele.",
+    ),
+    (
+        "Events that started before their media without Loop now start with it.",
+        "Eventos que começavam antes da sua mídia sem Loop agora começam com ela.",
+    ),
+    (
+        "Events whose media is missing or cannot play on their track were removed.",
+        "Eventos cuja mídia falta ou não pode tocar na sua trilha foram removidos.",
+    ),
+    (
+        "Events with no length were removed.",
+        "Eventos sem duração foram removidos.",
+    ),
+    (
+        "Events without a valid active take play their last take.",
+        "Eventos sem uma tomada ativa válida tocam a sua última tomada.",
+    ),
     ("Every Color", "Todas as cores"),
+    (
+        "Every color of the picture times this one's.",
+        "Cada cor da imagem multiplicada pela desta.",
+    ),
     ("Everywhere", "Em toda parte"),
     ("Exclude unused media", "Excluir a mídia não usada"),
     ("Exclude Views", "Excluir visualizações"),
@@ -1843,7 +4623,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Exit to Right", "Sair pela direita"),
     ("Exit to Top", "Sair por cima"),
     ("Expand", "Expandir"),
+    (
+        "Expand Keyframes: show this effect's envelopes",
+        "Expandir quadros-chave: mostrar os envelopes deste efeito",
+    ),
     ("Expand to Multiple Tracks", "Expandir em várias trilhas"),
+    (
+        "Expand to Multiple Tracks…",
+        "Expandir para várias trilhas…",
+    ),
     ("Expand Track Group", "Expandir o grupo de trilhas"),
     ("Expand Track Keyframes", "Expandir quadros-chave da trilha"),
     ("Expand Track Layers", "Expandir camadas da trilha"),
@@ -1851,6 +4639,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Expert", "Especialista"),
     ("Expert Mode", "Modo expert"),
     ("Explore Containing Folder", "Abrir a pasta do arquivo"),
+    (
+        "Explore Effect Filters Folder",
+        "Abrir a pasta dos pacotes de filtros",
+    ),
     ("Explorer", "Explorador"),
     ("Explorer…", "Explorador…"),
     ("Explosion", "Explosão"),
@@ -1866,13 +4658,29 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Export Preferences", "Exportar preferências"),
     ("Export Preferences…", "Exportar preferências…"),
     ("Export Properties", "Exportar propriedades"),
+    (
+        "Export Regions as Subtitles",
+        "Exportar regiões como legendas",
+    ),
     ("Export Text", "Exportar texto"),
     ("Export VEG Project", "Exportar projeto VEG"),
+    (
+        "Export XML (Final Cut Pro 7 / DaVinci Resolve)",
+        "Exportar XML (Final Cut Pro 7 / DaVinci Resolve)",
+    ),
     ("Exported to {}", "Exportado para {}"),
     ("Exposure", "Exposição"),
     ("Exposure (EV)", "Exposição (EV)"),
     ("Exposure Dissolve", "Dissolução superexposta"),
     ("Exposure Zebra", "Zebra de exposição"),
+    (
+        "Exposure, contrast, saturation, white balance and lift/gamma/gain wheels.",
+        "Exposição, contraste, saturação, balanço de branco e rodas lift/gamma/gain.",
+    ),
+    (
+        "Express Amplitude Modulation",
+        "Modulação de amplitude rápida",
+    ),
     ("Express Audio Restoration", "Restauração de áudio Express"),
     ("Express Chorus", "Coro rápido"),
     ("Express Delay", "Delay rápido"),
@@ -1889,6 +4697,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Extensions", "Extensões"),
     ("Exterior effect", "Efeito exterior"),
     ("External Control", "Controle externo"),
+    (
+        "External Control & Automation",
+        "Controle externo e automação",
+    ),
     ("External Control is off", "Controle externo desligado"),
     ("External Monitor", "Monitor externo"),
     ("Extra head and tail:", "Sobra no começo e no fim:"),
@@ -1897,7 +4709,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Extract Audio from CD…", "Extrair áudio do CD…"),
     ("Extreme", "Extremo"),
     ("Extreme Blur", "Desfoque extremo"),
+    (
+        "Extreme Guitar Compression",
+        "Compressão extrema de guitarra",
+    ),
     ("Extremely Conservative", "Extremamente conservador"),
+    (
+        "Extremely Conservative - 7.5 Setup",
+        "Extremamente conservador - Configuração 7,5",
+    ),
     ("Eye", "Olho"),
     ("Eyes", "Olhos"),
     ("Face Shade", "Sombra das faces"),
@@ -1906,6 +4726,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fade Colors", "Cores do fade"),
     ("Fade Each", "Sumir de cada um"),
     ("Fade Edge", "Borda do esmaecimento"),
+    (
+        "Fade edges of each event",
+        "Suavizar as bordas de cada trecho",
+    ),
     ("Fade in", "Fade de entrada"),
     ("Fade In", "Esmaecer na entrada"),
     ("Fade out", "Fade de saída"),
@@ -1922,6 +4746,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fade Through White", "Passar pelo branco"),
     ("Fade to Black", "Escurecer até o preto"),
     ("Fade to Color", "Transição para cor"),
+    (
+        "Fade to the top (right) or bottom (left) color (double-click: none)",
+        "Esmaecer para a cor de cima (direita) ou de baixo (esquerda) (clique duplo: nenhum)",
+    ),
     ("Fade-in curve", "Curva do fade de entrada"),
     ("Fade-out curve", "Curva do fade de saída"),
     ("Fade: {} %", "Esmaecer: {} %"),
@@ -1935,6 +4763,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Faders Control Region", "Região de controle dos faders"),
     ("Fades", "Fades"),
     ("Fades and transition", "Fades e transição"),
+    (
+        "Fades longer than their event were shortened.",
+        "Fades mais longos que o seu evento foram encurtados.",
+    ),
+    (
+        "Fades to a color and out of it to the other picture.",
+        "Vai para uma cor e sai dela para a outra imagem.",
+    ),
     ("Failing Colors", "Cores falhando"),
     ("Failing Tube", "Tubo falhando"),
     ("Fairy", "Fada"),
@@ -1946,6 +4782,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fan Wipe", "Cortina em leque"),
     ("Fancy Wooden Board", "Tábua de madeira decorada"),
     ("Fans", "Leques"),
+    (
+        "Fans open round a place.",
+        "Leques se abrem em volta de um lugar.",
+    ),
     ("Far", "Longe"),
     ("Far Apart", "Bem separados"),
     ("Far Color", "Cor de longe"),
@@ -1970,9 +4810,17 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fast Pan", "Panorâmica rápida"),
     ("Fast Roll", "Rolagem rápida"),
     ("Fast Vibrato", "Vibrato rápido"),
+    (
+        "Faster or more accurate tracking.",
+        "Rastreamento mais rápido ou mais preciso.",
+    ),
     ("Fat Kick", "Bumbo gordo"),
     ("Fat Synth", "Synth gordo"),
     ("Fatten", "Engordar"),
+    (
+        "Favor audio sync when playing Variable Frame rate (VFR) media",
+        "Priorizar a sincronia do áudio ao tocar mídia de taxa de quadros variável (VFR)",
+    ),
     ("Favorites", "Favoritos"),
     ("Feather", "Suavização"),
     ("Feather (%)", "Suavização (%)"),
@@ -1991,12 +4839,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Feather Style 4", "Estilo da suavização 4"),
     ("Feather Style 5", "Estilo da suavização 5"),
     ("Feather type", "Tipo de suavização"),
+    (
+        "Features of BananaV's own, beyond its usual workflow. Each one is off until you turn it on here.",
+        "Recursos próprios do BananaV, além do fluxo de trabalho de sempre. Cada um fica desligado até você ativá-lo aqui.",
+    ),
     ("February", "fevereiro"),
     ("Feedback", "Realimentação"),
     ("Feedback low cut", "Corte de graves da realimentação"),
     ("Feet & Frames 16mm (40 fpf)", "Pés e quadros 16mm (40 fpf)"),
     ("Feet & Frames 35mm (16 fpf)", "Pés e quadros 35mm (16 fpf)"),
+    (
+        "Feet and Frames 16mm (40 fpf)",
+        "Pés e quadros 16mm (40 fpf)",
+    ),
     ("Feet and Frames 16mm (40fpf)", "Pés e quadros 16mm (40fpf)"),
+    (
+        "Feet and Frames 35mm (16 fpf)",
+        "Pés e quadros 35mm (16 fpf)",
+    ),
     ("Feet and Frames 35mm (16fpf)", "Pés e quadros 35mm (16fpf)"),
     ("Female Rock", "Rock feminino"),
     ("Female Up-Front", "Voz feminina à frente"),
@@ -2004,7 +4864,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Female Voiceover Soft", "Locução feminina suave"),
     ("Female Vox", "Voz feminina"),
     ("Fence", "Cerca"),
+    (
+        "FET - 1-Parallel compression - Female vocal",
+        "FET - compressão paralela - voz feminina",
+    ),
     ("FET - Drum buss", "FET - bus de bateria"),
+    (
+        "FET - Parallel Comp. Drum buss",
+        "FET - comp. paralela do bus de bateria",
+    ),
+    (
+        "FET - Parallel compression - Hairy",
+        "FET - compressão paralela - peluda",
+    ),
     ("FET style 1", "Estilo FET 1"),
     ("FET style 2", "Estilo FET 2"),
     ("Fibers", "Fibras"),
@@ -2016,14 +4888,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fifth down", "Quinta abaixo"),
     ("Fifth up", "Quinta acima"),
     ("File", "Arquivo"),
+    (
+        "File Format Properties…",
+        "Propriedades do formato de arquivo…",
+    ),
     ("File I/O", "E/S de arquivo"),
     ("File length:", "Duração do arquivo:"),
     ("File name:", "Nome do arquivo:"),
     ("File Path", "Caminho do arquivo"),
     ("File properties:", "Propriedades do arquivo:"),
+    (
+        "File › Render exports MP4 (H.264/HEVC with AAC), WAV or a PNG sequence. Tools › Generate Loudness Log measures the loudness (EBU R 128).",
+        "Arquivo › Renderizar exporta MP4 (H.264/HEVC com AAC), WAV ou sequência PNG. Ferramentas › Gerar registro de intensidade de som mede a sonoridade (EBU R 128).",
+    ),
     ("File:", "Arquivo:"),
+    (
+        "Files of this format keep no path reference.",
+        "Arquivos deste formato não guardam o caminho do projeto.",
+    ),
     ("Fill", "Preencher"),
     ("Fill Light", "Luz de preenchimento"),
+    (
+        "Fills the bars around a picture of other proportions (a portrait video in a landscape frame) with the picture itself, enlarged and blurred behind it.",
+        "Preenche as barras em volta de uma imagem de outra proporção (um vídeo em pé num quadro deitado) com a própria imagem, ampliada e desfocada atrás dela.",
+    ),
     ("Film", "Filme"),
     ("Film Burn", "Queima de filme"),
     ("Film Effects", "Efeitos de filme"),
@@ -2034,10 +4922,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Film Stock Grain", "Grão de película"),
     ("Film Strip", "Tira de filme"),
     ("Film Test", "Teste de filme"),
+    (
+        "Film that has been shown too often: scratches, dust, flicker and sway.",
+        "Filme exibido vezes demais: riscos, poeira, cintilação e balanço.",
+    ),
+    (
+        "Film's grain, gray or colored.",
+        "O grão do filme, cinza ou colorido.",
+    ),
     ("Filter 1980", "Filtro 1980"),
     ("Filter frequency", "Frequência do filtro"),
     ("Filter Graph", "Gráfico de filtros"),
     ("Filter order", "Ordem do filtro"),
+    (
+        "Filter package deleted: {}",
+        "Pacote de filtros apagado: {}",
+    ),
+    (
+        "Filter package renamed: {}",
+        "Pacote de filtros renomeado: {}",
+    ),
     ("Filter package: {}", "Pacote de filtros: {}"),
     ("Filter Packages", "Pacotes de filtros"),
     ("Filter Q", "Q do filtro"),
@@ -2050,6 +4954,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Find Edges", "Encontrar bordas"),
     ("Finding the beats…", "Procurando as batidas…"),
     ("Finding the tempo…", "Procurando o andamento…"),
+    (
+        "Finds skin by its color and smooths it, keeping its texture and glow.",
+        "Encontra a pele pela cor e a suaviza, mantendo sua textura e seu brilho.",
+    ),
     ("Fine", "Fina"),
     ("Fineness", "Finura"),
     ("Finest", "Mais fino"),
@@ -2063,8 +4971,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("First image:", "Primeira imagem:"),
     ("First Keyframe", "Primeiro quadro-chave"),
     ("First Phones", "Primeiros celulares"),
+    (
+        "First track number on disc:",
+        "Número da primeira faixa no disco:",
+    ),
     ("Fisheye", "Olho de peixe"),
     ("Fit", "Ajustar"),
+    (
+        "Fit Media to Fill Selection",
+        "Ajustar mídia para preencher a seleção",
+    ),
     ("Fit to Fill", "Ajustar para preencher"),
     ("Fit to Project", "Ajustar ao projeto"),
     ("Five Points", "Cinco pontas"),
@@ -2077,6 +4993,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fixed Parallelogram", "Paralelogramo fixo"),
     ("Fixed radius", "Raio fixo"),
     ("Fixed Shape", "Forma fixa"),
+    (
+        "Fixed Shape keeps the frame's proportions, Fixed Parallelogram scales each way and shears, Free Form pins each corner.",
+        "Forma fixa mantém as proporções do quadro, Paralelogramo fixo muda cada lado e inclina, Forma livre prende cada canto.",
+    ),
     ("FLAC Audio", "Áudio FLAC"),
     ("Flag", "Bandeira"),
     ("Flame", "Chama"),
@@ -2095,8 +5015,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Flashbulbs", "Flashes de fotógrafos"),
     ("Flashes", "Clarões"),
     ("Flat", "Plano"),
+    (
+        "Flat colors and ink outlines.",
+        "Cores lisas e contornos a tinta.",
+    ),
     ("Flat Gouache", "Guache liso"),
     ("Flat Horizon", "Horizonte plano"),
+    (
+        "Flat steps of color, as a printed poster's.",
+        "Degraus lisos de cor, como os de um pôster impresso.",
+    ),
+    (
+        "Fletcher-Munson curve (low volume compensation)",
+        "Curva de Fletcher-Munson (compensação de volume baixo)",
+    ),
     ("Flicker", "Cintilação"),
     ("Flicker Control", "Controle de cintilação"),
     ("Flicker Frequency", "Frequência da cintilação"),
@@ -2122,6 +5054,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Flow", "Fluxo"),
     ("Flow Size", "Tamanho do fluxo"),
     ("Flower", "Flor"),
+    (
+        "Flowing noise that bends the picture: water, heat, dreams.",
+        "Ruído que flui e entorta a imagem: água, calor, sonhos.",
+    ),
     ("Fluorescent", "Fluorescente"),
     ("Fluorescent Light Corrected", "Luz fluorescente corrigida"),
     ("Flutter", "Tremulação rápida"),
@@ -2143,6 +5079,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Folder with OFX plug-ins", "Pasta com plug-ins OFX"),
     ("Folder:", "Pasta:"),
     ("Folder: {}", "Pasta: {}"),
+    (
+        "Folders searched for plug-ins:",
+        "Pastas onde os plug-ins são procurados:",
+    ),
     ("Folding", "Dobras do fluxo"),
     ("Folds", "Dobras"),
     ("Follow", "Seguir"),
@@ -2151,22 +5091,94 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Follow the Motion", "Seguir o movimento"),
     ("Follow the Picture", "Seguir a imagem"),
     ("Follow the Sun", "Seguir o sol"),
+    (
+        "Follows the masked object from the cursor, keyframing the mask's location (and its angle and size, as Mode says).",
+        "Segue o objeto mascarado a partir do cursor, criando quadros-chave da posição da máscara (e do ângulo e do tamanho, como diz o Modo).",
+    ),
+    (
+        "Follows the points from the cursor on, keyframing them and setting their anchors.",
+        "Rastreia os pontos a partir do cursor, criando quadros-chave deles e marcando as âncoras.",
+    ),
+    (
+        "Follows what the mask covers from the cursor on, keyframing the mask.",
+        "Segue o que a máscara cobre a partir do cursor, criando keyframes na máscara.",
+    ),
     ("Font", "Fonte"),
+    (
+        "For donors in Brazil: a donation through PIX helps BananaV go on.",
+        "Para quem está no Brasil: uma doação por PIX ajuda o BananaV a continuar.",
+    ),
+    (
+        "For Perspective: where it ends, from the frame's bottom.",
+        "Para Perspectiva: onde termina, a partir de baixo do quadro.",
+    ),
+    (
+        "For Stop Motion: how many frames each picture stays.",
+        "Para Stop motion: quantos quadros cada imagem fica.",
+    ),
     ("Foreground", "Primeiro plano"),
+    (
+        "Foreground Left, No Shadow",
+        "Primeiro plano à esquerda, sem sombra",
+    ),
+    (
+        "Foreground Maximum Shadow",
+        "Primeiro plano com sombra máxima",
+    ),
     ("Foreground No Shadow", "Primeiro plano sem sombra"),
     ("Foreground Opacity", "Opacidade do primeiro plano"),
+    (
+        "Foreground Right, No Shadow",
+        "Primeiro plano à direita, sem sombra",
+    ),
     ("Foreground Scaled", "Primeiro plano reduzido"),
     ("Forest", "Floresta"),
     ("Forget it", "Descartar"),
     ("Format", "Formato"),
+    (
+        "Format not supported by BananaV yet",
+        "Formato ainda não suportado pelo BananaV",
+    ),
     ("Format:", "Formato:"),
     ("Format: {}", "Formato: {}"),
+    (
+        "Formats written from scratch from the public specifications.",
+        "Formatos escritos do zero a partir das especificações públicas.",
+    ),
     ("Forward", "Avançar"),
+    (
+        "Forward begins in the gradient's dark areas, Reverse in its light ones.",
+        "Para a frente começa nas áreas escuras do gradiente; Inverso, nas claras.",
+    ),
+    (
+        "Forward: the next picture shows inside the star first. Reverse: outside it first.",
+        "Para a frente: a próxima imagem aparece primeiro dentro da estrela. Inverso: primeiro fora dela.",
+    ),
     ("Found Lenses", "Lentes encontradas"),
+    (
+        "Four bands, each a low shelf, a peak or a high shelf.",
+        "Quatro bandas, cada uma uma prateleira de graves, um pico ou uma prateleira de agudos.",
+    ),
+    (
+        "Four bands, each compressed on its own: tames plosives, sibilants or a boomy low end.",
+        "Quatro bandas, cada uma comprimida à parte: doma plosivas, sibilantes ou graves embolados.",
+    ),
+    (
+        "Four Circles, Out, White Border",
+        "Quatro círculos, para fora, borda branca",
+    ),
     ("Four Corners", "Quatro cantos"),
     ("Four Diamonds", "Quatro losangos"),
+    (
+        "Four Diamonds, Out, Red Border",
+        "Quatro losangos, para fora, borda vermelha",
+    ),
     ("Four Inks", "Quatro tintas"),
     ("Four Panes", "Quatro painéis"),
+    (
+        "Four peak or notch bands, with low and high shelves.",
+        "Quatro bandas de pico ou corte, com prateleiras de graves e de agudos.",
+    ),
     ("Four Points", "Quatro pontas"),
     ("Four Way Split", "Divisão em quatro"),
     ("Fourth", "Quarta"),
@@ -2190,8 +5202,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Frames", "Fotogramas"),
     ("Frames a Second", "Quadros por segundo"),
     ("Frames Apart", "Quadros entre ecos"),
+    (
+        "Frames before and after averaged, as a slow shutter's.",
+        "A média dos quadros antes e depois, como num obturador lento.",
+    ),
     ("Frames From", "Quadros de"),
     ("Frames not recompressed:", "Quadros não recomprimidos:"),
+    (
+        "Frames out of order, at random, around their own.",
+        "Quadros fora de ordem, ao acaso, em volta do seu.",
+    ),
     ("Framing (pan/crop)", "Enquadramento (pan/crop)"),
     ("Frantic", "Frenético"),
     ("Free disk space:", "Espaço livre em disco:"),
@@ -2199,6 +5219,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Free Disk Space: {}", "Espaço livre em disco: {}"),
     ("Free Form", "Forma livre"),
     ("Free Lens", "Lente solta"),
+    (
+        "Free storage space in selected folder:",
+        "Espaço livre na pasta selecionada:",
+    ),
+    (
+        "Free-wheel for time code loss",
+        "Seguir sozinho quando o código de tempo se perder",
+    ),
+    (
+        "Free-wheel playback time (seconds):",
+        "Tempo tocando sozinho (segundos):",
+    ),
+    (
+        "Free-wheel slack time (frames):",
+        "Folga antes de tocar sozinho (quadros):",
+    ),
     ("Freeze Frame", "Congelar quadro"),
     ("Freeze Frame at Cursor", "Congelar quadro no cursor"),
     ("Freeze motion", "Movimento congelado"),
@@ -2209,12 +5245,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Friday", "sexta-feira"),
     ("Fringed Lights", "Luzes com franjas"),
     ("From", "De"),
+    (
+        "From a new moon (0) to a full one (100).",
+        "De uma lua nova (0) a uma cheia (100).",
+    ),
+    (
+        "From all at once (0) to a wave across the frame (100).",
+        "De tudo de uma vez (0) a uma onda pelo quadro (100).",
+    ),
+    (
+        "From all over at once (0) to a line that crosses the frame (100).",
+        "De toda parte ao mesmo tempo (0) a uma linha que cruza o quadro (100).",
+    ),
     ("From Below", "Vindo de baixo"),
+    (
+        "From flat areas of color (0) to a smooth blend.",
+        "De áreas lisas de cor (0) a uma mistura suave.",
+    ),
     ("From In", "Desde dentro"),
     ("From Space", "Do espaço"),
     ("From the Bottom", "De baixo para cima"),
     ("From the Middle", "A partir do meio"),
     ("From the Right", "Vindo da direita"),
+    (
+        "From the shot (0) to its end (100): animate it, or let it fire by itself.",
+        "Do disparo (0) ao seu fim (100): anime-o, ou deixe-o disparar sozinho.",
+    ),
     ("From the Sides", "Dos lados"),
     ("From:", "De:"),
     ("Front (L/R)", "Frente (L/R)"),
@@ -2229,6 +5285,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Full Pull", "Puxão total"),
     ("Full Range", "Faixa completa"),
     ("Full Turn", "Volta inteira"),
+    (
+        "Full-frame message generation:",
+        "Envio de mensagens de quadro completo:",
+    ),
+    (
+        "Full-resolution rendering quality:",
+        "Qualidade da renderização completa:",
+    ),
     ("Fullscreen (4:3)", "Tela cheia (4:3)"),
     ("Function", "Função"),
     ("Fur", "Pelo"),
@@ -2238,6 +5302,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Fuzz 2", "Fuzz 2"),
     ("FX Automation", "Automação FX"),
     ("FX Automation Chooser", "Seletor de automação FX"),
+    (
+        "FX Automation Envelopes",
+        "Envelopes de automação de efeitos",
+    ),
     ("FX Automation…", "Automação FX…"),
     ("FX Bypassed", "Efeitos ignorados"),
     ("FX Parameter {}", "Parâmetro de FX {}"),
@@ -2254,11 +5322,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Gamma B", "Gama B"),
     ("Gamma G", "Gama G"),
     ("Gamma R", "Gama R"),
+    (
+        "Gamma, gain and lift, for the whole picture and for each channel.",
+        "Gama, ganho e lift, para a imagem toda e para cada canal.",
+    ),
     ("Gap", "Vão"),
     ("Gap Color", "Cor dos vãos"),
     ("Gapper (insert)", "Gapper (inserir)"),
     ("Gapper/Snipper", "Inserir/cortar trechos"),
     ("Gaps", "Vãos"),
+    (
+        "Gas lit from inside, with stars through it.",
+        "Gás iluminado por dentro, com estrelas através dele.",
+    ),
     ("Gate", "Portão"),
     ("Gaussian", "Gaussiano"),
     ("Gaussian (asymmetric)", "Gaussiano (assimétrico)"),
@@ -2269,10 +5345,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("General Options", "Opções gerais"),
     ("General preferences:", "Preferências gerais:"),
     ("Generate", "Gerar"),
+    (
+        "Generate Loudness Log",
+        "Gerar registro de intensidade de som",
+    ),
     ("Generate MIDI Clock", "Gerar relógio MIDI"),
+    (
+        "Generate MIDI Clock settings:",
+        "Configurações de Gerar relógio MIDI:",
+    ),
     ("Generate MIDI Timecode", "Gerar código de tempo MIDI"),
+    (
+        "Generate MIDI Timecode settings:",
+        "Configurações de Gerar código de tempo MIDI:",
+    ),
     ("generated", "gerada"),
     ("Generated media", "Mídia gerada"),
+    (
+        "Generated media has no file to keep markers in.",
+        "Mídia gerada não tem arquivo onde guardar marcadores.",
+    ),
     ("Generated Media…", "Mídia gerada…"),
     ("Generic Control", "Controle genérico"),
     ("Generic control mapping", "Mapeamento de controle genérico"),
@@ -2288,7 +5380,31 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Ghosts", "Fantasmas"),
     ("Gibbous", "Gibosa"),
     ("Gigabytes", "Gigabytes"),
+    (
+        "Give \"effect\" (a transition), \"length\" or \"remove\".",
+        "Dê \"effect\" (uma transição), \"length\" ou \"remove\".",
+    ),
+    (
+        "Give \"start\", \"end\" or both.",
+        "Dê \"start\", \"end\" ou os dois.",
+    ),
+    (
+        "Give \"track\" or \"event\", one of them.",
+        "Dê \"track\" ou \"event\", um dos dois.",
+    ),
+    (
+        "Give --args or --args-file, not both.",
+        "Dê --args ou --args-file, não os dois.",
+    ),
     ("Give it to the track and edit", "Dar à trilha e editar"),
+    (
+        "Give one of \"event\", \"track\", \"media\", \"output\" (the video output) or \"master\" (the Master bus).",
+        "Dê um destes: \"event\", \"track\", \"media\", \"output\" (a saída de vídeo) ou \"master\" (o barramento Master).",
+    ),
+    (
+        "Gives a picture with transparency depth: a shadow, a glow and an embossed surface lit by a light.",
+        "Dá profundidade a uma imagem com transparência: sombra, brilho difuso e uma superfície em relevo iluminada por uma luz.",
+    ),
     ("GL Transition", "GL Transition"),
     ("GL Transitions", "GL Transitions"),
     ("Glare", "Ofuscamento"),
@@ -2300,6 +5416,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Glasses", "Óculos"),
     ("Glint", "Cintilação"),
     ("Glint Dissolve", "Dissolução com cintilação"),
+    (
+        "Glinting streaks, colored or not, from the picture's highlights.",
+        "Raios cintilantes, coloridos ou não, saindo dos realces da imagem.",
+    ),
     ("Glitch Displace", "Falha com deslocamento"),
     ("Glitch Dissolve", "Dissolução com falha"),
     ("Glitch Memories", "Memórias com falhas"),
@@ -2318,7 +5438,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Glowing Walls", "Paredes brilhantes"),
     ("Go To", "Ir para"),
     ("Go to End", "Ir para fim do projeto"),
+    (
+        "Go to End of Selection/View",
+        "Ir para fim da seleção/visualização de tempo",
+    ),
     ("Go to Start", "Ir para início do projeto"),
+    (
+        "Go to Start of Selection/View",
+        "Ir para início da seleção/visualização de tempo",
+    ),
     ("Go To…", "Ir para tempo…"),
     ("Goes Dark", "Escurecer"),
     ("Gold", "Ouro"),
@@ -2329,6 +5457,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Gone", "Lado apagado"),
     ("Goo", "Gosma"),
     ("Good", "Boa"),
+    (
+        "GPU acceleration of video processing:",
+        "Aceleração por GPU do processamento de vídeo:",
+    ),
     ("GPU: {} %", "GPU: {} %"),
     ("Grab area:", "Área de agarre:"),
     ("Grade", "Graduação"),
@@ -2340,10 +5472,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Gradient Wipe", "Varredura por gradiente"),
     ("Gradual Glow", "Brilho gradual"),
     ("Grain", "Grão"),
+    (
+        "Grain (amplitude falloff)",
+        "Granulação (queda de amplitude)",
+    ),
+    (
+        "Grain by grain, as sand blown across.",
+        "Grão por grão, como areia soprada.",
+    ),
     ("Grain Dissolve", "Dissolução com grão"),
+    (
+        "Grain grows until it is the picture, and the other comes out of it.",
+        "O grão cresce até ser a imagem, e a outra sai dele.",
+    ),
     ("Grain over the picture.", "Granulação sobre a imagem."),
     ("Grain Remove", "Remover grão"),
     ("Grain Size", "Tamanho do grão"),
+    (
+        "Grain, by how bright the picture is, in color or not.",
+        "Grão, conforme a claridade da imagem, colorido ou não.",
+    ),
     ("Grainy", "Granulado"),
     ("Grand Canyon", "Grand Canyon"),
     ("Grand canyon", "Grand Canyon"),
@@ -2358,6 +5506,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Gravel", "Cascalho"),
     ("Gray", "Cinza"),
     ("Gray Fade", "Esmaecer em cinza"),
+    (
+        "Gray noise, the same in red, green and blue; unchecked, each channel gets its own and the specks are colored.",
+        "Ruído cinza, o mesmo no vermelho, no verde e no azul; desmarcado, cada canal recebe o seu e os pontos ficam coloridos.",
+    ),
     ("Gray Plate", "Placa cinza"),
     ("Gray Smoke", "Fumaça cinza"),
     ("Grays", "Cinzas"),
@@ -2373,6 +5525,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Green Gain", "Ganho do verde"),
     ("Green Gamma", "Gama do verde"),
     ("Green Highlight", "Realce verde"),
+    (
+        "Green Highlights on Brights",
+        "Realces verdes nas partes claras",
+    ),
     ("Green Lift", "Lift do verde"),
     ("Green Midtones", "Meios-tons verdes"),
     ("Green Night", "Noite verde"),
@@ -2383,6 +5539,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Green Terminal", "Terminal verde"),
     ("Green:", "Verde:"),
     ("Green: {}", "Verde: {}"),
+    (
+        "Greens and magentas toward green (left) or magenta (right).",
+        "Verdes e magentas puxados para o verde (esquerda) ou o magenta (direita).",
+    ),
     ("Grid", "Grade"),
     ("Grid Flip", "Grade virando"),
     ("Grid offset", "Deslocamento da grade"),
@@ -2403,12 +5563,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Group1", "Grupo1"),
     ("Group2", "Grupo2"),
     ("Group: {}", "Grupo: {}"),
+    (
+        "Grouping needs two events or more.",
+        "Agrupar precisa de dois eventos ou mais.",
+    ),
+    (
+        "Groups the individual parameters.",
+        "Agrupa os parâmetros individuais.",
+    ),
+    (
+        "Groups the visualization parameters.",
+        "Agrupa os parâmetros de visualização.",
+    ),
     ("Grow", "Crescer"),
     ("Grunge", "Desgaste"),
     ("Guitar", "Guitarra"),
     ("Guitar distortion 1", "Distorção de guitarra 1"),
     ("Guitar distortion 2", "Distorção de guitarra 2"),
+    (
+        "Guitar distortion 3 (fuzzy)",
+        "Distorção de guitarra 3 (fuzz)",
+    ),
     ("Guitar Stereo Swirl", "Redemoinho estéreo de guitarra"),
+    (
+        "H.264 video and AAC audio in MP4: plays everywhere. Encoded by the processor or by a graphics card (NVENC, AMD, Quick Sync).",
+        "Vídeo H.264 e áudio AAC em MP4: toca em qualquer lugar. Codificado pelo processador ou por uma placa de vídeo (NVENC, AMD, Quick Sync).",
+    ),
     ("Hacked", "Hackeado"),
     ("Hair", "Cabelo"),
     ("Hairs", "Fios de cabelo"),
@@ -2437,6 +5617,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Hand Drawn", "Feito à mão"),
     ("Hand Held", "Câmera na mão"),
     ("Hands", "Ponteiros"),
+    (
+        "Hands sweep round a place.",
+        "Ponteiros varrem em volta de um lugar.",
+    ),
     ("Hank on Escape Route", "Hank na rota de fuga"),
     ("Hard", "Dura"),
     ("Hard flange", "Flange forte"),
@@ -2444,6 +5628,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Hard Light", "Luz forte"),
     ("Hard square", "Quadrada dura"),
     ("Hardness", "Dureza"),
+    (
+        "Hardware decoder to use:",
+        "Decodificador de hardware a usar:",
+    ),
     ("Hardware Detection", "Detecção de hardware"),
     ("Hardware Out {}/{}", "Saída de hardware {}/{}"),
     ("Harvest", "Colheita"),
@@ -2464,6 +5652,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Heat Haze", "Ar quente"),
     ("Heaven", "Céu aberto"),
     ("Heavy", "Forte"),
+    (
+        "Heavy Blend, Alpha Scales Channels",
+        "Mistura forte, alfa escala os canais",
+    ),
     ("Heavy Contrast", "Contraste forte"),
     ("Heavy Line Every", "Linha grossa a cada"),
     ("Heavy Stabilization", "Estabilização forte"),
@@ -2481,8 +5673,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Height scale", "Escala de altura"),
     ("Height:", "Altura:"),
     ("Help", "Ajuda"),
+    (
+        "Helps set the thresholds: the motion as colors, where the blur goes, or the rest darkened. Turn it off before rendering.",
+        "Ajuda a acertar os limiares: o movimento em cores, onde vai o desfoque ou o resto escurecido. Desligue antes de renderizar.",
+    ),
     ("Heptagon", "Heptágono"),
     ("Herringbone", "Espinha de peixe"),
+    (
+        "HEVC (H.265) video and AAC audio in MP4: about half the size of H.264 at the same quality.",
+        "Vídeo HEVC (H.265) e áudio AAC em MP4: cerca de metade do tamanho do H.264 com a mesma qualidade.",
+    ),
     ("Hexagon", "Hexágono"),
     ("Hexagonalize", "Hexágonos"),
     ("Hexagons", "Hexágonos"),
@@ -2495,6 +5695,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Hide the description of {}", "Ocultar a descrição de {}"),
     ("High", "Altos"),
     ("High (dB)", "Agudos (dB)"),
+    (
+        "High (slow, great for all bands)",
+        "Alta (lenta, ótima para todas as bandas)",
+    ),
+    (
+        "High attenuation frequency",
+        "Frequência de atenuação dos agudos",
+    ),
     ("High Color", "Cor do alto"),
     ("High Contrast", "Alto contraste"),
     ("High Extrusion", "Extrusão alta"),
@@ -2518,6 +5726,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("High-pass", "Passa-altas"),
     ("High-pass contour", "Contorno passa-altas"),
     ("High-shelf", "Prateleira de agudos"),
+    (
+        "Higher: also splits on soft scene changes.",
+        "Mais alta: divide também em mudanças suaves de cena.",
+    ),
     ("Highest", "Máxima"),
     ("Highlight", "Destaque"),
     ("Highlight Blur", "Desfoque dos realces"),
@@ -2535,6 +5747,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Highlights Saturation", "Realces de saturação"),
     ("Highlights Tint", "Tonalidade dos realces"),
     ("Highpass Triangular", "Triangular passa-altas"),
+    (
+        "HipHop Limiter +6dB (Tight Bass)",
+        "Limitador hip-hop +6 dB (grave firme)",
+    ),
+    (
+        "Hiss cut (cut above 8 kHz by 6 dB)",
+        "Corte de chiado (6 dB acima de 8 kHz)",
+    ),
+    (
+        "Hiss removal (cut frequencies above 6 kHz by 40 dB)",
+        "Remover chiado (cortar 40 dB acima de 6 kHz)",
+    ),
     ("Histogram", "Histograma"),
     ("Histogram Cut-Off", "Corte do histograma"),
     ("Histogram Equalization", "Equalização de histograma"),
@@ -2546,6 +5770,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Hold last frame", "Manter último quadro"),
     ("Hold Peaks", "Manter picos"),
     ("Hold Valleys", "Manter quedas"),
+    (
+        "Holds light and color within limits, easing off before them.",
+        "Mantém a luz e a cor dentro de limites, aliviando antes deles.",
+    ),
+    (
+        "Holds one frame, always or every so often.",
+        "Segura um quadro, sempre ou de tempos em tempos.",
+    ),
     ("Holidays", "Festas"),
     ("Hollow Squares", "Quadrados vazados"),
     ("Hologram", "Holograma"),
@@ -2558,6 +5790,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Horizontal blur", "Desfoque horizontal"),
     ("Horizontal diffusion", "Difusão horizontal"),
     ("Horizontal flip", "Inverter na horizontal"),
+    (
+        "Horizontal grid divisions (#):",
+        "Divisões horizontais da grade (nº):",
+    ),
     ("Horizontal Light", "Horizontal leve"),
     ("Horizontal Medium", "Horizontal médio"),
     ("Horizontal mirror", "Espelho horizontal"),
@@ -2570,24 +5806,1036 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Horizontal range", "Alcance horizontal"),
     ("Horizontal Tooth Blinds", "Persiana dentada horizontal"),
     ("Horizontal waves", "Ondas horizontais"),
+    (
+        "Horizontal, In, Black Border",
+        "Horizontal, para dentro, borda preta",
+    ),
+    (
+        "Horizontal, In, No Border",
+        "Horizontal, para dentro, sem borda",
+    ),
+    (
+        "Horizontal, Out, No Border",
+        "Horizontal, para fora, sem borda",
+    ),
+    (
+        "Horizontal, Out, White Border",
+        "Horizontal, para fora, borda branca",
+    ),
+    (
+        "Horizontal, Out, Yellow Border",
+        "Horizontal, para fora, borda amarela",
+    ),
+    (
+        "Horizontal: the doors move across the frame. Vertical: up and down.",
+        "Horizontal: as portas se movem de um lado ao outro do quadro. Vertical: para cima e para baixo.",
+    ),
     ("Horror Corridor", "Corredor de terror"),
     ("Hospital hallway", "Corredor de hospital"),
     ("Host Command", "Comando"),
     ("Hot", "Lugar quente"),
     ("Hot Master", "Master quente"),
+    (
+        "How a candidate box is judged: least squares, least difference, or how well the pattern correlates (the steadiest under light that changes).",
+        "Como uma caixa candidata é julgada: pelos menores quadrados, pela menor diferença, ou por quão bem o padrão se correlaciona (o mais firme sob uma luz que muda).",
+    ),
+    (
+        "How a film print answers to light: rolled highlights, lifted blacks, its tints.",
+        "Como uma cópia de filme responde à luz: realces suavizados, pretos levantados, suas tonalidades.",
+    ),
+    (
+        "How big the flare's elements are.",
+        "O tamanho dos elementos do reflexo.",
+    ),
+    (
+        "How big the grains are: at 0, one a 240th of the frame's height.",
+        "O tamanho dos grãos: em 0, um 240 avos da altura do quadro.",
+    ),
+    (
+        "How big the interface is drawn, over the screen's own scaling (50–200 %).",
+        "O tamanho com que a interface é desenhada, por cima da escala da própria tela (50–200 %).",
+    ),
+    (
+        "How big the loop is, a part of half the frame.",
+        "O tamanho do laço, uma parte da metade do quadro.",
+    ),
+    (
+        "How big the picture is where it starts (in) or ends (out), in percent of the frame.",
+        "O tamanho da imagem onde ela começa (para dentro) ou termina (para fora), em porcentagem do quadro.",
+    ),
+    (
+        "How big the picture is: 1 as it comes.",
+        "O tamanho da imagem: 1 é como ela vem.",
+    ),
+    (
+        "How big the printing dots are; under 0.15 the picture shows through.",
+        "O tamanho dos pontos de impressão; abaixo de 0,15 a imagem aparece por trás.",
+    ),
     ("How big the shape is.", "O tamanho da forma."),
+    (
+        "How blurred the picture behind is.",
+        "Quão desfocada é a imagem de trás.",
+    ),
+    (
+        "How bright a light must be to bloom, in percent.",
+        "Quão clara uma luz precisa ser para brilhar, em porcentagem.",
+    ),
+    (
+        "How bright a part must be to burst, in percent: each channel under it is left out.",
+        "Quão clara uma parte precisa ser para explodir, em porcentagem: cada canal abaixo disso fica de fora.",
+    ),
+    (
+        "How bright a part must be to glint, in percent.",
+        "Quão clara uma parte precisa ser para brilhar, em porcentagem.",
+    ),
+    (
+        "How bright a part must be to send rays, in percent.",
+        "Quão clara uma parte precisa ser para soltar raios, em porcentagem.",
+    ),
+    (
+        "How bright the brightest lights bloom.",
+        "Quanto brilham as luzes mais claras.",
+    ),
+    (
+        "How bright the brightest lights shine into their rays.",
+        "Quanto as luzes mais claras brilham nos raios.",
+    ),
     ("How bright the flare is.", "O brilho do reflexo."),
+    (
+        "How bright the glints are, in percent.",
+        "Quão claros são os brilhos, em porcentagem.",
+    ),
+    (
+        "How bright the light shining on the moving pictures gets.",
+        "O quanto fica forte a luz que brilha nas imagens em movimento.",
+    ),
+    (
+        "How bright the rays are: above 0 brighter, below dimmer.",
+        "Quão claros são os raios: acima de 0 mais claros, abaixo mais fracos.",
+    ),
+    (
+        "How bright the rays may get at most, in percent.",
+        "O máximo de claridade dos raios, em porcentagem.",
+    ),
+    (
+        "How bright the surroundings must be to glow: higher, only the brightest parts glow.",
+        "Quão claro o entorno precisa ser para brilhar: maior, só as partes mais claras brilham.",
+    ),
+    (
+        "How bright what shows between the tiles is.",
+        "Quão claro é o que aparece entre os ladrilhos.",
+    ),
+    (
+        "How Calculate sets the curves from the picture at the cursor.",
+        "Como Calcular define as curvas pela imagem no cursor.",
+    ),
+    (
+        "How coarse it is: 0 not at all.",
+        "O quanto fica grosseiro: 0 nada.",
+    ),
+    (
+        "How colored the rays are, in percent.",
+        "Quão coloridos são os raios, em porcentagem.",
+    ),
+    (
+        "How colored the streaks are, in percent.",
+        "Quão coloridas são as faixas, em porcentagem.",
+    ),
+    (
+        "How colors between the table's points are worked out: tetrahedral is the most exact.",
+        "Como são calculadas as cores entre os pontos da tabela: a tetraédrica é a mais exata.",
+    ),
+    (
+        "How crooked it is, alike at any length.",
+        "O quanto ele é torto, igual em qualquer comprimento.",
+    ),
+    (
+        "How dark a part must be to spread.",
+        "Quão escura uma parte precisa ser para se espalhar.",
+    ),
+    (
+        "How dark the moment between channels is.",
+        "Quão escuro é o instante entre os canais.",
+    ),
     ("How dark the shadow is.", "Quão escura é a sombra."),
+    (
+        "How deep below the surface the picture lies: deeper bends it more.",
+        "A profundidade da imagem sob a superfície: mais fundo a curva mais.",
+    ),
+    (
+        "How deep the cuts between the points are: 0 a cut to the middle, 1 none.",
+        "Profundidade dos cortes entre as pontas: 0 corta até o meio, 1 não corta.",
+    ),
+    (
+        "How each card of a timed sequence comes in.",
+        "Como cada cartão de uma sequência temporizada entra.",
+    ),
+    (
+        "How each card of a timed sequence goes out.",
+        "Como cada cartão de uma sequência temporizada sai.",
+    ),
+    (
+        "How far a star's notches go in; how wide a cross's arms and a ring are.",
+        "O quanto os entalhes da estrela entram; a largura dos braços da cruz e do anel.",
+    ),
+    (
+        "How far about each point it looks for the pattern, as percents of the frame's height.",
+        "Até que longe de cada ponto ele procura o padrão, em porcentos da altura do quadro.",
+    ),
+    (
+        "How far across each pixel's area reaches: 1 is a twentieth of the frame's longer side each way.",
+        "Até onde a área de cada pixel vai na horizontal: 1 é um vigésimo do lado maior do quadro para cada lado.",
+    ),
+    (
+        "How far across the pixels blend, a part of the frame's longer side.",
+        "Até onde os pixels se misturam na horizontal, uma parte do lado maior do quadro.",
+    ),
+    (
+        "How far and how bright the glow is.",
+        "O alcance e a intensidade do brilho.",
+    ),
+    (
+        "How far apart the two eyes' pictures are in stereoscopic 3D projects (none in others).",
+        "Distância entre as imagens dos dois olhos em projetos 3D estereoscópicos (nenhuma nos outros).",
+    ),
+    (
+        "How far around each pixel the sharpening looks, a part of the frame's longer side: small for fine detail, large for broad contrast.",
+        "Até onde, em volta de cada pixel, a nitidez olha, uma parte do lado maior do quadro: pequeno para detalhes finos, grande para contraste amplo.",
+    ),
+    (
+        "How far away the far point is, in frames.",
+        "A que distância fica o ponto distante, em quadros.",
+    ),
+    (
+        "How far beyond the range the pick fades away.",
+        "Quanto além da faixa a escolha vai sumindo.",
+    ),
+    (
+        "How far in from its edge the mask fades, in percent.",
+        "Quanto, da borda para dentro, a máscara esmaece, em porcentagem.",
+    ),
+    (
+        "How far it turns as it grows.",
+        "Quanto gira enquanto cresce.",
+    ),
+    (
+        "How far off the locus of whites, green to magenta.",
+        "Quão longe da linha de brancos, do verde ao magenta.",
+    ),
+    (
+        "How far pixels move across: 1 is the frame's width.",
+        "Quanto os pixels se movem na horizontal: 1 é a largura do quadro.",
+    ),
+    (
+        "How far pixels move up or down: 1 is the frame's height.",
+        "Quanto os pixels se movem na vertical: 1 é a altura do quadro.",
+    ),
+    (
+        "How far the border fades out, a part of the frame (two pixels at least).",
+        "Até onde a borda se esvai, uma parte do quadro (no mínimo dois pixels).",
+    ),
+    (
+        "How far the color turns along the rays, in degrees.",
+        "Quanto a cor gira ao longo dos raios, em graus.",
+    ),
+    (
+        "How far the color turns along the streaks, in degrees.",
+        "Quanto a cor gira ao longo das faixas, em graus.",
+    ),
+    (
+        "How far the colors move against the light: set by itself to take the light's color exactly to gray; more goes further.",
+        "Quanto as cores se afastam da luz: ajustado sozinho para levar a cor da luz exatamente ao cinza; mais vai além.",
+    ),
+    (
+        "How far the edges fade, as percents of the frame's height.",
+        "O quanto as bordas se apagam, em porcentos da altura do quadro.",
+    ),
+    (
+        "How far the light spreads across.",
+        "Até onde a luz se espalha na horizontal.",
+    ),
+    (
+        "How far the light spreads around the bright parts (0: only the bright parts themselves).",
+        "Até onde a luz se espalha em volta das partes claras (0: só as próprias partes claras).",
+    ),
+    (
+        "How far the light spreads around the dark parts.",
+        "Quanto a luz se espalha em volta das partes escuras.",
+    ),
+    (
+        "How far the light spreads up and down.",
+        "Até onde a luz se espalha na vertical.",
+    ),
+    (
+        "How far the listeners go down while this sounds.",
+        "Quanto as ouvintes abaixam enquanto esta soa.",
+    ),
+    (
+        "How far the mask is turned, in degrees.",
+        "Quanto a máscara está girada, em graus.",
+    ),
+    (
+        "How far the mask's edge softens, in percent of the frame's shorter side.",
+        "Quanto a borda da máscara se suaviza, em porcentagem do lado menor do quadro.",
+    ),
+    (
+        "How far the page also slides away as it peels.",
+        "Quanto a página também desliza para longe enquanto descola.",
+    ),
+    (
+        "How far the page also slides away as it rolls.",
+        "Quanto a página também desliza para longe enquanto enrola.",
+    ),
+    (
+        "How far the picture moves: 1 is the frame's width (or height).",
+        "Quanto a imagem se move: 1 é a largura (ou a altura) do quadro.",
+    ),
+    (
+        "How far the picture rises (pressed in below 0).",
+        "Quanto a imagem se eleva (afundada abaixo de 0).",
+    ),
+    (
+        "How far the picture's colors go toward Color.",
+        "O quanto as cores da imagem vão em direção à Cor.",
+    ),
+    (
+        "How far the pictures in the portals are moved from their places, at most.",
+        "Até onde as imagens nos portais são deslocadas dos seus lugares, no máximo.",
+    ),
+    (
+        "How far the point is from the center along that line: 1 is the frame's size.",
+        "A distância do ponto até o centro ao longo dessa linha: 1 é o tamanho do quadro.",
+    ),
     ("How far the rays reach.", "Até onde os raios chegam."),
+    (
+        "How far the rings reach: 0, all over.",
+        "Até onde os anéis chegam: 0, em toda parte.",
+    ),
+    (
+        "How far the shadow falls from the picture (the light's place too).",
+        "A distância da sombra até a imagem (a posição da luz também conta).",
+    ),
+    (
+        "How far the shadow is below the text, in tenths of the frame's width.",
+        "Quanto a sombra fica abaixo do texto, em décimos da largura do quadro.",
+    ),
+    (
+        "How far the shadow is to the right of the text, in tenths of the frame's width.",
+        "Quanto a sombra fica à direita do texto, em décimos da largura do quadro.",
+    ),
+    (
+        "How far the streaks reach across, in percent.",
+        "Até onde as faixas vão na horizontal, em porcentagem.",
+    ),
+    (
+        "How far the streaks reach up and down, in percent.",
+        "Até onde as faixas vão na vertical, em porcentagem.",
+    ),
+    (
+        "How far the waves move it across: 1 is the frame's width.",
+        "Quanto as ondas a movem na horizontal: 1 é a largura do quadro.",
+    ),
+    (
+        "How far the waves move it up and down: 1 is the frame's height.",
+        "Quanto as ondas a movem para cima e para baixo: 1 é a altura do quadro.",
+    ),
+    (
+        "How far the wipe has gone, or how big the shape is (50: its size), in percent.",
+        "Quanto a cortina já andou, ou o tamanho da forma (50: o tamanho dela), em porcentagem.",
+    ),
+    (
+        "How far up and down each pixel's area reaches: 1 is a twentieth of the frame's longer side each way.",
+        "Até onde a área de cada pixel vai para cima e para baixo: 1 é um vigésimo do lado maior do quadro para cada lado.",
+    ),
+    (
+        "How far up and down the pixels blend, a part of the frame's longer side as the horizontal range.",
+        "Até onde os pixels se misturam na vertical, uma parte do lado maior do quadro como o alcance horizontal.",
+    ),
+    (
+        "How far what is around the picture rises (pressed in below 0).",
+        "Quanto o entorno da imagem se eleva (afundado abaixo de 0).",
+    ),
+    (
+        "How fast the clip plays: under 1 slower, over 1 faster. It may be animated.",
+        "A velocidade em que o clipe toca: abaixo de 1 mais lento, acima de 1 mais rápido. Pode ser animada.",
+    ),
+    (
+        "How finely the frames between are made: finer is more precise and slower.",
+        "Com que finura os quadros intermediários são feitos: mais fino é mais preciso e mais lento.",
+    ),
+    (
+        "How finely the motion is worked out: finer is more precise and slower.",
+        "Com que finura o movimento é calculado: mais fino é mais preciso e mais lento.",
+    ),
+    (
+        "How gently the color comes in between the inner and the outer radius: 0 a hard edge.",
+        "Quão suavemente a cor entra entre o raio interno e o externo: 0 é uma borda dura.",
+    ),
     ("How grainy the film is.", "Quão granulado é o filme."),
+    (
+        "How high the bumps are at most.",
+        "A altura máxima do relevo.",
+    ),
+    (
+        "How high the map's brightest parts stand: 1 is the frame's longer side.",
+        "Quão altas ficam as partes mais claras do mapa: 1 é o lado maior do quadro.",
+    ),
+    (
+        "How it lies on the picture when used as an effect; a generated media shows it alone.",
+        "Como fica sobre a imagem quando usado como efeito; uma mídia gerada o mostra sozinho.",
+    ),
+    (
+        "How large the screen's stripes and lines are.",
+        "O tamanho das listras e das linhas da tela.",
+    ),
+    (
+        "How little a ray darker than the picture under it counts.",
+        "O quão pouco conta um raio mais escuro que a imagem sob ele.",
+    ),
+    (
+        "How long it stays at the color.",
+        "Quanto tempo fica na cor.",
+    ),
+    (
+        "How long the blur is on the moving areas, in thousandths of the frame's width.",
+        "O comprimento do desfoque nas áreas que se movem, em milésimos da largura do quadro.",
+    ),
+    (
+        "How long the blur is, times how far the moving areas move.",
+        "O comprimento do desfoque, vezes o quanto as áreas se movem.",
+    ),
+    (
+        "How long the blur is: fixed, or by how far the moving areas move.",
+        "O comprimento do desfoque: fixo, ou pelo quanto as áreas se movem.",
+    ),
+    (
+        "How long the rays are, in percent of the picture's longer side.",
+        "O comprimento dos raios, em porcentagem do lado maior da imagem.",
+    ),
+    (
+        "How long the rays are, in percent of the way to the light.",
+        "O comprimento dos raios, em porcentagem do caminho até a luz.",
+    ),
     ("How Many", "Quantos"),
+    (
+        "How many blinds open across the frame's width.",
+        "Quantas persianas se abrem ao longo da largura do quadro.",
+    ),
+    (
+        "How many blinds the picture is cut into.",
+        "Em quantas persianas a imagem é cortada.",
+    ),
+    (
+        "How many control points the gradient has.",
+        "Quantos pontos de controle o gradiente tem.",
+    ),
+    (
+        "How many degrees beyond the range the pick fades away.",
+        "Quantos graus além da faixa a escolha vai sumindo.",
+    ),
+    (
+        "How many degrees the hand's edge is softened over.",
+        "Quantos graus da borda do ponteiro são suavizados.",
+    ),
+    (
+        "How many frames apart the tracking's keyframes are.",
+        "Quantos quadros separam os keyframes do rastreamento.",
+    ),
+    (
+        "How many frames around each frame it works with.",
+        "Com quantos quadros ao redor de cada quadro ele trabalha.",
+    ),
+    (
+        "How many frames before and after the light is steadied over.",
+        "Em quantos quadros antes e depois a luz é estabilizada.",
+    ),
+    (
+        "How many half turns the picture makes about its horizontal axis.",
+        "Quantas meias voltas a imagem dá em torno do eixo horizontal.",
+    ),
+    (
+        "How many half turns the picture makes about its vertical axis.",
+        "Quantas meias voltas a imagem dá em torno do eixo vertical.",
+    ),
+    (
+        "How many half turns the picture makes in the frame's plane.",
+        "Quantas meias voltas a imagem dá no plano do quadro.",
+    ),
+    (
+        "How many layers of finer noise, each twice as fine; a part of one fades it in.",
+        "Quantas camadas de ruído mais fino, cada uma duas vezes mais fina; uma fração faz a última aparecer aos poucos.",
+    ),
+    (
+        "How many lines of light cross each glint.",
+        "Quantas linhas de luz cruzam cada brilho.",
+    ),
+    (
+        "How many marks, or how strong.",
+        "Quantas marcas, ou a força delas.",
+    ),
+    (
+        "How many more half turns each blind makes on its way, two at a time.",
+        "Quantas meias voltas a mais cada persiana dá no caminho, de duas em duas.",
+    ),
+    (
+        "How many points the star has.",
+        "Quantas pontas a estrela tem.",
+    ),
     ("How many portals open.", "Quantos portais se abrem."),
+    (
+        "How many rays leave each light.",
+        "Quantos raios saem de cada luz.",
+    ),
+    (
+        "How many readings along each ray: smoother, slower.",
+        "Quantas leituras ao longo de cada raio: mais suave, mais lento.",
+    ),
+    (
+        "How many ripples across.",
+        "Quantas ondulações na horizontal.",
+    ),
+    (
+        "How many ripples up and down.",
+        "Quantas ondulações na vertical.",
+    ),
+    (
+        "How many stars grow one inside the other.",
+        "Quantas estrelas crescem uma dentro da outra.",
+    ),
+    (
+        "How many strips the next picture falls in.",
+        "Em quantas faixas a próxima imagem cai.",
+    ),
+    (
+        "How many times a second the light pulses, in hertz; 1 and below: a random flicker.",
+        "Quantas vezes por segundo a luz pulsa, em hertz; 1 ou menos: uma cintilação aleatória.",
+    ),
+    (
+        "How many times as fast; under one it is slower.",
+        "Quantas vezes mais rápido; abaixo de um, mais lento.",
+    ),
+    (
+        "How many times larger the pictures grow at most.",
+        "Quantas vezes maiores as imagens ficam, no máximo.",
+    ),
+    (
+        "How many times the picture circles on its way.",
+        "Quantas voltas a imagem dá no caminho.",
+    ),
+    (
+        "How many times the picture fits across: above 1 it repeats smaller.",
+        "Quantas vezes a imagem cabe na horizontal: acima de 1 ela se repete menor.",
+    ),
+    (
+        "How many times the shape repeats across.",
+        "Quantas vezes a forma se repete na horizontal.",
+    ),
+    (
+        "How many times the shape repeats down.",
+        "Quantas vezes a forma se repete na vertical.",
+    ),
+    (
+        "How many waves move the picture across.",
+        "Quantas ondas movem a imagem na horizontal.",
+    ),
+    (
+        "How many waves move the picture up and down.",
+        "Quantas ondas movem a imagem na vertical.",
+    ),
+    (
+        "How much Blur blurs across, in percent.",
+        "Quanto o Desfoque desfoca na horizontal, em porcentagem.",
+    ),
+    (
+        "How much Blur blurs up and down, in percent.",
+        "Quanto o Desfoque desfoca na vertical, em porcentagem.",
+    ),
+    (
+        "How much each flash lights the whole picture.",
+        "Quanto cada flash ilumina a imagem toda.",
+    ),
+    (
+        "How much each strike lights the whole picture.",
+        "Quanto cada raio ilumina a imagem toda.",
+    ),
+    (
+        "How much each tile grows rather than changes at once.",
+        "Quanto cada ladrilho cresce em vez de mudar de uma vez.",
+    ),
+    (
+        "How much faster this channel changes than the slowest.",
+        "Quanto este canal muda mais rápido que o mais lento.",
+    ),
+    (
+        "How much further they go down as this gets louder.",
+        "Quanto mais elas abaixam conforme esta fica mais alta.",
+    ),
+    (
+        "How much it blurs: 0 none, 1 the most.",
+        "O quanto desfoca: 0 nada, 1 o máximo.",
+    ),
+    (
+        "How much it bulges: above 0 out, below 0 in.",
+        "O quanto incha: acima de 0 para fora, abaixo de 0 para dentro.",
+    ),
+    (
+        "How much it twists: above 0 clockwise, below 0 the other way.",
+        "Quanto torce: acima de 0 no sentido horário, abaixo de 0 no outro.",
+    ),
+    (
+        "How much light comes from all around.",
+        "Quanta luz vem de todos os lados.",
+    ),
     ("How much light is added.", "Quanta luz é somada."),
+    (
+        "How much nearer the curled page looks.",
+        "Quanto mais perto a página curvada parece.",
+    ),
+    (
+        "How much nearer the looping paper looks.",
+        "Quanto mais perto o papel em laço parece.",
+    ),
+    (
+        "How much nearer the rolled page looks.",
+        "Quanto mais perto a página enrolada parece.",
+    ),
+    (
+        "How much of that channel goes into this one.",
+        "Quanto daquele canal entra neste.",
+    ),
+    (
+        "How much of the blurred picture shows: 0 none of it, 1 all of it.",
+        "Quanto da imagem desfocada aparece: 0 nada dela, 1 toda ela.",
+    ),
+    (
+        "How much of the color is taken away, the brightness kept.",
+        "Quanto da cor é retirado, mantendo o brilho.",
+    ),
+    (
+        "How much of the deformation, and which way.",
+        "Quanto da deformação, e para que lado.",
+    ),
+    (
+        "How much of the effect shows: 0 leaves the picture as it was.",
+        "Quanto do efeito aparece: 0 deixa a imagem como era.",
+    ),
+    (
+        "How much of the ellipse fades out toward its edge.",
+        "Quanto da elipse esmaece em direção à borda.",
+    ),
+    (
+        "How much of the flare is added to the picture.",
+        "Quanto do reflexo é somado à imagem.",
+    ),
+    (
+        "How much of the frame, from the bottom, flashes.",
+        "Quanto do quadro, a partir de baixo, pisca.",
+    ),
+    (
+        "How much of the gradient's colors: 0 the picture as it is.",
+        "Quanto das cores do gradiente: em 0 a imagem como está.",
+    ),
+    (
+        "How much of the height the window keeps (1: all of it).",
+        "Quanto da altura a janela mantém (1: toda).",
+    ),
+    (
+        "How much of the hue's color the light takes.",
+        "Quanto da cor da matiz a luz recebe.",
+    ),
+    (
+        "How much of the key color is taken back off what stays (the screen and the color ways); nothing leaves it be.",
+        "Quanto da cor da chave se tira de volta do que fica (as formas de tela e de cor); nada a deixa ficar.",
+    ),
+    (
+        "How much of the matched colors shows: 0 the picture as it is, 1 matched only.",
+        "Quanto das cores igualadas aparece: 0 a imagem como é, 1 só as igualadas.",
+    ),
+    (
+        "How much of the outside effect shows, in percent.",
+        "Quanto do efeito exterior aparece, em porcentagem.",
+    ),
+    (
+        "How much of the picture itself shows (its shadow and glow stay).",
+        "Quanto da própria imagem aparece (a sombra e o brilho continuam).",
+    ),
+    (
+        "How much of the picture stays under the glow: 0 leaves the glow alone.",
+        "Quanto da imagem fica sob o brilho: 0 deixa só o brilho.",
+    ),
+    (
+        "How much of the picture's own light stays, whatever the colors' is.",
+        "Quanto da própria luz da imagem fica, seja qual for a das cores.",
+    ),
+    (
+        "How much of the rays is added to the picture, in percent.",
+        "Quanto dos raios é somado à imagem, em porcentagem.",
+    ),
+    (
+        "How much of the source is mixed back in.",
+        "Quanto da origem volta a ser misturado.",
+    ),
+    (
+        "How much of the table's colors shows: 0 none, 1 all.",
+        "Quanto das cores da tabela aparece: 0 nada, 1 tudo.",
+    ),
+    (
+        "How much of the transition the fade takes, around its middle: 0 a cut.",
+        "Quanto da transição a mistura ocupa, em volta do meio: 0 é um corte.",
+    ),
+    (
+        "How much of the transition the pictures change places over.",
+        "Em quanto da transição as imagens trocam de lugar.",
+    ),
+    (
+        "How much of the way it goes: animate it to shoot.",
+        "Quanto do caminho percorre: anime-o para disparar.",
+    ),
+    (
+        "How much of the way it has come: animate it to strike.",
+        "Quanto do caminho já percorreu: anime-o para cair.",
+    ),
+    (
+        "How much of the width the window keeps (1: all of it).",
+        "Quanto da largura a janela mantém (1: toda).",
+    ),
+    (
+        "How much of what the masks leave out comes back: 0 none of it.",
+        "Quanto do que as máscaras deixam de fora volta: 0, nada.",
+    ),
+    (
+        "How much softer, finer contrast; the settings below follow it.",
+        "Quanto de contraste mais suave e fino; os ajustes abaixo acompanham.",
+    ),
+    (
+        "How much the bend is held off across the frame (an anamorphic lens's squeeze).",
+        "O quanto a dobra é sustada através do quadro (o aperto de uma lente anamórfica).",
+    ),
+    (
+        "How much the brighter parts take Correction hue's color.",
+        "Quanto as partes claras pegam a cor do Matiz de correção.",
+    ),
+    (
+        "How much the colors and the brightness are turned around: a negative at 1.",
+        "Quanto as cores e o brilho são invertidos: um negativo em 1.",
+    ),
+    (
+        "How much the frame is drawn in to keep its edges.",
+        "O quanto o quadro é puxado para dentro para guardar suas bordas.",
+    ),
+    (
+        "How much the frames around count: at 1 as much as the frame itself; with Addition, how strong the flicker is.",
+        "Quanto os quadros ao redor contam: em 1, tanto quanto o próprio quadro; com Adição, a força da cintilação.",
+    ),
+    (
+        "How much the light's color tints the flare's elements.",
+        "Quanto a cor da luz tinge os elementos do reflexo.",
+    ),
+    (
+        "How much the mask counts: lower fades what is inside it.",
+        "Quanto a máscara conta: menos esmaece o que está dentro dela.",
+    ),
+    (
+        "How much the mask holds the effect back, in percent.",
+        "Quanto a máscara segura o efeito, em porcentagem.",
+    ),
+    (
+        "How much the mask's edges are blurred.",
+        "O quanto as bordas da máscara são desfocadas.",
+    ),
+    (
+        "How much the picture behind is enlarged.",
+        "Quanto a imagem de trás é ampliada.",
+    ),
+    (
+        "How much the picture defocuses: the iris's radius, in percent of the picture's longer side.",
+        "Quanto a imagem desfoca: o raio da íris, em porcentagem do lado maior da imagem.",
+    ),
+    (
+        "How much the picture is sharpened after its noise is reduced.",
+        "Quanto a imagem ganha nitidez depois que o ruído é reduzido.",
+    ),
+    (
+        "How much the picture shows: 1 all of it, 0 nothing.",
+        "Quanto da imagem aparece: 1 tudo, 0 nada.",
+    ),
+    (
+        "How much the pictures blur at most.",
+        "Quanto as imagens desfocam, no máximo.",
+    ),
+    (
+        "How much the pictures in the portals are enlarged or reduced, at most.",
+        "Quanto as imagens nos portais são ampliadas ou reduzidas, no máximo.",
+    ),
+    (
+        "How much the saturation of the colors around Center changes: -1 takes their color away, 1 doubles it.",
+        "Quanto muda a saturação das cores em torno do Centro: -1 tira a cor delas, 1 a dobra.",
+    ),
+    (
+        "How much the saturation of the colors less saturated than the range changes.",
+        "Quanto muda a saturação das cores menos saturadas que a faixa.",
+    ),
+    (
+        "How much the saturation of the colors more saturated than the range changes.",
+        "Quanto muda a saturação das cores mais saturadas que a faixa.",
+    ),
+    (
+        "How much the strips tilt as they fall.",
+        "O quanto as faixas se inclinam ao cair.",
+    ),
+    (
+        "How much the surface is smoothed.",
+        "Quanto a superfície é suavizada.",
+    ),
+    (
+        "How much the surface shines.",
+        "Quanto a superfície brilha.",
+    ),
+    (
+        "How much the surface's own height adds to the picture's depth.",
+        "Quanto a altura da própria superfície soma à profundidade da imagem.",
+    ),
+    (
+        "How much the tone spares the brighter parts, white the most.",
+        "Quanto o tom poupa as partes mais claras, o branco mais que tudo.",
+    ),
+    (
+        "How much the very brightest counts over the rest.",
+        "Quanto a parte mais clara conta em relação ao resto.",
+    ),
+    (
+        "How much the window's picture shows: 1 all of it, 0 nothing.",
+        "Quanto da imagem da janela aparece: 1 toda, 0 nada.",
+    ),
+    (
+        "How near it passes to the points between: 0 lets it stray from them.",
+        "O quanto ele passa perto dos pontos do meio: 0 deixa que se desvie deles.",
+    ),
+    (
+        "How near the sphere is: higher shows less of it, bigger.",
+        "O quão perto a esfera está: mais alto mostra menos dela, maior.",
+    ),
     ("How Often", "Frequência"),
+    (
+        "How one picture turns into the other.",
+        "Como uma imagem se transforma na outra.",
+    ),
+    (
+        "How opaque the page's back is once it peels over.",
+        "A opacidade do verso da página depois que ela se dobra por cima.",
+    ),
+    (
+        "How opaque the paper is as it comes in; it is whole once in.",
+        "A opacidade do papel enquanto entra; ao terminar de entrar ele fica inteiro.",
+    ),
+    (
+        "How opaque the portals are: 0 clear, 1 opaque.",
+        "A opacidade dos portais: 0 transparentes, 1 opacos.",
+    ),
+    (
+        "How opaque the rolled page is.",
+        "Quão opaca é a página enrolada.",
+    ),
+    (
+        "How opaque what the limits pick stays: 0 makes it see-through.",
+        "Quanto o que os limites escolhem continua opaco: 0 deixa transparente.",
+    ),
+    (
+        "How reflective the surface looks.",
+        "Quão reflexiva a superfície parece.",
+    ),
+    (
+        "How round the fold is, a part of the frame's shorter side.",
+        "O quanto a dobra é redonda, uma parte do lado menor do quadro.",
+    ),
+    (
+        "How soft the blinds' edges are.",
+        "A suavidade das bordas das persianas.",
+    ),
+    (
+        "How soft the edge is: 0 a hard edge, 1 a quarter of the frame each way.",
+        "Suavidade da borda: 0 é uma borda rígida, 1 é um quarto do quadro para cada lado.",
+    ),
+    (
+        "How soft the leading edge between the two pictures is: 0 sharp.",
+        "Quão suave é a borda entre as duas imagens: 0, nítida.",
+    ),
+    (
+        "How soft the shadow around the picture is (0: no shadow).",
+        "Quão suave é a sombra em volta da imagem (0: sem sombra).",
+    ),
+    (
+        "How soft the shadow is: its blur's size, in tenths of the frame's width.",
+        "Quão suave é a sombra: o tamanho do desfoque, em décimos da largura do quadro.",
+    ),
+    (
+        "How soft the shape's edge is.",
+        "Suavidade da borda da forma.",
+    ),
+    (
+        "How soft the star's edge is.",
+        "Suavidade da borda da estrela.",
+    ),
+    (
+        "How softly the cut's edge fades.",
+        "Quão suavemente a borda do recorte se desfaz.",
+    ),
+    (
+        "How softly the mask's edge goes over, in percent.",
+        "Quão suave é a borda da máscara, em porcentagem.",
+    ),
+    (
+        "How softly the shadow fades.",
+        "Quão suavemente a sombra se desfaz.",
+    ),
+    (
+        "How softly the vignette's edge goes over, in percent.",
+        "Quão suave é a borda da vinheta, em porcentagem.",
+    ),
+    (
+        "How strong each echo is for the one after it.",
+        "A força de cada eco em relação ao seguinte.",
+    ),
+    (
+        "How strong each finer layer is next to the one before.",
+        "A força de cada camada mais fina em relação à anterior.",
+    ),
+    (
+        "How strong the glow is: higher, it covers more and reaches farther.",
+        "Quão forte é o brilho: maior, ele cobre mais e vai mais longe.",
+    ),
     ("How strong the grain is.", "A força da granulação."),
     ("How strong the light is.", "A força da luz."),
     ("How strong the look is.", "Quão forte é o visual."),
     ("How strong the noise is.", "A força do ruído."),
+    (
+        "How strongly edges and detail are sharpened (0: not at all). Below 0 the picture softens, and far below it turns to its negative.",
+        "Quanto as bordas e os detalhes ficam mais nítidos (0: nada). Abaixo de 0 a imagem suaviza e, bem abaixo, vira o seu negativo.",
+    ),
+    (
+        "How strongly edges and detail are sharpened: 1 the most.",
+        "Quanto as bordas e os detalhes ganham nitidez: 1 é o máximo.",
+    ),
+    (
+        "How strongly the tone covers the picture: the color goes first, then the tone comes.",
+        "Com que força o tom cobre a imagem: primeiro a cor sai, depois o tom entra.",
+    ),
+    (
+        "How tall the blocks are: 0 none, 1 the whole frame.",
+        "A altura dos blocos: 0, nenhum; 1, o quadro inteiro.",
+    ),
+    (
+        "How tall the blocks grow: 1 the whole frame.",
+        "Altura máxima dos blocos: 1 é o quadro inteiro.",
+    ),
+    (
+        "How tall the color's blur is, in pixels.",
+        "A altura do desfoque da cor, em pixels.",
+    ),
+    (
+        "How tall the effect is: 1 is the frame's height (unless proportional).",
+        "A altura do efeito: 1 é a altura do quadro (se não for proporcional).",
+    ),
+    (
+        "How tall the time and its box are: 1 as they come.",
+        "A altura do tempo e da sua caixa: 1 é o tamanho normal.",
+    ),
+    (
+        "How the four parts move: pushed away, cut where they stand, or squeezed.",
+        "Como as quatro partes se movem: empurradas, cortadas onde estão ou comprimidas.",
+    ),
+    (
+        "How the frames between are made: from the points both pictures share, or from the motion at every pixel.",
+        "Como os quadros intermediários são feitos: pelos pontos que as duas imagens têm em comum, ou pelo movimento em cada pixel.",
+    ),
+    (
+        "How the iris's light goes from its middle to its rim: below 0 the rim brighter, above it the middle.",
+        "Como a luz da íris vai do meio à borda: abaixo de 0 a borda mais clara, acima dele o meio.",
+    ),
+    (
+        "How the lines line up in the text's box.",
+        "Como as linhas se alinham na caixa do texto.",
+    ),
+    (
+        "How the noise is shaped: clouds, smoke, veins of marble, lines, contours or rings.",
+        "A forma do ruído: nuvens, fumaça, veios de mármore, linhas, contornos ou anéis.",
+    ),
+    (
+        "How the text moves over the event: its lines, words or letters coming in and going out.",
+        "Como o texto se move ao longo do evento: as linhas, palavras ou letras entrando e saindo.",
+    ),
+    (
+        "How the time is written: as the ruler's formats write it.",
+        "Como o tempo é escrito: como os formatos da régua o escrevem.",
+    ),
+    (
+        "How thick the border along the cut is.",
+        "A espessura da borda ao longo do recorte.",
+    ),
+    (
+        "How thick the roll is, a part of the frame's shorter side.",
+        "A espessura do rolo, uma parte do lado menor do quadro.",
+    ),
+    (
+        "How visible the horizontal line bands are.",
+        "Quão visíveis são as faixas de linhas horizontais.",
+    ),
+    (
+        "How visible the screen's stripes of red, green and blue are.",
+        "Quão visíveis são as listras vermelhas, verdes e azuis da tela.",
+    ),
+    (
+        "How wide the blocks are: 0 none, 1 the whole frame.",
+        "A largura dos blocos: 0, nenhum; 1, o quadro inteiro.",
+    ),
+    (
+        "How wide the blocks grow: 1 the whole frame.",
+        "Largura máxima dos blocos: 1 é o quadro inteiro.",
+    ),
+    (
+        "How wide the border along the moving edges is, a part of the frame.",
+        "A largura da borda ao longo das arestas que se movem, uma parte do quadro.",
+    ),
+    (
+        "How wide the border around each portal is.",
+        "A largura da borda em volta de cada portal.",
+    ),
+    (
+        "How wide the border is: 1 is half the frame's width.",
+        "A largura da borda: 1 é metade da largura do quadro.",
+    ),
+    (
+        "How wide the color's blur is, in pixels.",
+        "A largura do desfoque da cor, em pixels.",
+    ),
+    (
+        "How wide the colored border along the shape's edge is.",
+        "Largura da borda colorida ao longo da forma.",
+    ),
+    (
+        "How wide the colored border along the star's edge is.",
+        "Largura da borda colorida ao longo da estrela.",
+    ),
+    (
+        "How wide the effect is: 1 is the frame's width.",
+        "A largura do efeito: 1 é a largura do quadro.",
+    ),
+    (
+        "How wide the iris is for its height: 50 as an anamorphic lens's.",
+        "A largura da íris para sua altura: 50 como a de uma lente anamórfica.",
+    ),
+    (
+        "How wide the range of hues is, in degrees.",
+        "A largura da faixa de matizes, em graus.",
+    ),
+    (
+        "How wide the range of saturations around Center is: across it, Amount fades into Low and High.",
+        "A largura da faixa de saturações em torno do Centro: ao longo dela, a Quantidade passa aos poucos para Baixos e Altos.",
+    ),
+    (
+        "How wide the time and its box are: 1 as they come.",
+        "A largura do tempo e da sua caixa: 1 é o tamanho normal.",
+    ),
     ("HSL Adjust", "Ajuste HSL"),
     ("HSL Curves", "Curvas HSL"),
     ("Hue", "Matiz"),
@@ -2610,6 +6858,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Icon color strength:", "Intensidade da cor dos ícones:"),
     ("Identify Displays", "Identificar telas"),
     ("Ignore Event Grouping", "Ignorar agrupamento de eventos"),
+    (
+        "Ignore fact chunk when opening compressed WAV files",
+        "Ignorar o bloco fact ao abrir arquivos WAV compactados",
+    ),
     ("Image", "Imagem"),
     ("Image Compositing", "Composição de imagens"),
     ("Image Files", "Arquivos de imagem"),
@@ -2621,6 +6873,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Impact", "Impacto"),
     ("Import", "Importar"),
     ("Import and Export", "Importar e exportar"),
+    (
+        "Import audio at project tempo",
+        "Importar áudio no andamento do projeto",
+    ),
     ("Import Broadcast Wave", "Importar Broadcast Wave"),
     ("Import Closed Captioning", "Importar legendas ocultas"),
     ("Import DVD Camcorder Disc", "Importar disco de câmera DVD"),
@@ -2629,15 +6885,35 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Import Image Sequence", "Importar sequência de imagens"),
     ("Import Media", "Importar mídia"),
     ("Import Media (Ctrl+I)", "Importar mídia (Ctrl+I)"),
+    (
+        "Import media (File › Import › Media, or drag from the Explorer) and drop it on the timeline. The first video matches the project properties to the media.",
+        "Importe mídia (Arquivo › Importar › Mídia, ou arraste do Explorador) e solte na linha do tempo. O primeiro vídeo ajusta as propriedades do projeto à mídia.",
+    ),
+    (
+        "Import Media from Another Project",
+        "Importar mídia de outro projeto",
+    ),
     ("Import Media…", "Importar mídia…"),
+    (
+        "Import motion from an effect",
+        "Importar movimento de um efeito",
+    ),
     ("Import MXF as multichannel", "Importar MXF como multicanal"),
     ("Import OpenTimelineIO", "Importar OpenTimelineIO"),
     ("Import Preferences", "Importar preferências"),
     ("Import Preferences…", "Importar preferências…"),
     ("Import Properties", "Importar propriedades"),
+    (
+        "Import stereo as dual mono",
+        "Importar estéreo como dois mono",
+    ),
     ("Import Text", "Importar texto"),
     ("Import to:", "Importar para:"),
     ("Import VEG Project", "Importar projeto VEG"),
+    (
+        "Import XML (Final Cut Pro 7 / DaVinci Resolve)",
+        "Importar XML (Final Cut Pro 7 / DaVinci Resolve)",
+    ),
     ("Imported", "Importado"),
     ("Impressionist", "Impressionista"),
     ("In", "Para dentro"),
@@ -2645,9 +6921,33 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("In Color", "Em cores"),
     ("In Focus", "Em foco"),
     ("In use: {}", "Em uso: {}"),
+    (
+        "In: the doors close from the edges with the next picture. Out: the first one opens from the middle.",
+        "Para dentro: as portas se fecham a partir das laterais com a próxima imagem. Para fora: a primeira se abre a partir do meio.",
+    ),
+    (
+        "In: the next picture slides in over the first. Out: the first slides away.",
+        "Para dentro: a próxima imagem desliza por cima da primeira. Para fora: a primeira desliza para longe.",
+    ),
+    (
+        "In: the next picture's four parts close over the first. Out: the first one's parts open onto the next.",
+        "Para dentro: as quatro partes da próxima imagem se fecham sobre a primeira. Para fora: as partes da primeira se abrem para a próxima.",
+    ),
     ("Include alpha channel", "Incluir canal alfa"),
     ("Include media", "Incluir a mídia"),
     ("Include nested projects", "Incluir os projetos aninhados"),
+    (
+        "Include RAW companion files",
+        "Incluir os arquivos complementares de RAW",
+    ),
+    (
+        "Include video proxy/audio peak files",
+        "Incluir os proxies de vídeo e os picos de áudio",
+    ),
+    (
+        "Include Wide SCSI devices when searching for drives",
+        "Incluir dispositivos Wide SCSI ao procurar unidades",
+    ),
     ("incompatible track type", "tipo de trilha incompatível"),
     ("Increase Contrast", "Aumentar contraste"),
     ("Increase Gamma", "Aumentar gama"),
@@ -2669,6 +6969,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Inner radius", "Raio interno"),
     ("Inner Radius", "Raio interno"),
     ("Inner Shadow Outer Glow", "Sombra interna e brilho externo"),
+    (
+        "Inner Shadow Top Left Light",
+        "Sombra interna com luz no alto à esquerda",
+    ),
+    (
+        "Inner Shadow With Down Light",
+        "Sombra interna com luz descendente",
+    ),
+    (
+        "Inner Shadow With Edge Glow",
+        "Sombra interna com brilho na borda",
+    ),
     ("Inner Shadow With Stroke", "Sombra interna com contorno"),
     ("Input", "Entrada"),
     ("Input / Motion Blur", "Entrada / Desfoque de movimento"),
@@ -2677,13 +6989,25 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Input Bus FX", "FX do barramento de entrada"),
     ("Input Bus {}", "Barramento de entrada {}"),
     ("Input Busses", "Barramentos de entrada"),
+    (
+        "Input Device Transform:",
+        "Transformação do dispositivo de entrada:",
+    ),
     ("Input device:", "Dispositivo de entrada:"),
     ("Input end", "Fim da entrada"),
     ("Input gain", "Ganho de entrada"),
     ("Input high-pass", "Passa-altas na entrada"),
+    (
+        "Input level of the effects chain",
+        "Nível de entrada da cadeia de efeitos",
+    ),
     ("Input low cut", "Corte de graves na entrada"),
     ("Input monitor", "Monitorar a entrada"),
     ("Input Monitor Mode", "Modo de monitoramento de entrada"),
+    (
+        "Input Monitoring Auto",
+        "Monitoramento de entrada automático",
+    ),
     ("Input Monitoring Off", "Monitoramento de entrada desligado"),
     ("Input Monitoring On", "Monitoramento de entrada ligado"),
     ("Input Source", "Fonte de entrada"),
@@ -2695,11 +7019,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Insert Adjustment Event", "Inserir evento de ajuste"),
     ("Insert Adjustment Track", "Inserir trilha de ajuste"),
     ("Insert Assignable FX…", "Inserir FX atribuível…"),
+    (
+        "Insert Audio CD Track Index Here",
+        "Inserir índice de faixa de CD aqui",
+    ),
     ("Insert Audio Track", "Inserir trilha de áudio"),
     ("Insert Bus", "Inserir barramento"),
     ("Insert Command Here…", "Inserir comando aqui…"),
     ("Insert Empty Event", "Inserir evento vazio"),
     ("Insert FX", "FX de inserção"),
+    (
+        "Insert FX Control Region",
+        "Região de controle dos FX de inserção",
+    ),
     ("Insert Generated Media…", "Inserir mídia gerada…"),
     ("Insert Input Bus", "Inserir barramento de entrada"),
     ("Insert Marker", "Inserir marcador"),
@@ -2709,13 +7041,25 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Insert Slideshow…", "Inserir apresentação de slides…"),
     ("Insert Subtitles", "Inserir legendas"),
     ("Insert Subtitles from File", "Inserir legendas do arquivo"),
+    (
+        "Insert Subtitles from Regions",
+        "Inserir legendas das regiões",
+    ),
     ("Insert Text", "Inserir texto"),
     ("Insert Text Media…", "Inserir mídia de texto…"),
     ("Insert Time", "Inserir tempo"),
     ("Insert Track", "Inserir trilha"),
     ("Insert Video Track", "Inserir trilha de vídeo"),
+    (
+        "Insert › Audio Envelopes creates volume (Shift+V), pan (Shift+P) and mute envelopes on the track. Double-click the line to add a point; drag the points; right-click changes the curve or deletes it.",
+        "Inserir › Envelopes de áudio cria envelopes de volume (Shift+V), panorâmica (Shift+P) e silenciar na trilha. Clique duplo na linha adiciona um ponto; arraste os pontos; botão direito muda a curva ou exclui.",
+    ),
     ("Insert/Remove Envelope", "Inserir/remover envelope"),
     ("Inserts", "Inserções"),
+    (
+        "Inserts silences into the sound or cuts bits out of it.",
+        "Insere silêncios no som ou corta pedaços dele.",
+    ),
     ("Inside", "Dentro"),
     ("Install Now", "Instalar agora"),
     ("Installed Version", "Versão instalada"),
@@ -2730,19 +7074,47 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Interface scale:", "Escala da interface:"),
     ("Interface Type", "Tipo de interface"),
     ("interlaced", "entrelaçado"),
+    (
+        "Interlaced (lower field first)",
+        "Entrelaçado (campo inferior primeiro)",
+    ),
+    (
+        "Interlaced (upper field first)",
+        "Entrelaçado (campo superior primeiro)",
+    ),
     ("Interlacing", "Entrelaçamento"),
     ("Interleaved", "Intercalado"),
+    (
+        "Internal numbers of tracks and events were set right.",
+        "Os números internos de trilhas e eventos foram corrigidos.",
+    ),
     ("Internal…", "Interno…"),
     ("Internet HD 1080p {} fps", "Internet HD 1080p {} fps"),
     ("Internet HD 720p {} fps", "Internet HD 720p {} fps"),
     ("Internet UHD 2160p {} fps", "Internet UHD 2160p {} fps"),
     ("Internet {}x{} {} fps", "Internet {}x{} {} fps"),
+    (
+        "Internet {}x{} {} fps (square)",
+        "Internet {}x{} {} fps (quadrado)",
+    ),
+    (
+        "Internet {}x{} {} fps (vertical)",
+        "Internet {}x{} {} fps (vertical)",
+    ),
+    (
+        "Internet {}x{} {} fps progressive",
+        "Internet {}x{} {} fps progressivo",
+    ),
     ("Interpolate fields", "Interpolar campos"),
     ("Interpolation", "Interpolação"),
     ("Interrogation", "Interrogatório"),
     ("Intimate Room", "Sala íntima"),
     ("Invalid interval.", "Intervalo inválido."),
     ("Invalid layout: {}", "Layout inválido: {}"),
+    (
+        "Invalid preferences file: {}",
+        "Arquivo de preferências inválido: {}",
+    ),
     ("Invert", "Inverter"),
     ("Invert chorus phase", "Inverter a fase do coro"),
     ("Invert Color", "Inverter cor"),
@@ -2762,13 +7134,37 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Iris In", "Íris abrindo"),
     ("Iris out", "Íris para fora"),
     ("Iris Out", "Íris fechando"),
+    (
+        "Iris out: the shape opens onto the next picture. Iris in: it closes onto it.",
+        "Íris para fora: a forma se abre para a próxima imagem. Íris para dentro: ela se fecha sobre ela.",
+    ),
     ("Iris shape", "Formato da íris"),
     ("is", "é"),
     ("is greater than", "é maior que"),
     ("is less than", "é menor que"),
     ("is not", "não é"),
+    (
+        "It changes the sound's length, so it works in an event's chain; here the sound goes through it unchanged.",
+        "Ele muda a duração do som, por isso funciona na cadeia de um evento; aqui o som passa por ele sem mudar.",
+    ),
+    (
+        "It changes the sound's length: the event plays its sound made through the whole chain, ready a moment after each change, and keeps its own length.",
+        "Ele muda a duração do som: o evento toca o som feito pela cadeia inteira, pronto um instante depois de cada mudança, e mantém a própria duração.",
+    ),
+    (
+        "It failed when tried and is not offered: {}",
+        "Falhou quando testado e não é oferecido: {}",
+    ),
     ("it is not installed here", "ele não está instalado aqui"),
     ("Italic", "Itálico"),
+    (
+        "Its automation envelopes are left out: its own values hold.",
+        "Os envelopes de automação dele ficam de fora: valem os valores próprios.",
+    ),
+    (
+        "Its ports are the ones made available in the MIDI tab. A Mackie Control takes up to four Extenders, each over its own eight tracks; Bank and Channel move them together. Options › External Control turns the surface on.",
+        "As portas dele são as disponibilizadas na aba MIDI. Uma Mackie Control aceita até quatro extensores, cada um sobre as próprias oito trilhas; Bank e Channel os movem juntos. Opções › Controle externo liga a superfície.",
+    ),
     ("IVTC Film", "Filme IVTC"),
     ("Jagged lines", "Linhas irregulares"),
     ("January", "janeiro"),
@@ -2779,18 +7175,74 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("July", "julho"),
     ("Jump", "Pular"),
     ("Jump to Timecode", "Ir para o timecode"),
+    (
+        "Jumps about the event, staying so long at each place.",
+        "Salta pelo evento, ficando certo tempo em cada lugar.",
+    ),
     ("June", "junho"),
     ("Justification", "Alinhamento"),
     ("Kaleidoscope", "Caleidoscópio"),
     ("Kaleidoscope Dissolve", "Dissolução em caleidoscópio"),
     ("Keep Brightness", "Manter brilho"),
+    (
+        "Keep bypassed FX running (to avoid pause on bypass/enable)",
+        "Manter os FX ignorados rodando (para não pausar ao ignorar/ativar)",
+    ),
     ("Keep Color", "Manter cor"),
     ("Keep Edges", "Manter contornos"),
     ("Keep Field", "Manter campo"),
     ("Keep Light", "Manter luz"),
     ("Keep Picture", "Manter imagem"),
     ("Keep the Light", "Manter a luz"),
+    (
+        "Keep the takes not in use as muted events? (Yes keeps them, so the multicamera track can be made again; No deletes them.)",
+        "Manter os takes que não estão em uso como eventos silenciados? (Sim os mantém, para que a trilha multicâmera possa ser refeita; Não os exclui.)",
+    ),
     ("Keep to the Points", "Manter nos pontos"),
+    (
+        "Keeps a circle in the middle sharp.",
+        "Mantém nítido um círculo no meio.",
+    ),
+    (
+        "Keeps a window of the picture, which can be moved, turned and faded.",
+        "Mantém uma janela da imagem, que pode ser movida, girada e esmaecida.",
+    ),
+    (
+        "Keeps grid size in X and Y equal.",
+        "Mantém o tamanho da grade em X e Y iguais.",
+    ),
+    (
+        "Keeps it off the highlights themselves.",
+        "Deixa os próprios realces de fora.",
+    ),
+    (
+        "Keeps only the bright parts, on black or on nothing.",
+        "Mantém só as partes claras, sobre preto ou sobre nada.",
+    ),
+    (
+        "Keeps the effect inside a shape you place on the preview.",
+        "Mantém o efeito dentro de uma forma que você coloca na prévia.",
+    ),
+    (
+        "Keeps the mesh points at the border fixed.",
+        "Mantém fixos os pontos da malha na margem.",
+    ),
+    (
+        "Keeps the picture inside a shape, or cuts the shape out of it, with a border and a soft edge: picture in picture.",
+        "Mantém a imagem dentro de uma forma, ou recorta a forma dela, com borda e contorno suave: imagem dentro de imagem.",
+    ),
+    (
+        "Keeps the picture's brightness: what one color gains, the others lose.",
+        "Mantém o brilho da imagem: o que uma cor ganha, as outras perdem.",
+    ),
+    (
+        "Keeps the sound from going over the ceiling.",
+        "Impede que o som passe do teto.",
+    ),
+    (
+        "Kelvins of the light the picture was shot in. 6504 is the video's own white.",
+        "Os kelvins da luz em que o quadro foi filmado. 6504 é o branco do vídeo.",
+    ),
     ("Kernel", "Matriz"),
     ("Kerning", "Kerning"),
     ("Key alpha channel", "Chave pelo canal alfa"),
@@ -2804,6 +7256,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Keyframe Interpolation", "Interpolação do quadro-chave"),
     ("Keyframe interpolation", "Interpolação do quadro-chave"),
     ("Keyframe Interval", "Intervalo de keyframes"),
+    (
+        "Keyframe interval (frames):",
+        "Intervalo entre quadros-chave (quadros):",
+    ),
     ("Keyframe of {} at {}", "Quadro-chave de {} em {}"),
     ("Keys Shimmering", "Teclados cintilantes"),
     ("Keystone", "Pilar"),
@@ -2819,6 +7275,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Lanes", "Faixas"),
     ("Language", "Idioma"),
     ("Large", "Grande"),
+    (
+        "Large blocks (censoring, retro style).",
+        "Blocos grandes (censura, estilo retrô).",
+    ),
     ("Large Concert Hall", "Sala de concertos grande"),
     ("Large hall 1", "Salão grande 1"),
     ("Large hall 2", "Salão grande 2"),
@@ -2835,12 +7295,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Late Sun", "Sol tardio"),
     ("Later", "Mais tarde"),
     ("Lateral", "Lateral"),
+    (
+        "Lateral In, White Border",
+        "Lateral para dentro, borda branca",
+    ),
     ("Latitude", "Latitude"),
     ("Lava", "Lava"),
     ("Lava Lamp", "Luminária de lava"),
     ("Lay", "Sobreposição"),
+    (
+        "Lay Out Audio CD from Events",
+        "Configurar CD de áudio a partir de eventos",
+    ),
+    (
+        "Lay Out Tracks Using Media Date/Time Stamp",
+        "Distribuir em trilhas pela data/hora da mídia",
+    ),
+    (
+        "Lay Out Tracks Using Media Timecode",
+        "Distribuir em trilhas pelo timecode da mídia",
+    ),
     ("Layer Dimensionality", "Dimensionalidade da camada"),
     ("Layers", "Camadas"),
+    (
+        "Layout \"{}\" saved (Alt+D, {}).",
+        "Layout \"{}\" salvo (Alt+D, {}).",
+    ),
     ("Layout ({})", "Layout ({})"),
     ("Layout {}", "Layout {}"),
     ("Leading region", "Região à frente"),
@@ -2852,6 +7332,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Least Difference", "Menor diferença"),
     ("Least Light", "Luz mínima"),
     ("Least Squares", "Menores quadrados"),
+    (
+        "Leaves out what is inside the masks instead.",
+        "Deixa de fora o que está dentro das máscaras.",
+    ),
     ("LED Wall", "Painel de LED"),
     ("Left", "Esquerda"),
     ("Left Edge", "Borda esquerda"),
@@ -2861,6 +7345,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Left Snapping", "Alinhamento da esquerda"),
     ("Left surround", "Surround esquerdo"),
     ("Left to Right", "Da esquerda para a direita"),
+    (
+        "Left, Small Loop, Yellow Light",
+        "Esquerda, laço pequeno, luz amarela",
+    ),
+    (
+        "Left, Tight Curl, Translucent, Yellow Light",
+        "Esquerda, rolo justo, translúcido, luz amarela",
+    ),
+    (
+        "Left, Tight Fold, Translucent, Yellow Light",
+        "Esquerda, dobra justa, translúcido, luz amarela",
+    ),
+    (
+        "Left-Right, Hard Edge",
+        "Da esquerda para a direita, borda rígida",
+    ),
+    (
+        "Left-Right, Soft Edge",
+        "Da esquerda para a direita, borda suave",
+    ),
+    (
+        "Legacy 8-bit (video levels)",
+        "8 bits legado (níveis de vídeo)",
+    ),
     ("Length", "Duração"),
     ("Length (seconds)", "Duração (segundos)"),
     ("Length of each image", "Duração de cada imagem"),
@@ -2876,19 +7384,39 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Lens Model", "Modelo da lente"),
     ("Lens type", "Tipo de lente"),
     ("Lens Vignette", "Vinheta de lente"),
+    (
+        "Let media go on the cells to lay out a sequence; Alt and a drag moves a cell.",
+        "Solte mídias nas células para montar uma sequência; Alt e arrastar move uma célula.",
+    ),
     ("Letterbox", "Barras horizontais"),
     ("Letterhead", "Timbrado"),
     ("Level", "Nível"),
+    (
+        "Level (double-click: 100 %; Ctrl+drag: fine)",
+        "Nível (duplo clique: 100 %; Ctrl+arrastar: ajuste fino)",
+    ),
     ("Level (opacity/gain)", "Nível (opacidade/ganho)"),
     ("Level:", "Nível:"),
     ("Level: {} %", "Nível: {} %"),
     ("Levels", "Níveis"),
     ("LFE", "LFE"),
     ("LFE Only", "Somente LFE"),
+    (
+        "LFE Only: everything into the low-frequency channel",
+        "Somente LFE: tudo no canal de baixas frequências",
+    ),
     ("Lift", "Lift"),
     ("Lifted Night", "Noite erguida"),
     ("Light", "Leve"),
+    (
+        "Light added to the dark parts, as a fill light would.",
+        "Luz acrescentada às partes escuras, como faria uma luz de preenchimento.",
+    ),
     ("Light Ambience", "Luz ambiente"),
+    (
+        "Light Blend, Wrap Pixels Around",
+        "Mistura leve, pixels repetidos em volta",
+    ),
     ("Light Blur", "Desfoque leve"),
     ("Light Chime", "Sino leve"),
     ("Light color", "Cor da luz"),
@@ -2901,6 +7429,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Light Height", "Altura da luz"),
     ("Light Intensity", "Intensidade da luz"),
     ("Light Leak", "Vazamento de luz"),
+    (
+        "Light leaking into the camera and over the picture.",
+        "Luz que vaza para dentro da câmera e sobre a imagem.",
+    ),
     ("Light Location", "Posição da luz"),
     ("Light Noise Reduction", "Redução de ruído leve"),
     ("Light Of", "Luz de"),
@@ -2909,28 +7441,64 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Light Painting", "Pintura com luz"),
     ("Light position", "Posição da luz"),
     ("Light Rays", "Raios de luz"),
+    (
+        "Light scattered wide by the air, over the whole picture.",
+        "Luz espalhada longe pelo ar, sobre a imagem toda.",
+    ),
     ("Light Shafts", "Feixes de luz"),
     ("Light Slide", "Deslize leve"),
     ("Light source", "Fonte de luz"),
     ("Light Stabilization", "Estabilização leve"),
     ("Light Steps", "Degraus de luz"),
+    (
+        "Light streams out of one picture and the other comes in it.",
+        "A luz jorra de uma imagem e a outra vem nela.",
+    ),
     ("Light Text", "Texto de luz"),
+    (
+        "Light that folds over past a level, as film exposed again in the darkroom.",
+        "Luz que se dobra acima de um nível, como filme exposto de novo na câmara escura.",
+    ),
     ("Light type", "Tipo de luz"),
     ("Light Wipe", "Cortina de luz"),
     ("Light Zebra", "Zebra de luz"),
     ("Light Zoom", "Zoom de luz"),
     ("Lighten", "Clarear"),
     ("Lighter", "Mais claro"),
+    (
+        "Lighter or darker, more or less contrast, around a center you choose; or set from the picture's range.",
+        "Mais claro ou mais escuro, mais ou menos contraste, em torno de um centro escolhido; ou definido pela faixa da imagem.",
+    ),
     ("Lightness", "Luminosidade"),
+    (
+        "Lightness and colors adjusted apart, in the L*a*b* color space.",
+        "Luminosidade e cores ajustadas separadamente, no espaço de cor L*a*b*.",
+    ),
     ("Lightness/a/b", "Luminosidade/a/b"),
     ("Lightning", "Relâmpagos"),
     ("Lightning Dissolve", "Dissolução com raio"),
     ("Lightning Storm", "Tempestade de raios"),
+    (
+        "Lightning strikes across and the picture has changed.",
+        "Um raio atravessa e a imagem já mudou.",
+    ),
     ("Lights", "Luzes"),
+    (
+        "Lights near the frame's edges burst less, in percent.",
+        "As luzes perto das bordas do quadro explodem menos, em porcentagem.",
+    ),
+    (
+        "Lights the picture from a place, as if its light and dark were relief.",
+        "Ilumina a imagem de um lugar, como se seus claros e escuros fossem relevo.",
+    ),
     ("Lil' Warmer", "Aquecedorzinho"),
     ("Limit at 6 dB and maximize", "Limitar em 6 dB e maximizar"),
     ("Limit hue", "Limitar matiz"),
     ("Limit levels to -6 dB", "Limitar os níveis a -6 dB"),
+    (
+        "Limit levels to -6 dB (hard limiter)",
+        "Limitar os níveis a -6 dB (limitador forte)",
+    ),
     ("Limit luminance", "Limitar luminância"),
     ("Limit saturation", "Limitar saturação"),
     ("Limited", "Limitada"),
@@ -2947,18 +7515,42 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Line Wipe", "Cortina em linha"),
     ("Linear", "Linear"),
     ("Linear (good)", "Linear (boa)"),
+    (
+        "Linear Black to Transparent",
+        "Linear de preto a transparente",
+    ),
     ("Linear Blur", "Desfoque linear"),
     ("Linear Fade", "Fade linear"),
     ("Linear Gradient", "Degradê linear"),
     ("Linear Phase Quality", "Qualidade da fase linear"),
     ("Linear Red to Yellow", "Linear de vermelho a amarelo"),
+    (
+        "Linear Red, Green and Blue",
+        "Linear vermelho, verde e azul",
+    ),
     ("Linear Reference", "Referência linear"),
     ("Linear to Log", "Linear para log"),
     ("Linear White to Black", "Linear de branco a preto"),
     ("Linear Wipe", "Varredura linear"),
+    (
+        "Linear, Blue-Green Title Bar",
+        "Linear, barra de título azul e verde",
+    ),
     ("Linen", "Linho"),
     ("Lines", "Linhas"),
+    (
+        "Lines of equal height, as a map's.",
+        "Linhas de mesma altura, como as de um mapa.",
+    ),
     ("Lines Over", "Linhas por cima"),
+    (
+        "Lines that swell with the dark, as on a banknote.",
+        "Linhas que engrossam com o escuro, como numa cédula.",
+    ),
+    (
+        "Lines: squares, triangles, hexagons, or a floor in perspective.",
+        "Linhas: quadrados, triângulos, hexágonos ou um piso em perspectiva.",
+    ),
     ("Link to Main Track Pan", "Ligar ao pan principal da trilha"),
     ("Liquid Colors", "Cores líquidas"),
     ("Liquid Feedback", "Realimentação líquida"),
@@ -2967,6 +7559,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("List", "Lista"),
     ("Listen", "Ouvir"),
     ("Listen to the side chain", "Ouvir o side chain"),
+    (
+        "Listening (this computer only)",
+        "Escutando (só este computador)",
+    ),
     ("Listening…", "Escutando…"),
     ("Live Ambience", "Ambiente ao vivo"),
     ("Live Show 1970", "Show ao vivo 1970"),
@@ -2986,10 +7582,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Lock Envelopes to Events", "Bloquear envelopes a eventos"),
     ("Lock Event", "Bloquear evento"),
     ("Lock Fader", "Travar o fader"),
+    (
+        "Lock Grid size in X and Y",
+        "Travar o tamanho da grade em X e Y",
+    ),
     ("Lock Tangents", "Travar tangentes"),
     ("Lock to grid", "Travar na grade"),
     ("Locked", "Travado"),
     ("Locus", "Lócus"),
+    (
+        "Log Plugin loading:",
+        "Registrar o carregamento de plug-ins:",
+    ),
     ("Log Reads:", "Registrar as leituras:"),
     ("Log Reference", "Referência do log"),
     ("Log Renders:", "Registrar as renderizações:"),
@@ -3004,14 +7608,34 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Long Exposure", "Longa exposição"),
     ("Long Hall", "Salão longo"),
     ("Long hall", "Salão longo"),
+    (
+        "Long lines of light from the bright points, as an anamorphic lens's.",
+        "Longas linhas de luz a partir dos pontos claros, como as de uma lente anamórfica.",
+    ),
     ("Longest PingPong", "Pingue-pongue mais longo"),
     ("Longitude", "Longitude"),
     ("Look", "Visual"),
     ("Look Again", "Procurar de novo"),
     ("Look ahead", "Olhar à frente"),
+    (
+        "Look at every plug-in again, each in a process of its own.",
+        "Examinar todos os plug-ins de novo, cada um num processo próprio.",
+    ),
     ("Look LUT", "LUT de look"),
+    (
+        "Look modification transform:",
+        "Transformação de aparência (LMT):",
+    ),
     ("Look Turn", "Giro do olhar"),
+    (
+        "Looking for a newer BananaV…",
+        "Procurando uma versão mais nova do BananaV…",
+    ),
     ("Looking for drives…", "Procurando unidades…"),
+    (
+        "Looking for plug-ins: {} of {}…",
+        "Procurando plug-ins: {} de {}…",
+    ),
     ("Looks", "Visuais"),
     ("Looks At", "Olha para"),
     ("Loop", "Evento de loop"),
@@ -3027,12 +7651,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Loop radius", "Raio do laço"),
     ("Loose Tiles", "Ladrilhos soltos"),
     ("Losing the Channel", "Perdendo o canal"),
+    (
+        "Lossless compressed audio. BananaV's own encoder.",
+        "Áudio comprimido sem perdas. Codificador próprio do BananaV.",
+    ),
     ("Lost Colors", "Cores perdidas"),
     ("Lost Signal", "Sinal perdido"),
     ("Loud Neighbours", "Vizinhos barulhentos"),
     ("Loudness", "Loudness"),
     ("Loudness configuration", "Configuração de loudness"),
     ("Loudness Log", "Registro de intensidade de som"),
+    (
+        "Loudness log (EBU R 128)\nIntegrated loudness: {:.1} LUFS\nLRA: {:.1} LU\nMax momentary: {:.1} LUFS\nMax short-term: {:.1} LUFS\nSample peak: {:.1} dBFS\n\nTime\tShort-term (LUFS)\n",
+        "Registro de sonoridade (EBU R 128)\nSonoridade integrada: {:.1} LUFS\nLRA: {:.1} LU\nMáximo momentâneo: {:.1} LUFS\nMáximo de curto prazo: {:.1} LUFS\nPico de amostra: {:.1} dBFS\n\nTempo\tCurto prazo (LUFS)\n",
+    ),
     ("Loudness log.txt", "Registro de sonoridade.txt"),
     ("Loudness Meters", "Medidores de sonoridade"),
     ("Loudness Range", "Faixa de loudness"),
@@ -3040,6 +7672,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Loudness Scale", "Escala de sonoridade"),
     ("Low", "Baixos"),
     ("Low (dB)", "Graves (dB)"),
+    (
+        "Low (fast, good for high bands)",
+        "Baixa (rápida, boa para bandas agudas)",
+    ),
     ("Low bell", "Sino grave"),
     ("Low Color", "Cor de baixo"),
     ("Low cut", "Corte de graves"),
@@ -3050,6 +7686,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Low in", "Entrada baixa"),
     ("Low Light", "Luz fraca"),
     ("Low out", "Saída baixa"),
+    (
+        "Low parts high and high parts low.",
+        "As partes baixas altas e as altas baixas.",
+    ),
     ("Low Pass", "Passa-baixas"),
     ("Low Pass 500 Hz", "Passa-baixas 500 Hz"),
     ("Low Quality Color Film", "Filme com baixa qualidade de cor"),
@@ -3063,16 +7703,52 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Low-frequency verb", "Reverb de graves"),
     ("Low-Pass", "Passa-baixas"),
     ("Low-pass", "Passa-baixas"),
+    (
+        "Low-pass filter quality:",
+        "Qualidade do filtro passa-baixa:",
+    ),
+    (
+        "Low-pass start frequency",
+        "Frequência inicial do passa-baixas",
+    ),
     ("Low-shelf", "Prateleira de graves"),
     ("Lower", "Inferior"),
     ("Lower field first", "Campo inferior primeiro"),
+    (
+        "Lower Left, Scaled, No Angle, Opaque",
+        "Inferior esquerdo, reduzido, sem ângulo, opaco",
+    ),
+    (
+        "Lower Right, Scaled, No Angle, Opaque",
+        "Inferior direito, reduzido, sem ângulo, opaco",
+    ),
+    (
+        "Lower, the lines are torn across, as with a bad line sync.",
+        "Mais baixo, as linhas se deslocam de lado, como numa sincronização de linha ruim.",
+    ),
+    (
+        "Lower, the picture rolls, as with a misadjusted hold.",
+        "Menor, a imagem rola, como com o ajuste de estabilidade desregulado.",
+    ),
     ("Lower-Left Spotlight", "Holofote inferior esquerdo"),
+    (
+        "Lowers the sound below the threshold, smoothly and quickly.",
+        "Abaixa o som abaixo do limiar, de forma suave e rápida.",
+    ),
     ("Lowest", "Mínima"),
+    (
+        "Lows, mids and highs, with adjustable frequencies.",
+        "Graves, médios e agudos, com frequências ajustáveis.",
+    ),
     ("Lucas-Kanade", "Lucas-Kanade"),
     ("Luma", "Luma"),
     ("Luma Key", "Chave de luma"),
     ("Luma: {} IRE", "Luma: {} IRE"),
     ("Luminance", "Luminância"),
+    (
+        "Luminance and chrominance kept within what television shows.",
+        "Luminância e crominância dentro do que a televisão mostra.",
+    ),
     ("Luminance Melt", "Derreter por luminância"),
     ("Luminance Split", "Divisão da luminância"),
     ("Luminance vs Saturation", "Luminância × saturação"),
@@ -3082,6 +7758,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Lush Mix", "Mixagem encorpada"),
     ("LUT exported to {}", "LUT exportada para {}"),
     ("LUT Filter", "Filtro LUT"),
+    (
+        "LUT Selection: apply or remove the LUT",
+        "Seleção da LUT: aplica ou tira a LUT",
+    ),
     ("LUT:", "LUT:"),
     ("LUTs", "LUTs"),
     ("Machine", "Máquina"),
@@ -3099,9 +7779,65 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Main Timeline", "Linha do tempo principal"),
     ("Maintain Aspect Ratio", "Manter taxa de aspecto"),
     ("Maintain aspect ratio", "Manter proporção"),
+    (
+        "Make a loop region on the timeline first.",
+        "Crie primeiro uma região de loop na linha do tempo.",
+    ),
+    (
+        "Make a time selection (loop region) to turn into a CD track.",
+        "Crie uma seleção de tempo (região de loop) para virar faixa de CD.",
+    ),
+    (
+        "Make a time selection (loop region) to turn into a region.",
+        "Crie uma seleção de tempo (região de loop) para virar região.",
+    ),
+    (
+        "Make a time selection on the timeline first.",
+        "Faça antes uma seleção de tempo na timeline.",
+    ),
+    (
+        "Make a time selection on the timeline to fill.",
+        "Faça uma seleção de tempo na timeline para preencher.",
+    ),
+    (
+        "Make a time selection over the part to remove.",
+        "Faça uma seleção de tempo sobre o trecho a remover.",
+    ),
+    (
+        "Make a time selection to build its Dynamic RAM Preview.",
+        "Faça uma seleção de tempo para criar a visualização dinâmica na RAM dela.",
+    ),
     ("Make Compositing Child", "Tornar filha da composição"),
     ("Make Compositing Parent", "Tornar pai da composição"),
+    (
+        "Make spacebar and F12 Play/Stop instead of Play/Pause",
+        "Barra de espaço e F12 fazem Reproduzir/Parar em vez de Reproduzir/Pausar",
+    ),
+    (
+        "Make the project's video settings match this media: {}×{}, {}?",
+        "Ajustar as configurações de vídeo do projeto a esta mídia: {}×{}, {}?",
+    ),
+    (
+        "Make these devices available for MIDI input:",
+        "Disponibilizar estes dispositivos para entrada MIDI:",
+    ),
+    (
+        "Make these devices available for MIDI output:",
+        "Disponibilizar estes dispositivos para saída MIDI:",
+    ),
     ("Makes bright areas glow.", "Faz as áreas claras brilharem."),
+    (
+        "Makes each color channel from the others, with gain and offset.",
+        "Faz cada canal de cor a partir dos outros, com ganho e deslocamento.",
+    ),
+    (
+        "Makes the sound longer or shorter without changing its pitch.",
+        "Deixa o som mais longo ou mais curto sem mudar o tom.",
+    ),
+    (
+        "Makes the sound louder without going over the top, then clips it gently.",
+        "Deixa o som mais alto sem passar do topo e depois corta com suavidade.",
+    ),
     ("Making the disc image…", "Criando a imagem do disco…"),
     ("Making the proxy of {}: {}%", "Criando o proxy de {}: {}%"),
     ("Making the proxy of {}…", "Criando o proxy de {}…"),
@@ -3112,6 +7848,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Male Vox", "Voz masculina"),
     ("Mandala", "Mandala"),
     ("Mangle", "Triturar"),
+    (
+        "Many bolts falling from the sky, lighting the picture as they strike.",
+        "Muitos raios caindo do céu, iluminando a imagem quando caem.",
+    ),
     ("Many Crooked Blinds", "Muitas persianas tortas"),
     ("Map", "Mapa"),
     ("Marble - heavy grain", "Mármore - grão grosso"),
@@ -3119,6 +7859,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Marble 1", "Mármore 1"),
     ("Marble 2", "Mármore 2"),
     ("Marble Ink", "Tinta marmorizada"),
+    (
+        "Marble's veins, ridges, or cracks.",
+        "Veios de mármore, sulcos ou rachaduras.",
+    ),
     ("March", "março"),
     ("Mark Color", "Cor da marca"),
     ("Mark In / Go to In", "Marcar entrada / Ir para a entrada"),
@@ -3126,7 +7870,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Mark Width", "Largura da marca"),
     ("Marker", "Marcador"),
     ("Marker / CD Index", "Marcador / Índice de CD"),
+    (
+        "Marker 1/9 · Automation Mode",
+        "Marcador 1/9 · Modo de automação",
+    ),
     ("Marker 2/10 · Pan Mode", "Marcador 2/10 · Tipo de pan"),
+    (
+        "Marker 3/11 · Track Phase",
+        "Marcador 3/11 · Fase da trilha",
+    ),
+    (
+        "Marker 4/12 · Input Monitor",
+        "Marcador 4/12 · Monitor de entrada",
+    ),
     ("Marker 5/13 · Pre/Post", "Marcador 5/13 · Pré/pós"),
     ("Marker 6/14 · Default", "Marcador 6/14 · Padrão"),
     ("Marker 7/15", "Marcador 7/15"),
@@ -3134,7 +7890,23 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Marker Tool", "Ferramenta de marcadores"),
     ("Marker {} · {}", "Marcador {} · {}"),
     ("Markers", "Marcadores"),
+    (
+        "Markers (M) and regions (R) · drag: time selection · double-click: selects between two markers (on a flag, renames it) · drag a flag to move it",
+        "Marcadores (M) e regiões (R) · arrastar: seleção de tempo · duplo clique: seleciona entre dois marcadores (numa bandeira, renomeia) · arraste uma bandeira para movê-la",
+    ),
+    (
+        "Markers and regions saved beside {}.",
+        "Marcadores e regiões salvos ao lado de {}.",
+    ),
+    (
+        "Markers and regions saved in {}.",
+        "Marcadores e regiões salvos em {}.",
+    ),
     ("Markers/Regions", "Marcadores/regiões"),
+    (
+        "Marks of old film over the picture.",
+        "Marcas de filme antigo sobre a imagem.",
+    ),
     ("Mask", "Máscara"),
     ("Mask 1", "Máscara 1"),
     ("Mask 2", "Máscara 2"),
@@ -3152,6 +7924,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Mask type", "Tipo da máscara"),
     ("Mask Width", "Largura da máscara"),
     ("Mask:", "Máscara:"),
+    (
+        "Masks are tracked in an event's effects.",
+        "Máscaras são rastreadas nos efeitos de um evento.",
+    ),
+    (
+        "Masks the effects before it in the chain instead of the picture: they show only inside the masks.",
+        "Mascara os efeitos anteriores na cadeia em vez da imagem: eles aparecem só dentro das máscaras.",
+    ),
     ("Master", "Mestre"),
     ("Master Bus", "Bus principal"),
     ("Master Bus FX", "Efeitos do bus principal"),
@@ -3167,13 +7947,33 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Master Offset", "Mestra de deslocamento"),
     ("Master Saturation", "Mestra de saturação"),
     ("Master: Mid/Side", "Master: meio/lados"),
+    (
+        "Master: Mid/Side Wide Radio Bass",
+        "Master: meio/lados, graves de rádio amplos",
+    ),
     ("Master: Mid/Side, Basic", "Master: meio/lados, básico"),
     ("Master: Smiley Face", "Master: curva sorriso"),
     ("Master: Smooth Top End", "Master: agudos suaves"),
     ("Match brightness", "Igualar o brilho"),
     ("Match Event Length", "Igualar à duração do evento"),
+    (
+        "Match Media Video Settings",
+        "Igualar às configurações de vídeo da mídia",
+    ),
     ("Match Move", "Movimento aplicado"),
     ("Match Output Aspect", "Corresponder à proporção da saída"),
+    (
+        "Match project audio settings",
+        "Corresponder às configurações de áudio do projeto",
+    ),
+    (
+        "Match project video settings",
+        "Corresponder às configurações de vídeo do projeto",
+    ),
+    (
+        "Match Project Video Settings",
+        "Ajustar o vídeo do projeto a esta mídia",
+    ),
     ("Match Source Aspect", "Corresponder à proporção da origem"),
     ("Matte", "Matte"),
     ("Matte Monitor", "Monitor de matte"),
@@ -3191,25 +7991,73 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Max zoom", "Zoom máximo"),
     ("Maximal Magnitude", "Magnitude máxima"),
     ("Maximize", "Maximizar"),
+    (
+        "Maximize volume (-12 dB limiter with gain compensation)",
+        "Maximizar o volume (limitador de -12 dB com compensação de ganho)",
+    ),
     ("Maximum", "Máximo"),
     ("Maximum bit rate (Mb/s):", "Taxa de bits máxima (Mb/s):"),
     ("Maximum Blur", "Desfoque máximo"),
     ("Maximum Blur Amount", "Quantidade máxima de desfoque"),
     ("Maximum Brightness", "Brilho máximo"),
+    (
+        "Maximum number of rendering threads:",
+        "Número máximo de threads de renderização:",
+    ),
     ("Maximum Pinch", "Apertar máximo"),
     ("Maximum Pinch, Half Scale", "Apertar máximo, meia escala"),
     ("Maximum Punch", "Inflar máximo"),
     ("Maximum Punch, Half Scale", "Inflar máximo, meia escala"),
     ("Maximum Sphere In", "Esfera máxima para dentro"),
+    (
+        "Maximum Sphere In, Half Scale",
+        "Esfera máxima para dentro, meia escala",
+    ),
     ("Maximum Sphere Out", "Esfera máxima para fora"),
+    (
+        "Maximum Sphere Out, Half Scale",
+        "Esfera máxima para fora, meia escala",
+    ),
+    (
+        "Maximum Swirl, Clockwise",
+        "Redemoinho máximo, sentido horário",
+    ),
+    (
+        "Maximum Swirl, Clockwise, Half Scale",
+        "Redemoinho máximo, sentido horário, meia escala",
+    ),
+    (
+        "Maximum Swirl, Counter Clockwise",
+        "Redemoinho máximo, sentido anti-horário",
+    ),
+    (
+        "Maximum Swirl, Counter Clockwise, Half Scale",
+        "Redemoinho máximo, sentido anti-horário, meia escala",
+    ),
     ("May", "maio"),
     ("Mean: {}", "Média: {}"),
     ("Measured length", "Duração medida"),
     ("Measures", "Compassos"),
     ("Measures & Beats", "Compassos e tempos"),
+    (
+        "Measuring each frame's brightness…",
+        "Medindo o brilho de cada quadro…",
+    ),
+    (
+        "Measuring the clip's brightness…",
+        "Medindo o brilho do clipe…",
+    ),
+    (
+        "Measuring the mix (EBU R 128)…",
+        "Medindo a mixagem (EBU R 128)…",
+    ),
     ("Media", "Mídia"),
     ("media", "mídia"),
     ("Media By Type", "Por tipo"),
+    (
+        "Media Foundation unavailable",
+        "Media Foundation indisponível",
+    ),
     ("Media FX", "FX de mídia"),
     ("Media FX:", "FX da mídia:"),
     ("Media FX…", "FX de mídia…"),
@@ -3225,6 +8073,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Median Filter", "Filtro de mediana"),
     ("Media…", "Mídia…"),
     ("Medium", "Médio"),
+    (
+        "Medium (great for mid and high bands)",
+        "Média (ótima para bandas médias e agudas)",
+    ),
     ("Medium Blur", "Desfoque médio"),
     ("Medium compression", "Compressão média"),
     ("Medium hall", "Salão médio"),
@@ -3240,6 +8092,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Medium Sphere In", "Esfera média para dentro"),
     ("Medium Sphere Out", "Esfera média para fora"),
     ("Medium Stabilization", "Estabilização média"),
+    (
+        "Medium Swirl, Clockwise",
+        "Redemoinho médio, sentido horário",
+    ),
+    (
+        "Medium Swirl, Counter Clockwise",
+        "Redemoinho médio, sentido anti-horário",
+    ),
     ("Medium Vertical", "Médio vertical"),
     ("Megabytes", "Megabytes"),
     ("Megaphone", "Megafone"),
@@ -3252,6 +8112,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Memory Usage:", "Uso de memória:"),
     ("Memory: {}", "Memória: {}"),
     ("Menace", "Ameaça"),
+    (
+        "Mends a damaged frame (a flash, a drop-out) from those around it.",
+        "Conserta um quadro danificado (um clarão, uma falha) com os vizinhos.",
+    ),
     ("Mesh", "Malha"),
     ("Mesh Behavior", "Comportamento da malha"),
     ("Mesh point refers to", "O ponto da malha se refere a"),
@@ -3276,6 +8140,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Mid Width (Q)", "Largura médios (Q)"),
     ("Middle", "Meio"),
     ("Middle Color", "Cor do meio"),
+    (
+        "Middle Left, Scaled, Angled, Translucent",
+        "Meio esquerdo, reduzido, com ângulo, translúcido",
+    ),
     ("Middle Mark", "Marca do meio"),
     ("MIDI", "MIDI"),
     ("MIDI Clock Out", "Relógio MIDI enviado"),
@@ -3323,17 +8191,33 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Mirror Wall", "Parede de espelhos"),
     ("Mirrored", "Espelhado"),
     ("Mirrors", "Espelhos"),
+    (
+        "Mirrors horizontally and/or vertically.",
+        "Espelha na horizontal e/ou vertical.",
+    ),
     ("Misprint", "Impressão torta"),
     ("Missing: {}", "Falta: {}"),
     ("Mist", "Névoa"),
     ("Mist Blur", "Desfoque do embaçado"),
+    (
+        "Mist that thickens between two places, still or drifting.",
+        "Névoa que engrossa entre dois lugares, parada ou à deriva.",
+    ),
     ("Misted Glass", "Vidro embaçado"),
     ("Mix", "Mistura"),
     ("Mix & Mask", "Mistura e máscara"),
+    (
+        "Mix: Mid/Side More Clarity",
+        "Mixagem: meio/lados, mais clareza",
+    ),
     ("Mixdown", "Mixagem"),
     ("Mixed", "Misto"),
     ("Mixed band models", "Modelos de banda misturados"),
     ("Mixer", "Mesa de mistura"),
+    (
+        "Mixer Preview Fader",
+        "Fader de pré-visualização de misturador",
+    ),
     ("Mixing audio", "Mixando áudio"),
     ("Mixing Console", "Console de mixagem"),
     ("Mod. depth", "Profundidade da mod."),
@@ -3401,14 +8285,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Mosh", "Mosh"),
     ("Mosh Dissolve", "Dissolução mosh"),
     ("Moss", "Musgo"),
+    (
+        "Motes of dust floating in the light.",
+        "Partículas de poeira flutuando na luz.",
+    ),
     ("Motion", "Movimento"),
     ("Motion Blur", "Desfoque de movimento"),
     ("Motion blur", "Desfoque de movimento"),
     ("Motion Blur Amount", "Quantidade de desfoque de movimento"),
+    (
+        "Motion Blur Amount: the time each frame is blurred over (double-click: none; Ctrl+drag: fine)",
+        "Motion Blur Amount: o tempo pelo qual cada quadro é desfocado (duplo clique: nenhum; Ctrl+arrastar: fino)",
+    ),
+    (
+        "Motion Blur is only applied if the detected horizontal camera pans exceeds that threshold.",
+        "O desfoque de movimento só é aplicado quando a panorâmica horizontal detectada passa deste limiar.",
+    ),
     ("Motion Blur Length", "Duração do desfoque de movimento"),
     ("Motion blur type:", "Tipo de desfoque de movimento:"),
     ("Motion Compensation", "Compensação de movimento"),
     ("Motion Detect", "Detectar movimento"),
+    (
+        "Motion is analyzed for an event's or a media's effects.",
+        "O movimento é analisado para os efeitos de um evento ou de uma mídia.",
+    ),
     ("Motion Threshold", "Limiar de movimento"),
     ("Motion Threshold (max)", "Limiar de movimento (máx.)"),
     ("Motion Threshold (min)", "Limiar de movimento (mín.)"),
@@ -3416,8 +8316,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Motion Tracking", "Rastreamento de movimento"),
     ("Motion-adaptive Blur", "Desfoque adaptado ao movimento"),
     ("Mouse wheel", "Roda do mouse"),
+    (
+        "MOV – ProRes 422, project size (best quality)",
+        "MOV – ProRes 422, tamanho do projeto (melhor qualidade)",
+    ),
     ("Move", "Mover"),
+    (
+        "Move \"{}\" to the Recycle Bin?",
+        "Mandar \"{}\" para a Lixeira?",
+    ),
     ("Move Away", "Afastar"),
+    (
+        "Move Cursor to Playback Position",
+        "Mover o cursor para a posição de reprodução",
+    ),
     ("Move Down", "Mover para baixo"),
     ("Move Event", "Mover evento"),
     ("Move Freely", "Mover livremente"),
@@ -3428,27 +8340,147 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Move in X Only", "Mover só na horizontal"),
     ("Move in Y Only", "Mover só na vertical"),
     ("Move Left", "Mover para a esquerda"),
+    (
+        "Move Left by Event Edit Points",
+        "Mover para a esquerda por pontos de edição de evento",
+    ),
     ("Move Left by Frame", "Mover para a esquerda por fotograma"),
+    (
+        "Move Left by Grid Marks",
+        "Mover para a esquerda por marcas de grade",
+    ),
+    (
+        "Move Left by Marker/Region",
+        "Mover para a esquerda por marcador/região",
+    ),
     ("Move Left by Pixel", "Mover para a esquerda por pixel"),
+    (
+        "Move Left by Selected Event",
+        "Mover para a esquerda por evento selecionado",
+    ),
+    (
+        "Move Left/Right Only",
+        "Mover somente para esquerda/direita",
+    ),
     ("Move Right", "Mover para a direita"),
+    (
+        "Move Right by Event Edit Points",
+        "Mover para a direita por pontos de edição de evento",
+    ),
     ("Move Right by Frame", "Mover para a direita por fotograma"),
+    (
+        "Move Right by Grid Marks",
+        "Mover para a direita por marcas de grade",
+    ),
+    (
+        "Move Right by Marker/Region",
+        "Mover para a direita por marcador/região",
+    ),
     ("Move Right by Pixel", "Mover para a direita por pixel"),
+    (
+        "Move Right by Selected Event",
+        "Mover para a direita por evento selecionado",
+    ),
+    (
+        "Move timeline cursor when clicking on an event",
+        "Mover o cursor da timeline ao clicar num evento",
+    ),
     ("Move Track", "Mover trilha"),
     ("Move Up", "Mover para cima"),
     ("Move Vertical", "Mover na vertical"),
     ("Moved Blocks", "Blocos movidos"),
     ("Moves", "Movimento"),
+    (
+        "Moves a stereo sound left or right, blending one channel into the other.",
+        "Leva um som estéreo para a esquerda ou para a direita, misturando um canal no outro.",
+    ),
+    (
+        "Moves pixels across the other way.",
+        "Move os pixels na horizontal no outro sentido.",
+    ),
+    (
+        "Moves pixels up or down the other way.",
+        "Move os pixels na vertical no outro sentido.",
+    ),
+    (
+        "Moves the chosen point a place back in the list.",
+        "Move o ponto escolhido uma posição para trás na lista.",
+    ),
+    (
+        "Moves the chosen point a place forward in the list.",
+        "Move o ponto escolhido uma posição para a frente na lista.",
+    ),
+    (
+        "Moves the picture's colors toward red, green or blue, most in its light parts, its middle tones or its dark parts.",
+        "Leva as cores da imagem para o vermelho, o verde ou o azul, mais nas partes claras, nos meios-tons ou nas partes escuras.",
+    ),
+    (
+        "Moves the pixels of what is below the track as the track's picture says: its channels push them across and up or down, middle gray leaving them.",
+        "Move os pixels do que está abaixo da trilha como a imagem da trilha diz: os canais dela os empurram na largura e para cima ou para baixo, e o cinza médio os deixa.",
+    ),
+    (
+        "Moves, scales, turns and skews the picture, with its own motion blur.",
+        "Move, escala, gira e inclina a imagem, com seu próprio desfoque de movimento.",
+    ),
+    (
+        "Moves, turns and scales the picture over a transparent frame, or pins it by its corners.",
+        "Move, gira e muda o tamanho da imagem sobre um quadro transparente, ou a prende pelos cantos.",
+    ),
+    (
+        "Moves, zooms and turns red, green and blue apart.",
+        "Move, amplia e gira vermelho, verde e azul separadamente.",
+    ),
     ("Moving", "Movendo-se"),
+    (
+        "Moving stripes where the picture is too bright, too dark or too colorful.",
+        "Listras em movimento onde a imagem está clara, escura ou colorida demais.",
+    ),
     ("MP3 Audio", "Áudio MP3"),
+    (
+        "MP4 – H.264, project size (plays the most smoothly)",
+        "MP4 – H.264, tamanho do projeto (reprodução mais fluida)",
+    ),
+    (
+        "MPEG Layer 3 audio, encoded by Windows.",
+        "Áudio MPEG Layer 3, codificado pelo Windows.",
+    ),
+    (
+        "MPEG-1 for Video CD authoring.",
+        "MPEG-1 para autoria de Video CD.",
+    ),
+    (
+        "MPEG-2 for DVD and Blu-ray authoring.",
+        "MPEG-2 para autoria de DVD e Blu-ray.",
+    ),
     ("Muffler", "Abafador"),
     ("Multi-Band Dynamics", "Dinâmica multibanda"),
     ("Multi-Tap Delay", "Delay de várias saídas"),
     ("Multicamera", "Multicâmera"),
+    (
+        "Multicamera Audio Sync",
+        "Sincronização de áudio multicâmera",
+    ),
     ("Multicamera editing", "Edição multicâmera"),
     ("Multimedia", "Multimídia"),
+    (
+        "Multiple delays (feedback)",
+        "Vários delays (realimentação)",
+    ),
+    (
+        "Multiplies the light of what the limits pick.",
+        "Multiplica a luz do que os limites escolhem.",
+    ),
+    (
+        "Multiplies the picture's light.",
+        "Multiplica a luz da imagem.",
+    ),
     ("Multiply", "Multiplicar"),
     ("Multiply (Mask)", "Multiplicar (máscara)"),
     ("Multiply Blend", "Mesclar por multiplicação"),
+    (
+        "Multipurpose slider: the bus or assignable FX it sends to",
+        "Controle multiuso: o barramento ou o FX atribuível que recebe o envio",
+    ),
     ("Mushroomed Drums", "Bateria cogumelada"),
     ("Music", "Músicas"),
     ("Music Hit", "Batida da música"),
@@ -3456,12 +8488,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Musical", "Musical"),
     ("Mute", "Silenciar"),
     ("Mute All Audio", "Silenciar todo o áudio"),
+    (
+        "Mute All Audio Tracks",
+        "Silenciar todas as trilhas de áudio",
+    ),
     ("Mute All Video", "Silenciar todos os vídeos"),
+    (
+        "Mute All Video Tracks",
+        "Silenciar todas as trilhas de vídeo",
+    ),
     ("Mute Assignable FX", "Silenciar FX atribuível"),
     ("Mute Bus", "Silenciar barramento"),
+    (
+        "Mute levels below -35 dB (hard noise gate)",
+        "Silenciar abaixo de -35 dB (portão de ruído duro)",
+    ),
     ("Mute the master", "Silenciar o mestre"),
     ("Mute the video output", "Silenciar a saída de vídeo"),
     ("Mute Track", "Silenciar trilha"),
+    (
+        "Mute Track (Ctrl+click: this track alone; on a muted one, none)",
+        "Silenciar trilha (Ctrl+clique: só esta; numa silenciada, nenhuma)",
+    ),
+    (
+        "Mute Track Group: overrides its soloed tracks",
+        "Silenciar o grupo de trilhas: vale mais que o solo das trilhas dele",
+    ),
     ("Muted", "Silenciado"),
     ("muted", "desativado"),
     ("Muted: not recorded", "Mudo: não é gravado"),
@@ -3472,11 +8524,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Name", "Nome"),
     ("Name:", "Nome:"),
     ("Name: {}", "Nome: {}"),
+    (
+        "Names rolling up the screen, as at a film's end.",
+        "Nomes subindo pela tela, como no fim de um filme.",
+    ),
     ("Narrow", "Estreita"),
     ("Narrower channels", "Canais mais estreitos"),
     ("Natural", "Natural"),
     ("Navigate", "Navegar"),
     ("Near", "Perto"),
+    (
+        "Near CD Quality Audio",
+        "Áudio com qualidade próxima à de CD",
+    ),
     ("Near Color", "Cor de perto"),
     ("Nearest", "O mais próximo"),
     ("Nearest Frame", "Quadro mais próximo"),
@@ -3490,20 +8550,52 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Neon Night", "Noite de neon"),
     ("Nerves", "Nervos"),
     ("Nervous", "Nervoso"),
+    (
+        "Nested projects archived with it: {}",
+        "Projetos aninhados arquivados com ele: {}",
+    ),
+    (
+        "Nested timeline: {}. Open Parent Timeline (Alt+P) goes back.",
+        "Linha do tempo aninhada: {}. Abrir linha do tempo principal (Alt+P) volta.",
+    ),
     ("Neutral", "Neutro"),
     ("Never", "Nunca"),
     ("New Adjustment Track", "Nova trilha de ajuste"),
     ("New audio envelopes:", "Novos envelopes de áudio:"),
     ("New audio event gain:", "Ganho de novos eventos de áudio:"),
+    (
+        "New audio FX automation envelopes:",
+        "Novos envelopes de automação de efeitos de áudio:",
+    ),
     ("New Audio Track", "Nova trilha de áudio"),
     ("New Bin", "Novo compartimento"),
     ("New Empty Project", "Novo projeto vazio"),
+    (
+        "New length (timecode or seconds):",
+        "Nova duração (timecode ou segundos):",
+    ),
     ("New name:", "Novo nome:"),
     ("New One Over", "A nova por cima"),
     ("New Project", "Novo projeto"),
     ("New Smart Bin", "Novo compartimento inteligente"),
+    (
+        "New still image length (seconds):",
+        "Duração de novas imagens estáticas (segundos):",
+    ),
     ("New Storyboard", "Novo roteiro"),
     ("New video envelopes:", "Novos envelopes de vídeo:"),
+    (
+        "New video event opacity:",
+        "Opacidade de novos eventos de vídeo:",
+    ),
+    (
+        "New video FX keyframes:",
+        "Novos quadros-chave de efeitos de vídeo:",
+    ),
+    (
+        "New video motion keyframes:",
+        "Novos quadros-chave de movimento de vídeo:",
+    ),
     ("New Video Track", "Nova trilha de vídeo"),
     ("News, downloads and help.", "Novidades, downloads e ajuda."),
     ("Newspaper", "Jornal"),
@@ -3524,23 +8616,135 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Night Sky", "Céu noturno"),
     ("Night Vision", "Visão noturna"),
     ("Nightmare", "Pesadelo"),
+    (
+        "Nine Diamonds, In, Yellow Border",
+        "Nove losangos, para dentro, borda amarela",
+    ),
     ("No", "Não"),
     ("no", "não"),
+    (
+        "No animation: move the cursor and change the box to add keyframes.",
+        "Sem animação: mova o cursor e altere a caixa para criar quadros-chave.",
+    ),
+    (
+        "No audio ({}); using the system clock.",
+        "Sem áudio ({}); usando o relógio do sistema.",
+    ),
+    (
+        "No audio input device",
+        "Nenhum dispositivo de entrada de áudio",
+    ),
+    (
+        "no audio output device",
+        "nenhum dispositivo de saída de áudio",
+    ),
     ("No band picked.", "Nenhuma banda selecionada."),
+    (
+        "No camera or memory card is connected.",
+        "Nenhuma câmera ou cartão de memória conectado.",
+    ),
+    (
+        "No captions found in {}.",
+        "Nenhuma legenda encontrada em {}.",
+    ),
+    (
+        "No clip under the cursor to split.",
+        "Nenhum clipe sob o cursor para dividir.",
+    ),
     ("No color to pick there.", "Não há cor para escolher ali."),
+    (
+        "No crossfade at the cursor on the selected track.",
+        "Nenhum crossfade no cursor na trilha selecionada.",
+    ),
+    (
+        "No cut at the cursor on the selected track.",
+        "Nenhum corte no cursor na trilha selecionada.",
+    ),
     ("No disc found", "Nenhum disco encontrado"),
     ("No display found", "Nenhuma tela encontrada"),
+    (
+        "No display found for the external monitor.",
+        "Nenhuma tela encontrada para o monitor externo.",
+    ),
+    (
+        "No drive that writes discs was found on this computer.",
+        "Nenhuma unidade que grava discos foi encontrada neste computador.",
+    ),
     ("No effects yet.", "Nenhum efeito ainda."),
+    (
+        "No event goes on past that time.",
+        "Nenhum evento continua depois desse tempo.",
+    ),
+    (
+        "No event of the timeline uses this media.",
+        "Nenhum evento da timeline usa esta mídia.",
+    ),
     ("No fade", "Sem fade"),
+    (
+        "No file in that folder has the name of a video file of the project.",
+        "Nenhum arquivo dessa pasta tem o nome de um arquivo de vídeo do projeto.",
+    ),
+    (
+        "No files of this kind here.",
+        "Não há arquivos deste tipo aqui.",
+    ),
     ("No filter packages yet.", "Nenhum pacote de filtros ainda."),
+    (
+        "No filter packages yet. An FX window's Save Plug-In Chain As Filter Package keeps its chain here, to apply to other events, tracks, media or the video output; Refresh finds packages copied into the folder.",
+        "Nenhum pacote de filtros ainda. O botão Salvar cadeia de plug-ins como pacote de filtros de uma janela de efeitos guarda a cadeia dela aqui, para aplicar em outros eventos, trilhas, mídias ou na saída de vídeo; Atualizar encontra os pacotes copiados para a pasta.",
+    ),
     ("no frames", "sem quadros"),
+    (
+        "No glow, a glow spread around the picture, one inside its edge, one hugging its edge, or one around and inside.",
+        "Sem brilho, um brilho espalhado em volta da imagem, um por dentro da borda, um rente à borda, ou um em volta e por dentro.",
+    ),
     ("No Ink", "Sem tinta"),
+    (
+        "No media on this device.",
+        "Nenhuma mídia neste dispositivo.",
+    ),
+    (
+        "No notes yet: Add New Note leaves one at the cursor.",
+        "Nenhuma nota ainda: Adicionar nova nota deixa uma no cursor.",
+    ),
     ("No OFX plug-ins found.", "Nenhum plug-in OFX encontrado."),
     ("No plug-in has that name", "Nenhum plug-in tem esse nome"),
+    (
+        "No point is switched on to track.",
+        "Nenhum ponto está ligado para rastrear.",
+    ),
     ("No recent folders", "Nenhuma pasta recente"),
     ("No region has a name.", "Nenhuma região tem nome."),
+    (
+        "No render is going on.",
+        "Nenhuma renderização em andamento.",
+    ),
+    (
+        "No render template makes .{} files here: give \"template\" (list_render_templates gives them).",
+        "Nenhum modelo de renderização faz arquivos .{} aqui: dê \"template\" (list_render_templates os lista).",
+    ),
+    (
+        "No render was started.",
+        "Nenhuma renderização foi iniciada.",
+    ),
     ("No scene cuts found.", "Nenhum corte de cena encontrado."),
+    (
+        "No shadow, a shadow dropped behind the picture away from the light, or one inside its edge, as if it were a hole.",
+        "Sem sombra, uma sombra projetada atrás da imagem, para longe da luz, ou uma por dentro da borda, como se a imagem fosse um buraco.",
+    ),
+    (
+        "No steady tempo was found.",
+        "Nenhum andamento constante foi encontrado.",
+    ),
     ("No template matches.", "Nenhum modelo corresponde."),
+    (
+        "No track is armed for recording. Add an audio track armed for recording and record into it?",
+        "Nenhuma trilha está armada para gravação. Adicionar uma trilha de áudio armada e gravar nela?",
+    ),
+    (
+        "No VST effects in these folders.",
+        "Nenhum efeito VST nestas pastas.",
+    ),
     ("Noir", "Noir"),
     ("Noise", "Ruído"),
     ("Noise floor", "Patamar de ruído"),
@@ -3554,29 +8758,85 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Noise Reduction", "Redução de ruído"),
     ("Noise sensitivity", "Sensibilidade ao ruído"),
     ("Noise shaping", "Modelagem de ruído"),
+    (
+        "Noise spread as a bell curve: stronger, with more specks far from the picture's colors. Unchecked, it is spread evenly.",
+        "Ruído distribuído em curva de sino: mais forte, com mais pontos longe das cores da imagem. Desmarcado, ele se distribui por igual.",
+    ),
     ("Noise style", "Estilo de ruído"),
     ("Noise Texture", "Textura de ruído"),
+    (
+        "Non-real-time effects render events that play forward: this one is reversed or frozen.",
+        "Os efeitos fora do tempo real renderizam eventos que tocam para a frente: este está invertido ou congelado.",
+    ),
     ("None", "Nenhuma"),
     ("none", "nenhum"),
     ("None (progressive scan)", "Nenhuma (varredura progressiva)"),
     ("None found.", "Nenhuma encontrada."),
+    (
+        "None of these media has a date or time stamp.",
+        "Nenhuma dessas mídias tem data ou hora gravada.",
+    ),
+    (
+        "None of these media has a timecode.",
+        "Nenhuma dessas mídias tem timecode.",
+    ),
     ("Nordic PPM", "PPM nórdico"),
     ("Normal", "Normal"),
     ("Normal Edit Tool", "Ferramenta de edição normal"),
+    (
+        "Normal rate {}× · double-click to type it",
+        "Taxa normal {}× · duplo clique para digitar",
+    ),
+    (
+        "Normal rate: the speed of Play (double-click: 1)",
+        "Taxa normal: a velocidade do Play (duplo clique: 1)",
+    ),
     ("Normal:", "Normal:"),
     ("Normalize", "Normalizar"),
+    (
+        "Normalize peak level (dB):",
+        "Nível de pico da normalização (dB):",
+    ),
     ("North and South Pole", "Pólo Norte e Sul"),
+    (
+        "Northern lights swaying in the sky.",
+        "Luzes do norte ondulando no céu.",
+    ),
     ("Not a frame rate: {}", "Não é uma taxa de quadros: {}"),
     ("Not Active", "Inativo"),
+    (
+        "Not available in BananaV yet",
+        "Ainda não disponível no BananaV",
+    ),
     ("Not supported ({})", "Não suportado ({})"),
+    (
+        "Notch frequencies around 450 Hz",
+        "Cortar as frequências perto de 450 Hz",
+    ),
     ("Note", "Nota"),
     ("Note Default Color", "Cor padrão da nota"),
     ("Note that gets one beat:", "Figura que vale uma batida:"),
     ("Notes:", "Observações:"),
     ("Nothing", "Nada"),
     ("Nothing found", "Nada encontrado"),
+    (
+        "Nothing records during a real-time render.",
+        "Nada é gravado durante uma renderização em tempo real.",
+    ),
+    (
+        "Nothing there needs prerendering: it plays as it is.",
+        "Nada ali precisa de pré-renderização: já reproduz como está.",
+    ),
     ("Nothing to measure.", "Nada para medir."),
+    (
+        "Nothing to render: the timeline is empty.",
+        "Nada para renderizar: a timeline está vazia.",
+    ),
     ("Nothing was placed.", "Nada foi colocado."),
+    (
+        "Nothing was placed: the media has no picture or sound for the tracks asked.",
+        "Nada foi colocado: a mídia não tem imagem nem som para as trilhas pedidas.",
+    ),
     ("November", "novembro"),
     ("NTSC DV Widescreen", "NTSC DV Widescreen"),
     ("Nuclear", "Nuclear"),
@@ -3585,10 +8845,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Number of Grids in X", "Quantidade de quadros em X"),
     ("Number of Grids in Y", "Quantidade de quadros em Y"),
     ("Number of layers", "Número de camadas"),
+    (
+        "Number of Points per Grid Cell",
+        "Quantidade de pontos por célula da grade",
+    ),
     ("Number of stereo busses:", "Número de barramentos estéreo:"),
     ("Number of Takes", "Número de tomadas"),
     ("Number of taps", "Número de saídas"),
     ("Number of times to paste:", "Número de vezes a colar:"),
+    (
+        "Numbers that were not finite were set to their defaults.",
+        "Números que não eram finitos voltaram aos valores padrão.",
+    ),
+    (
+        "Numbers use the language's decimal separator (1.5 or 1,5).",
+        "Os números usam o separador decimal do idioma (1.5 ou 1,5).",
+    ),
     ("Ocean", "Oceano"),
     ("oct.", "oit."),
     ("Octagon", "Octógono"),
@@ -3596,6 +8868,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Odd Lines", "Linhas ímpares"),
     ("Off", "Desligado"),
     ("Offset", "Deslocamento"),
+    (
+        "Offset adjust (quarter frames):",
+        "Ajuste de deslocamento (quartos de quadro):",
+    ),
     ("Offset and Wrap", "Deslocar e repetir"),
     ("Offset color", "Cor offset"),
     ("Offset Print", "Impressão offset"),
@@ -3607,6 +8883,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Oil on Water", "Óleo na água"),
     ("Oil Paint", "Pintura a óleo"),
     ("OK", "OK"),
+    (
+        "OK gives new audio and video tracks BananaV's own defaults again.",
+        "OK devolve às novas trilhas de áudio e vídeo os padrões do próprio BananaV.",
+    ),
     ("Old Computer", "Computador antigo"),
     ("Old Film", "Filme antigo"),
     ("Old Glamour", "Glamour antigo"),
@@ -3623,23 +8903,111 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("On", "Ligado"),
     ("One at a Time", "Um de cada vez"),
     ("One Color", "Uma cor"),
+    (
+        "One DPX file per frame: 10-bit RGB.",
+        "Um arquivo DPX por quadro: RGB de 10 bits.",
+    ),
     ("One Field", "Um campo"),
+    (
+        "One file per frame, with alpha.",
+        "Um arquivo por quadro, com alfa.",
+    ),
     ("One file per frame.", "Um arquivo por quadro."),
     ("One Ink", "Uma tinta"),
+    (
+        "One ink in rings round a place, thick and thin by the light.",
+        "Uma tinta em anéis em volta de um lugar, grossos e finos conforme a luz.",
+    ),
     ("one of: {}", "um destes: {}"),
+    (
+        "One OpenEXR file per frame: linear light, half float, with alpha.",
+        "Um arquivo OpenEXR por quadro: luz linear, meio flutuante, com alfa.",
+    ),
+    (
+        "One picture fades into the other, along the curve you choose.",
+        "Uma imagem se dissolve na outra, pela curva que você escolhe.",
+    ),
+    (
+        "One picture fades into the other.",
+        "Uma imagem se funde na outra.",
+    ),
+    (
+        "One picture grows past the camera and the other is behind it.",
+        "Uma imagem cresce além da câmera e a outra está atrás dela.",
+    ),
+    (
+        "One picture is squeezed away by the other.",
+        "Uma imagem é espremida para fora pela outra.",
+    ),
+    (
+        "One picture per frame, numbered: name_000000, name_000001…",
+        "Uma imagem por quadro, numerada: nome_000000, nome_000001…",
+    ),
+    (
+        "One picture splits into four parts that open onto the other or close over it.",
+        "Uma imagem se divide em quatro partes que se abrem para a outra ou se fecham sobre ela.",
+    ),
+    (
+        "One picture turns away in space while the other turns in.",
+        "Uma imagem gira para longe no espaço enquanto a outra entra girando.",
+    ),
+    (
+        "One shelf, band-pass or notch, accurate down to the lows.",
+        "Uma prateleira, passa-banda ou corte, preciso até nos graves.",
+    ),
     ("One Side", "Um lado"),
     ("One Stop Under", "Um ponto a menos"),
+    (
+        "One tint for the dark parts and another for the light ones.",
+        "Uma tonalidade para as partes escuras e outra para as claras.",
+    ),
     ("One Vertical Blind", "Uma persiana vertical"),
     ("One Way", "Um só sentido"),
+    (
+        "Only 32-bit floating point (full range) can composite in linear light; the other formats composite in video gamma.",
+        "Só o ponto flutuante de 32 bits (faixa completa) pode compor em luz linear; os outros formatos compõem na gama de vídeo.",
+    ),
+    (
+        "Only a plug-in's settings take columns",
+        "Só as configurações de um plug-in usam colunas",
+    ),
     ("Only Colors Apart", "Só cores separadas"),
     ("Only Edges Sharp", "Só contornos nítidos"),
     ("Only Highlights", "Só realces"),
+    (
+        "Only neighboring events from the same split can be rejoined.",
+        "Só eventos vizinhos de uma mesma divisão podem ser reunidos.",
+    ),
     ("Only One Direction", "Só uma direção"),
     ("Only Outside", "Só por fora"),
     ("Only Stars", "Só estrelas"),
+    (
+        "Only the detail between two sizes, on gray or on the picture.",
+        "Só o detalhe entre dois tamanhos, sobre cinza ou sobre a imagem.",
+    ),
+    (
+        "Only the glints, on nothing, without the picture.",
+        "Só os brilhos, sobre nada, sem a imagem.",
+    ),
     ("Only the Lights", "Só as luzes"),
+    (
+        "Only the rays, on nothing, without the picture.",
+        "Só os raios, sobre nada, sem a imagem.",
+    ),
     ("Only Upright", "Só verticais"),
+    (
+        "Only what is brighter than this flickers.",
+        "Só o que é mais claro que isto pisca.",
+    ),
+    (
+        "Only what is brighter than this leaves a trail.",
+        "Só o que é mais claro que isto deixa rastro.",
+    ),
     ("Only What Moves", "Só o que se move"),
+    (
+        "Only what plays into the Master bus is panned in the room",
+        "Só o que toca no barramento Master é posicionado na sala",
+    ),
     ("Op Art", "Op art"),
     ("Opacity", "Opacidade"),
     ("Opacity (%)", "Opacidade (%)"),
@@ -3652,24 +9020,156 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Opaque", "Opaco"),
     ("Open", "Abrir"),
     ("Open a recent project:", "Abrir um projeto recente:"),
+    (
+        "Open Copy in Audio Editor",
+        "Abrir cópia no editor de áudio",
+    ),
     ("Open Demo Project", "Abrir projeto de demonstração"),
+    (
+        "Open device settings",
+        "Abrir as configurações do dispositivo",
+    ),
+    (
+        "Open editor when new loudness log is generated",
+        "Abrir o editor quando um novo log de loudness for gerado",
+    ),
     ("Open existing project", "Abrir projeto existente"),
     ("Open Folder", "Abrir pasta"),
+    (
+        "Open folder when rendering is complete",
+        "Abrir a pasta quando a renderização terminar",
+    ),
     ("Open in Audio Editor", "Abrir no editor de áudio"),
     ("Open in Trimmer", "Abrir na Unidade de corte"),
     ("Open Nested Timeline", "Abrir linha do tempo aninhada"),
     ("Open Pan/Crop…", "Abrir Pan/Crop…"),
+    (
+        "Open Parent Media in Trimmer",
+        "Abrir mídia original na Unidade de corte",
+    ),
     ("Open Parent Timeline", "Abrir linha do tempo principal"),
     ("Open Project", "Abrir projeto"),
     ("Open Shadows", "Sombras abertas"),
     ("Open the Middle", "Abrir pelo meio"),
+    (
+        "Open the subclip's parent media to look for its scenes.",
+        "Abra a mídia original do subclipe para procurar as cenas dela.",
+    ),
     ("Open VST Bank", "Abrir banco VST"),
     ("Open VST Preset", "Abrir preset VST"),
     ("Open Windows Security", "Abrir a Segurança do Windows"),
     ("Opened {}", "Aberto: {}"),
+    (
+        "OpenFX's checkerboard: boxes of two colors alternating, a line at their edges if asked, and the frame's middle marked.",
+        "O xadrez do OpenFX: caixas de duas cores alternando, uma linha em suas bordas se pedida, e o meio do quadro marcado.",
+    ),
+    (
+        "OpenFX's chroma keyer: a key color's own axis in Y'PbPr, what lies near it keyed out by the acceptance angle and the screen's color taken back off what stays, by the suppression angle.",
+        "O chaveador de croma do OpenFX: o eixo da cor da chave em Y'PbPr, o que perto dela se chaveia pelo ângulo de aceitação, e a cor da tela se tira de volta do que fica, pelo ângulo de supressão.",
+    ),
+    (
+        "OpenFX's color bars: a test card's seven bars, the reversed strip under them and the darkest steps at the bottom, SMPTE's or EBU's, as bright as asked.",
+        "As barras de cor do OpenFX: as sete barras de um cartão de teste, a faixa invertida sob elas e os degraus mais escuros no pé, as do SMPTE ou as da EBU, tão claras quanto pedidas.",
+    ),
+    (
+        "OpenFX's color correct: saturation, contrast, gamma, gain and offset for the whole picture, and again each for the shadows, the midtones and the highlights, weighed by where the light lies.",
+        "A correção de cor do OpenFX: saturação, contraste, gama, ganho e deslocamento para o quadro inteiro, e de novo cada um para as sombras, os meio-tons e os realces, pesados por onde a luz está.",
+    ),
+    (
+        "OpenFX's color suppress: one of the six colors taken out of the picture by how much of it stands over the others, its amount kept for the matte, so a despill or a color's own mask is made of it.",
+        "A supressão de cor do OpenFX: uma das seis cores tirada do quadro por quanto dela se ergue sobre as outras, sua quantidade guardada para o matte, dele fazendo um despill ou a máscara da própria cor.",
+    ),
+    (
+        "OpenFX's constant: one color, whole and even, to lay under or over.",
+        "A constante do OpenFX: uma cor, inteira e pareja, para deitar sob ou sobre.",
+    ),
+    (
+        "OpenFX's crop: what a rectangle does not cover taken away, its edges soft if asked, or the rectangle pulled to the whole frame.",
+        "O corte do OpenFX: o que um retângulo não cobre vai embora, suas bordas suaves se pedidas, ou o retângulo puxado ao quadro inteiro.",
+    ),
+    (
+        "OpenFX's despill: how far the screen's color stands over a mix of the other two taken back off the picture, some of red and blue brought in its place, or the amount shown as the matte.",
+        "O despill do OpenFX: o quanto a cor da tela se ergue sobre uma mistura das outras duas, tirado de volta do quadro, algo de vermelho e azul posto em seu lugar, ou a quantidade mostrada como o matte.",
+    ),
+    (
+        "OpenFX's exposure: the picture made brighter or darker in stops, as a camera's would be, with the dark a little under it.",
+        "A exposição do OpenFX: o quadro mais claro ou mais escuro em pontos, como o de uma câmera seria, com o escuro um pouco sob ele.",
+    ),
+    (
+        "OpenFX's grade: the picture's black and white points carried to a lift and a gain, then multiplied, shifted and powered, the same seven for all channels, the way taken back to undo it.",
+        "A graduação do OpenFX: os pontos de preto e de branco do quadro levados a um levante e a um ganho, depois multiplicados, deslocados e potenciados, os mesmos sete para todos os canais, o caminho de volta para desfazê-la.",
+    ),
+    (
+        "OpenFX's keyer: one thing taken of each pixel — its light, its color against the key's, its distance from the key's ray, its saturation, its least or its greatest, or a channel over the others — what lies near the center keyed out, softness easing the edge.",
+        "O chaveador do OpenFX: uma coisa tirada de cada pixel — sua luz, sua cor contra a da chave, sua distância do raio da chave, sua saturação, seu menor ou seu maior, ou um canal sobre os outros — o que perto do centro se chaveia, a suavidade amansando a borda.",
+    ),
+    (
+        "OpenFX's lens distortion: the picture bent as a wide lens bends it, or straightened back, by the barrel and the second term about the lens's middle.",
+        "A distorção da lente do OpenFX: o quadro dobrado como uma lente grande-angular o dobra, ou endireitado de volta, pelo barril e pelo segundo termo em torno do meio da lente.",
+    ),
+    (
+        "OpenFX's log to linear: scanned film's log colors and linear ones converted either way, by the black and the white on the scale and the film's gamma.",
+        "O log para linear do OpenFX: as cores em log do filme escaneado e as lineares convertidas para qualquer dos lados, pelo preto e pelo branco na escala e pela gama do filme.",
+    ),
+    (
+        "OpenFX's matte monitor: what is partly see-through pushed toward half so the eye can read it, the picture's colors left as they are — a keyer's matte looked at closely.",
+        "O monitor de matte do OpenFX: o que é em parte transparente empurrado para a metade, para o olho o ler, as cores do quadro deixadas como estão — o matte de um chaveador olhado de perto.",
+    ),
+    (
+        "OpenFX's mirror: the picture thrown back about a place, up and down or side to side.",
+        "O espelho do OpenFX: o quadro refletido em torno de um lugar, de cima a baixo ou de lado a lado.",
+    ),
+    (
+        "OpenFX's pattern tracker: points matched from frame to frame by the box of pixels about them, then laid on the picture as a stabilize, a match move or a corner pin. Press Track and the host follows the points, keyframing them.",
+        "O rastreador de padrão do OpenFX: pontos comparados de quadro a quadro pela caixa de pixels em torno deles, depois postos no quadro como uma estabilização, um movimento aplicado ou um corner pin. Aperte Rastrear e o anfitrião segue os pontos, criando-lhes os quadros-chave.",
+    ),
+    (
+        "OpenFX's printing log: one gray reference carrying linear colors into log ones and back, as scanned negatives are counted.",
+        "O log de impressão do OpenFX: uma referência de cinza levando as cores lineares às de log e de volta, como os negativos escaneados se contam.",
+    ),
+    (
+        "OpenFX's quantize: the colors stepped to so many levels each way, with a checker's or a scatter's bit of noise so the steps do not band.",
+        "A quantização do OpenFX: as cores escalonadas a tantos níveis cada via, com um ruído de xadrez ou espalhado para os degraus não farejarem em faixas.",
+    ),
+    (
+        "OpenFX's reformat: the picture drawn into another shape's frame — fitted whole with bars at the sides, filling it with what does not fit cut, or stretched to it.",
+        "O reformatar do OpenFX: o quadro desenhado na moldura de outra forma — ajustado inteiro com barras nas laterais, enchendo-a com o que não cabe cortado, ou esticado a ela.",
+    ),
+    (
+        "OpenFX's retime: the picture played faster or slower, the frames between blended or the nearest taken, the way its speed is set saying how.",
+        "O retime do OpenFX: o quadro tocado mais rápido ou mais devagar, os quadros entre um e outro misturados ou o mais próximo tomado, o modo como a velocidade é posta dizendo como.",
+    ),
+    (
+        "OpenFX's shuffle: each channel of the output taken from any channel of the picture — red, green, blue or the alpha — or from nothing, or from all of it.",
+        "O embaralhar do OpenFX: cada canal da saída tirado de qualquer canal do quadro — vermelho, verde, azul ou o alfa — ou do nada, ou de tudo.",
+    ),
+    (
+        "OpenFX's white balance: the picture taken as lit by a white of a temperature and a tint, and moved to lit by the same white as the video's own, Bradford's adaptation doing the moving.",
+        "O balanço de branco do OpenFX: o quadro tomado como iluminado por um branco de uma temperatura e um tom, e movido a iluminado pelo mesmo branco do vídeo, a adaptação de Bradford fazendo a mudança.",
+    ),
     ("Opening", "Abertura"),
     ("Opening Eye", "Olho se abrindo"),
+    (
+        "Opening {} in another window.",
+        "Abrindo {} em outra janela.",
+    ),
+    (
+        "Opening {} in the audio editor.",
+        "Abrindo {} no editor de áudio.",
+    ),
     ("Opens its download page.", "Abre a página de download."),
+    (
+        "OpenTimelineIO Bundle (*.otioz)",
+        "Pacote OpenTimelineIO (*.otioz)",
+    ),
+    (
+        "OpenTimelineIO bundles (.otioz, .otiod) open in the window: unpack it, or use its .otio.",
+        "Pacotes OpenTimelineIO (.otioz, .otiod) abrem na janela: descompacte ou use o .otio dele.",
+    ),
+    (
+        "OpenTimelineIO Folder Bundle (*.otiod)",
+        "Pacote OpenTimelineIO em pasta (*.otiod)",
+    ),
     ("OpenTimelineIO timeline", "Linha do tempo OpenTimelineIO"),
     ("OpenTimelineIO: {}", "OpenTimelineIO: {}"),
     ("Open…", "Abrir…"),
@@ -3678,7 +9178,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Optical Flow", "Fluxo óptico"),
     ("Optimal", "Ideal"),
     ("Optimal - {}", "Ideal - {}"),
+    (
+        "Optimize GPU display performance",
+        "Otimizar o desempenho de exibição da GPU",
+    ),
     ("Options", "Opções"),
+    (
+        "Options › External Control turns it on. Set Audio Mode and Set Video Mode pick which tracks the channels control; Toggle Automation Mode moves their automation controls instead of their trims. Effect parameters are not controlled.",
+        "Opções › Controle externo o liga. Definir modo de áudio e Definir modo de vídeo escolhem quais trilhas os canais controlam; Alternar modo de automação move os controles de automação delas em vez dos trims. Parâmetros de efeitos não são controlados.",
+    ),
     ("Orange", "Laranja"),
     ("Order", "Ordem"),
     ("Organize Layouts", "Organizar layouts"),
@@ -3692,6 +9200,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Outer", "Por fora"),
     ("Outer Color", "Cor externa"),
     ("Outer Flame", "Chama externa"),
+    (
+        "Outer Glow With Drop Shadow",
+        "Brilho externo com sombra projetada",
+    ),
     ("Outer Glow with Embossing", "Brilho externo com relevo"),
     ("Outer radius", "Raio externo"),
     ("Outer Radius", "Raio externo"),
@@ -3702,6 +9214,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Outlined", "Contornado"),
     ("Outlined Hexagon", "Hexágono contornado"),
     ("Outlines", "Contornos da imagem"),
+    (
+        "Outlines that glow as neon tubes.",
+        "Contornos que brilham como tubos de neon.",
+    ),
     ("Output", "Saída"),
     ("Output / Compositing", "Saída / Composição"),
     ("Output Black", "Preto de saída"),
@@ -3722,6 +9238,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Oval", "Oval"),
     ("Oval Mask Tool", "Ferramenta de máscara oval"),
     ("Oval side", "Oval de lado"),
+    (
+        "Oval, Out, Feathered Blue Border",
+        "Oval, para fora, borda azul suavizada",
+    ),
     ("Over", "Por cima"),
     ("Over Exposure", "Superexposição"),
     ("Over the Picture", "Sobre a imagem"),
@@ -3731,6 +9251,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Overlap (transition)", "Sobreposição (transição)"),
     ("Overlay", "Sobrepor"),
     ("Overlays", "Sobreposições"),
+    (
+        "Override project settings when prerendering video",
+        "Substituir as configurações do projeto ao pré-renderizar vídeo",
+    ),
     ("Oversample", "Superamostragem"),
     ("Oversampling", "Sobreamostragem"),
     ("Own Colors", "Cores próprias"),
@@ -3742,11 +9266,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Paint Dissolve", "Dissolução em pintura"),
     ("Paint Strokes", "Pinceladas"),
     ("Painted", "Pintado"),
+    (
+        "Painted strokes inside ink outlines.",
+        "Pinceladas dentro de contornos a tinta.",
+    ),
     ("Painterly", "Como pintura"),
     ("PAL DV Widescreen", "PAL DV Widescreen"),
     ("Palette Knife", "Espátula"),
     ("Pan", "Panorâmica"),
     ("Pan (double-click: center)", "Pan (clique duplo: centro)"),
+    (
+        "Pan (double-click: center; Ctrl+drag: fine)",
+        "Pan (duplo clique: centro; Ctrl+arrastar: ajuste fino)",
+    ),
     ("Pan / Fade to Color", "Panorâmica / Transição para cor"),
     ("Pan smoothing", "Suavizando a Pan"),
     ("Pan Type", "Tipo de pan"),
@@ -3754,6 +9286,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pan/Crop (video only)", "Pan/Crop (só vídeo)"),
     ("Pan/Crop and Effects", "Pan/Crop e efeitos"),
     ("Pan/Crop Box", "Caixa do Pan/Crop"),
+    (
+        "Pan/Crop default smoothness:",
+        "Suavidade padrão do Pan/Crop:",
+    ),
     ("Pan:", "Pan:"),
     ("Paparazzi", "Paparazzi"),
     ("Paper", "Papel"),
@@ -3767,10 +9303,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Parallax Strips", "Tiras em paralaxe"),
     ("Parallel Compression - Glue", "Compressão paralela - cola"),
     ("Parallel Kick Compression", "Compressão paralela do bumbo"),
+    (
+        "Parallel Overhead Drum Compression",
+        "Compressão paralela dos overheads",
+    ),
     ("Parameter", "Parâmetro"),
     ("Parameter {}", "Parâmetro {}"),
     ("Parameter:", "Parâmetro:"),
     ("Parameters", "Parâmetros"),
+    (
+        "Parameters to control with envelopes:",
+        "Parâmetros a controlar com envelopes:",
+    ),
     ("Parametric EQ", "EQ paramétrico"),
     ("Parent Composite Mode", "Modo de composição do pai"),
     ("Parent Composite Mode:", "Modo de composição do pai:"),
@@ -3780,6 +9324,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Parts", "Partes"),
     ("Passes", "Passadas"),
     ("Past the Edges", "Para além das bordas"),
+    (
+        "Past the left and right edges: the picture repeated, mirrored or nothing.",
+        "Além das bordas esquerda e direita: a imagem repetida, espelhada ou nada.",
+    ),
+    (
+        "Past the top and bottom edges: the picture repeated, mirrored or nothing.",
+        "Além das bordas de cima e de baixo: a imagem repetida, espelhada ou nada.",
+    ),
     ("Paste", "Colar"),
     ("Paste Clip Attributes", "Colar atributos do clipe"),
     ("Paste Clip Attributes…", "Colar atributos do clipe…"),
@@ -3798,6 +9350,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pause", "Pausar"),
     ("Pause (Enter)", "Pausar (Enter)"),
     ("Peak", "Pico"),
+    (
+        "Peak Meters Control Region",
+        "Região de controle dos medidores de pico",
+    ),
     ("Peak Reduction:", "Redução nos picos:"),
     ("Peak Stop", "Corte de picos"),
     ("Peak vs. RMS", "Pico ou RMS"),
@@ -3811,6 +9367,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pencil", "Lápis"),
     ("Pencil Sketch", "Esboço a lápis"),
     ("Pentagon", "Pentágono"),
+    (
+        "Percents of the frame's height.",
+        "Porcentos da altura do quadro.",
+    ),
+    (
+        "Percents of the frame's width.",
+        "Porcentos da largura do quadro.",
+    ),
     ("Performance", "Desempenho"),
     ("Period", "Período"),
     ("Period multiplier", "Multiplicador do período"),
@@ -3830,7 +9394,43 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Phone line effect", "Efeito de linha telefônica"),
     ("Phosphorescence", "Fosforescência"),
     ("Pick a color from the screen", "Pegar uma cor da tela"),
+    (
+        "Pick a compositor in the Compositors window: double-click one of its presets.",
+        "Escolha um compositor na janela Compositors: clique duas vezes numa das predefinições dele.",
+    ),
+    (
+        "Pick a host command, then move or press the control that should do it.",
+        "Escolha um comando e depois mexa ou aperte o controle que deve fazê-lo.",
+    ),
+    (
+        "Pick a marker, region or command in Edit Details first.",
+        "Escolha antes um marcador, região ou comando no Edit Details.",
+    ),
+    (
+        "Pick a mask on the workspace, or draw one with the Rectangle, Oval or Anchor Creation tool.",
+        "Escolha uma máscara na área de trabalho, ou desenhe uma com a ferramenta Retângulo, Oval ou Criação de âncoras.",
+    ),
+    (
+        "Pick a plug-in and click Add (or double-click it).",
+        "Escolha um plug-in e clique em Adicionar (ou dê um clique duplo nele).",
+    ),
+    (
+        "Pick a template that can be rendered.",
+        "Escolha um modelo que possa ser renderizado.",
+    ),
+    (
+        "Pick a video event to track the motion in it.",
+        "Escolha um evento de vídeo para rastrear o movimento nele.",
+    ),
+    (
+        "Picks a gradient image: grayscale ones work best, the transition beginning in the dark areas and ending in the light ones.",
+        "Escolhe uma imagem de gradiente: as em tons de cinza funcionam melhor; a transição começa nas áreas escuras e termina nas claras.",
+    ),
     ("Picks by brightness.", "Escolhe pelo brilho."),
+    (
+        "Picks by how saturated the colors are.",
+        "Escolhe pela saturação das cores.",
+    ),
     ("Picks by hue.", "Escolhe pela matiz."),
     ("Picture", "Imagem"),
     ("Picture & Matte", "Quadro e matte"),
@@ -3874,6 +9474,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pixelate Dissolve", "Dissolução pixelada"),
     ("Pixelize", "Pixelizar"),
     ("Pixels", "Pixels"),
+    (
+        "Pixels scattered at random, as by rough glass.",
+        "Pixels espalhados ao acaso, como por um vidro áspero.",
+    ),
+    (
+        "Pixels whose red, green and blue are all at or under it become black.",
+        "Os pixels cujos vermelho, verde e azul estão todos nele ou abaixo dele ficam pretos.",
+    ),
+    (
+        "Pixels whose sharpened value stays this close to the blurred picture are left as they are, so flat areas and grain stay (0 sharpens every pixel).",
+        "Os pixels cujo valor com nitidez fica até esta distância da imagem desfocada ficam como estão, e as áreas lisas e a granulação ficam (0 dá nitidez a todos os pixels).",
+    ),
+    (
+        "Pixels Wrap Around Image",
+        "Pixels repetidos em volta da imagem",
+    ),
     ("Placeholder", "Espaço reservado"),
     ("Plaid", "Xadrez"),
     ("Plain", "Simples"),
@@ -3888,17 +9504,45 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Play", "Reproduzir"),
     ("Play (Space)", "Tocar (Espaço)"),
     ("Play / Pause", "Reproduzir / pausar"),
+    (
+        "Play / pause (stays where it stopped)",
+        "Tocar / pausar (fica onde parou)",
+    ),
     ("Play / Stop", "Reproduzir / parar"),
+    (
+        "Play / stop (returns to where playback started)",
+        "Tocar / parar (volta ao início do playback)",
+    ),
     ("Play From Start", "Reproduzir do início"),
     ("Play from Start", "Reproduzir do início"),
     ("Play from start", "Tocar do início"),
     ("Play Mode", "Modo de reprodução"),
+    (
+        "Playback buffering (seconds):",
+        "Buffer de reprodução (segundos):",
+    ),
     ("Playback rate", "Taxa de reprodução"),
     ("Playback Rate", "Velocidade de reprodução"),
     ("Playback Rate — {}", "Taxa de reprodução — {}"),
     ("Playback rate:", "Taxa de reprodução:"),
+    (
+        "Playback rates out of range were set within it.",
+        "Velocidades de reprodução fora do intervalo foram trazidas para dentro dele.",
+    ),
     ("Playback Rate…", "Taxa de reprodução…"),
     ("Playing Card", "Carta de baralho"),
+    (
+        "Plays each stretch of frames backward (or to and fro).",
+        "Toca cada trecho de quadros para trás (ou em vaivém).",
+    ),
+    (
+        "Please select a target image for comparison with the preset.",
+        "Escolha uma imagem de destino para comparar com o preset.",
+    ),
+    (
+        "Please select a target image for comparison with the source image.",
+        "Escolha uma imagem de destino para comparar com a imagem de origem.",
+    ),
     ("PLogLin", "PLogLin"),
     ("Plug-In", "Plug-in"),
     ("Plug-In Chain…", "Cadeia de plug-ins…"),
@@ -3919,10 +9563,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Point 7", "Ponto 7"),
     ("Point 8", "Ponto 8"),
     ("Point 9", "Ponto 9"),
+    (
+        "Point here to show the docking area",
+        "Aponte aqui para mostrar a área de encaixe",
+    ),
     ("Point shape:", "Formato do ponto:"),
     ("Point size:", "Tamanho do ponto:"),
     ("Pointillism", "Pontilhismo"),
     ("Points", "Pontas"),
+    (
+        "Points are tracked in an event's effects.",
+        "Os pontos se rastreiam nos efeitos de um evento.",
+    ),
     ("Points At", "Aponta para"),
     ("Points Between", "Pontos no meio"),
     ("Points Only", "Só pontos"),
@@ -3934,6 +9586,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pond", "Lagoa"),
     ("Pool", "Piscina"),
     ("Pool Shape", "Forma da poça"),
+    (
+        "Pools of thin paint on rough paper.",
+        "Poças de tinta rala em papel áspero.",
+    ),
+    (
+        "Pop Maximizer +6dB (Transparent)",
+        "Maximizador pop +6 dB (transparente)",
+    ),
     ("Pop Poster", "Pôster pop"),
     ("Pop-up, Bottom Right", "Pop-up, inferior direito"),
     ("Popup", "Surgir"),
@@ -3944,12 +9604,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Portrait", "Retrato"),
     ("Portrait (9:16)", "Retrato (9:16)"),
     ("Position", "Posição"),
+    (
+        "Position tabs at top of docked windows",
+        "Posicionar as abas no topo das janelas encaixadas",
+    ),
     ("Position X", "Posição X"),
     ("Position Y", "Posição Y"),
     ("Position:", "Posição:"),
     ("Positive", "Positiva"),
     ("Positive half", "Metade positiva"),
     ("Post EQ", "EQ depois"),
+    (
+        "Post Fader Insert FX: the effects after the volume",
+        "FX de inserção pós-fader: os efeitos depois do volume",
+    ),
     ("Post FX", "Pós-FX"),
     ("Post Volume", "Pós-volume"),
     ("Post-Edit Ripple", "Pós-edição de ondulação"),
@@ -3959,12 +9627,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Power Kaleido", "Caleidoscópio intenso"),
     ("Power Up", "Energizado"),
     ("Pre EQ", "EQ antes"),
+    (
+        "Pre Fader Insert FX: the effects before the volume",
+        "FX de inserção pré-fader: os efeitos antes do volume",
+    ),
     ("Pre FX", "Pré-FX"),
     ("Pre Volume", "Pré-volume"),
     ("Pre-delay", "Pré-atraso"),
     ("Precision", "Precisão"),
     ("Precision:", "Precisão:"),
     ("Preferences", "Preferências"),
+    (
+        "Preferences exported to {}",
+        "Preferências exportadas para {}",
+    ),
     ("Preferences imported.", "Preferências importadas."),
     ("Preferences:", "Preferências:"),
     ("Preferences…", "Preferências…"),
@@ -3974,11 +9650,23 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Premultiplied (dirty)", "Pré-multiplicado (sujo)"),
     ("Preparing", "Preparando"),
     ("Prerender Video", "Pré-renderizar vídeo"),
+    (
+        "Prerendered files folder:",
+        "Pasta dos arquivos pré-renderizados:",
+    ),
     ("Prerendering stopped: {}", "A pré-renderização parou: {}"),
+    (
+        "Prerendering video: part {} of {} ({}%)",
+        "Pré-renderizando o vídeo: parte {} de {} ({}%)",
+    ),
     ("Preserve duration", "Manter a duração"),
     ("Preserve luminosity", "Preservar luminosidade"),
     ("Preserve pitch", "Manter o tom"),
     ("Preserve pitch when stretched", "Manter o tom ao esticar"),
+    (
+        "Preserve pitch when stretching audio events",
+        "Manter o tom ao esticar eventos de áudio",
+    ),
     ("Preset \"{}\" saved.", "Predefinição \"{}\" salva."),
     ("Preset:", "Predefinição:"),
     ("Presets", "Predefinições"),
@@ -3994,9 +9682,21 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Preview (Auto)", "Prévia (automática)"),
     ("Preview Bus", "Barramento de prévia"),
     ("Preview Device", "Dispositivo de prévia"),
+    (
+        "Preview Device Preferences…",
+        "Preferências do dispositivo de prévia…",
+    ),
     ("Preview Quality", "Qualidade da prévia"),
+    (
+        "Preview Speed (K: slower, L: faster)",
+        "Velocidade da prévia (K: mais devagar, L: mais rápido)",
+    ),
     ("Previewing {}", "Prévia de {}"),
     ("Previous", "Anterior"),
+    (
+        "Previous / next edit point",
+        "Ponto de edição anterior / próximo",
+    ),
     ("Previous / next frame", "Quadro anterior / próximo"),
     ("Previous Frame", "Quadro anterior"),
     ("Previous Keyframe", "Quadro-chave anterior"),
@@ -4033,14 +9733,46 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Project Properties", "Propriedades do projeto"),
     ("Project saved to {}", "Projeto salvo em {}"),
     ("Project start / end", "Início / fim do projeto"),
+    (
+        "Project Video Settings",
+        "Configurações de vídeo do projeto",
+    ),
     ("Project.bvproj", "Projeto.bvproj"),
+    (
+        "Prompt to adjust project settings to match first media added to timeline",
+        "Perguntar se ajusta as configurações do projeto à primeira mídia adicionada à linha do tempo",
+    ),
+    (
+        "Prompt to keep files after recording",
+        "Perguntar se mantém os arquivos após a gravação",
+    ),
+    (
+        "Prompt user when no track has been armed for record",
+        "Perguntar quando nenhuma trilha estiver armada para gravação",
+    ),
     ("Propeller", "Hélice"),
     ("Properties", "Propriedades"),
     ("Properties and Layout", "Propriedades e layout"),
     ("Properties…", "Propriedades…"),
     ("Proportional", "Proporcional"),
+    (
+        "Proportional: each step toward the center a part of the way there, so the blur grows away from it. Fixed radius and Gaussian: steps of the same length all over.",
+        "Proporcional: cada passo rumo ao centro é uma parte do caminho até ele, então o desfoque cresce longe dele. Raio fixo e Gaussiano: passos do mesmo tamanho em toda parte.",
+    ),
     ("Prot", "Prot"),
     ("Protect Highlights", "Proteger realces"),
+    (
+        "Provide a warning if a track being deleted holds at least one event",
+        "Avisar se uma trilha a ser excluída tiver pelo menos um evento",
+    ),
+    (
+        "Provides adjustments for Stereoscopic 3D media.",
+        "Forneça ajustes para a mídia do Estereoscópico 3D.",
+    ),
+    (
+        "Pseudo-stereo (select one channel only)",
+        "Pseudoestéreo (selecione só um canal)",
+    ),
     ("Psychedelic", "Psicodélico"),
     ("Puffy Clouds", "Nuvens fofas"),
     ("Pull", "Atração"),
@@ -4048,6 +9780,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Pull Out", "Puxar para fora"),
     ("Pull to Frame", "Puxar ao quadro"),
     ("Pulled Key", "Chave puxada"),
+    (
+        "Pulls the picture by its four corners, in perspective.",
+        "Puxa a imagem pelos quatro cantos, em perspectiva.",
+    ),
     ("Pulse", "Pulso"),
     ("Punch", "Impacto forte"),
     ("Punch In", "Soco para dentro"),
@@ -4062,18 +9798,62 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Push Down, Blue Border", "Empurrar para baixo, borda azul"),
     ("Push In, Down", "Empurrar para dentro, para baixo"),
     ("Push In, Left", "Empurrar para dentro, para a esquerda"),
+    (
+        "Push In, Left, White Border",
+        "Empurrar para dentro, para a esquerda, borda branca",
+    ),
     ("Push In, Right", "Empurrar para dentro, para a direita"),
+    (
+        "Push In, Right, Yellow Border",
+        "Empurrar para dentro, para a direita, borda amarela",
+    ),
     ("Push In, Up", "Empurrar para dentro, para cima"),
     ("Push left", "Empurrar para a esquerda"),
     ("Push Left", "Empurrar para a esquerda"),
+    (
+        "Push off previous image",
+        "Empurrar a imagem anterior para fora",
+    ),
     ("Push right", "Empurrar para a direita"),
     ("Push Right", "Empurrar para a direita"),
     ("Push up", "Empurrar para cima"),
     ("Push Up", "Empurrar para cima"),
     ("Push Up, Red Border", "Empurrar para cima, borda vermelha"),
     ("Push, In, Center", "Empurrar, para dentro, centro"),
+    (
+        "Push, In, Top-Left Corner, White Border",
+        "Empurrar, para dentro, canto superior esquerdo, borda branca",
+    ),
     ("Push, Out, Center", "Empurrar, para fora, centro"),
+    (
+        "Push, Out, Top-Right Corner, Blue Border",
+        "Empurrar, para fora, canto superior direito, borda azul",
+    ),
     ("Pushed Black & White", "Preto e branco puxado"),
+    (
+        "Pushes the picture by its own light, as if seen through wavy glass.",
+        "Empurra a imagem pela própria luz, como se vista por um vidro ondulado.",
+    ),
+    (
+        "Put the cursor over a video event, or select one, to transform it.",
+        "Ponha o cursor sobre um evento de vídeo, ou selecione um, para transformá-lo.",
+    ),
+    (
+        "Put the cursor over the effect's event first: its picture comes from the Video Preview.",
+        "Ponha o cursor sobre o evento do efeito antes: a imagem dele vem da Pré-visualização de vídeo.",
+    ),
+    (
+        "Puts motion blur on the moving areas, along the frame's motion.",
+        "Põe desfoque de movimento nas áreas que se movem, ao longo do movimento do quadro.",
+    ),
+    (
+        "Puts the layout at {} in the menu.",
+        "Coloca o layout em {} no menu.",
+    ),
+    (
+        "Puts this window back into the layout.",
+        "Põe esta janela de volta no layout.",
+    ),
     ("Puzzle", "Quebra-cabeça"),
     ("Pyramid", "Pirâmide"),
     ("Pyramid (asymmetric)", "Pirâmide (assimétrica)"),
@@ -4089,8 +9869,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Quarter Note Triplet", "Tercina de semínima"),
     ("Quarter Note Triplets", "Tercinas de semínima"),
     ("Quarter Notes", "Semínimas"),
+    (
+        "Quick bass, mid and treble.",
+        "Graves, médios e agudos rápidos.",
+    ),
     ("Quick Blur", "Desfoque rápido"),
+    (
+        "Quick Fade Audio Edits",
+        "Edições de áudio de transição rápida",
+    ),
+    (
+        "Quick fade length for audio events (ms):",
+        "Duração do fade rápido nos eventos de áudio (ms):",
+    ),
     ("Quiet", "Discreto"),
+    (
+        "R then G then B crossfade",
+        "Transição R, depois G, depois B",
+    ),
     ("Rack Focus", "Troca de foco"),
     ("Radar", "Radar"),
     ("Radial", "Radial"),
@@ -4101,6 +9897,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Radial Gradient", "Degradê radial"),
     ("Radial In", "Radial para dentro"),
     ("Radial Pixelate", "Pixelização radial"),
+    (
+        "Radial: rays from the center. Circular: rings around it.",
+        "Radial: raios a partir do centro. Circular: anéis em volta dele.",
+    ),
     ("Radio Waves", "Ondas de rádio"),
     ("Radius", "Raio"),
     ("Radius (px)", "Raio (px)"),
@@ -4109,6 +9909,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Raggedness", "Irregularidade das bordas"),
     ("Rain", "Chuva"),
     ("Rain & Snow", "Chuva e neve"),
+    (
+        "Rain or snow falling in layers.",
+        "Chuva ou neve caindo em camadas.",
+    ),
     ("Rainbow", "Arco-íris"),
     ("Rainbow Glint", "Cintilação arco-íris"),
     ("Rainbow Glow", "Brilho arco-íris"),
@@ -4116,6 +9920,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Rainbows", "Arco-íris"),
     ("Raindrops", "Gotas de chuva"),
     ("Rainforest", "Floresta tropical"),
+    (
+        "Raise the sensitivity for fewer markers.",
+        "Aumente a sensibilidade para ter menos marcadores.",
+    ),
+    (
+        "Raises or lowers the pitch, like a tape or keeping the length.",
+        "Sobe ou desce o tom, como uma fita ou mantendo a duração.",
+    ),
+    (
+        "Raises or lowers the volume, up to 6 dB.",
+        "Aumenta ou diminui o volume, em até 6 dB.",
+    ),
     ("Raises or lowers the volume.", "Aumenta ou reduz o volume."),
     ("Ramp", "Rampa"),
     ("Random", "Aleatório"),
@@ -4133,22 +9949,62 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("RAW Processor:", "Processador RAW:"),
     ("Rays", "Raios"),
     ("Rays Dissolve", "Dissolução com raios"),
+    (
+        "Rays from a light source shining through the picture's bright parts.",
+        "Raios de uma fonte de luz atravessando as partes claras da imagem.",
+    ),
+    (
+        "Rays of light streaming from the picture's bright parts, away from a light.",
+        "Raios de luz saindo das partes claras da imagem, para longe de uma luz.",
+    ),
+    (
+        "Rays of uneven strength around the light, in percent.",
+        "Raios de força desigual em volta da luz, em porcentagem.",
+    ),
     ("Re-Analyze Auto Ducking", "Reanalisar o ducking automático"),
     ("Reach", "Alcance"),
     ("Read", "Leitura"),
     ("Read-only", "Somente leitura"),
     ("Reading the sound…", "Lendo o som…"),
     ("Reading the waveform…", "Lendo a forma de onda…"),
+    (
+        "Reads frames to come instead of past ones.",
+        "Lê quadros futuros em vez dos passados.",
+    ),
     ("Ready", "Pronto"),
     ("Real-Time Render", "Renderização em tempo real"),
+    (
+        "Real-time render stopped: {} keeps what played.",
+        "Renderização em tempo real interrompida: {} guarda o que tocou.",
+    ),
     ("Real-Time Render…", "Renderização em tempo real…"),
     ("Rear (Ls/Rs)", "Traseiros (Ls/Rs)"),
     ("Rebuild Audio Peaks", "Reconstruir picos de áudio"),
+    (
+        "Rebuild Offline Nested Audio",
+        "Reconstruir áudio aninhado offline",
+    ),
     ("Rec. 2020", "Rec. 2020"),
     ("Rec. 709", "Rec. 709"),
+    (
+        "Recently used project list:",
+        "Lista de projetos usados recentemente:",
+    ),
     ("Recompress edited frames", "Recomprimir quadros editados"),
+    (
+        "Recomputing audio peaks and thumbnails.",
+        "Picos de áudio e miniaturas sendo recalculados.",
+    ),
     ("Record", "Gravar"),
     ("Record Input", "Entrada de gravação"),
+    (
+        "Record Time (2 channels): {}:{:02}:{:02}:{:02}",
+        "Tempo de gravação (2 canais): {}:{:02}:{:02}:{:02}",
+    ),
+    (
+        "Record to Broadcast Wave Format",
+        "Gravar em formato Broadcast Wave",
+    ),
     ("Recorded Files", "Arquivos gravados"),
     ("Recorded files folder", "Pasta dos arquivos gravados"),
     ("Recorded files folder:", "Pasta dos arquivos gravados:"),
@@ -4164,6 +10020,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Rectangle Mask Tool", "Ferramenta de máscara retangular"),
     ("Rectangle, In, Center", "Retângulo, para dentro, centro"),
     ("Rectangular", "Retangular"),
+    (
+        "Rectangular Transparent to Black",
+        "Retangular de transparente a preto",
+    ),
     ("Red", "Vermelho"),
     ("Red as Grayscale", "Vermelho em escala de cinza"),
     ("Red Carpet", "Tapete vermelho"),
@@ -4189,17 +10049,69 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Red Output", "Canal vermelho"),
     ("Red Rage", "Fúria vermelha"),
     ("Red Screen", "Fundo vermelho"),
+    (
+        "Red Shifts Horizontally, Green Shifts Vertically",
+        "Vermelho desloca na horizontal, verde na vertical",
+    ),
+    (
+        "Red then Green then Blue Crossfade",
+        "Transição vermelho, depois verde, depois azul",
+    ),
+    (
+        "Red, green and blue bars, or hue, saturation and luminance ones",
+        "Barras de vermelho, verde e azul, ou de matiz, saturação e luminância",
+    ),
+    (
+        "Red, green and blue each blurred on its own.",
+        "Vermelho, verde e azul, cada um desfocado por si.",
+    ),
+    (
+        "Red, green and blue each from its own moment.",
+        "Vermelho, verde e azul, cada um do seu momento.",
+    ),
     ("Red:", "Vermelho:"),
     ("Red: {}", "Vermelho: {}"),
     ("Redo", "Refazer"),
     ("Redo {}", "Refazer {}"),
     ("Reduce Contrast", "Reduzir contraste"),
     ("Reduce flicker", "Reduzir cintilação"),
+    (
+        "Reduce Interlace Flicker",
+        "Reduzir cintilação de entrelaçamento",
+    ),
+    (
+        "Reduce interlace flicker",
+        "Reduzir cintilação de entrelaçamento",
+    ),
     ("Reduce loud plosives", "Reduzir plosivas fortes"),
+    (
+        "Reduce loud sibilants (de-esser)",
+        "Reduzir sibilantes fortes (de-esser)",
+    ),
     ("Reduce Minor Color Noise", "Reduzir ruído leve de cor"),
     ("Reduce noise by", "Reduzir o ruído em"),
+    (
+        "Reduce Oversaturated Colors",
+        "Reduzir cores supersaturadas",
+    ),
+    (
+        "Reduce plosives and sibilants",
+        "Reduzir plosivas e sibilantes",
+    ),
     ("Reduces color noise.", "Reduz o ruído de cor."),
+    (
+        "Reduces luminance and color noise.",
+        "Reduz o ruído de luminância e de cor.",
+    ),
     ("Reduces luminance noise.", "Reduz o ruído de luminância."),
+    (
+        "Reduces or adds flicker artifacts",
+        "Reduz ou adiciona artefatos de cintilação",
+    ),
+    (
+        "Reduces the difference between loud and quiet parts.",
+        "Diminui a diferença entre partes altas e baixas.",
+    ),
     ("Reduction", "Redução"),
     ("Reduction Mode", "Modo de redução"),
     ("Reeded Glass", "Vidro canelado"),
@@ -4209,6 +10121,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Reflect Bottom", "Refletir a base"),
     ("Reflect Left", "Refletir a esquerda"),
     ("Reflect Right", "Refletir a direita"),
+    (
+        "Reflect to Lower Left",
+        "Refletir para o canto inferior esquerdo",
+    ),
+    (
+        "Reflect to Lower Right",
+        "Refletir para o canto inferior direito",
+    ),
+    (
+        "Reflect to Upper Left",
+        "Refletir para o canto superior esquerdo",
+    ),
+    (
+        "Reflect to Upper Right",
+        "Refletir para o canto superior direito",
+    ),
     ("Reflect Top", "Refletir o topo"),
     ("Reflection", "Reflexo"),
     ("Reformat", "Reformatar"),
@@ -4230,29 +10158,93 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Release speed", "Velocidade de liberação"),
     ("Release time", "Tempo de liberação"),
     ("Relief", "Relevo"),
+    (
+        "Relief in clear glass that bends what is behind it.",
+        "Relevo em vidro claro que entorta o que está atrás dele.",
+    ),
+    (
+        "Relief in polished metal, with a room reflected in it.",
+        "Relevo em metal polido, com uma sala refletida nele.",
+    ),
     ("Relight 3D", "Reiluminar em 3D"),
     ("Reload Selected Layout", "Recarregar layout selecionado"),
     ("Remaining: -{}", "Restante: -{}"),
+    (
+        "Remaps input and output blacks, whites and gamma.",
+        "Remapeia pretos, brancos e gama de entrada e saída.",
+    ),
     ("Remove", "Remover"),
+    (
+        "Remove \"{}\" from the project and move its file to the Recycle Bin?",
+        "Remover \"{}\" do projeto e mandar o arquivo para a Lixeira?",
+    ),
+    (
+        "Remove All Unused Media from Project",
+        "Remover do projeto toda a mídia não usada",
+    ),
     ("Remove Assignable FX", "Remover FX atribuível"),
+    (
+        "Remove Current Media from Trimmer History",
+        "Remover a mídia atual do histórico da Unidade de corte",
+    ),
     ("Remove Envelope", "Remover envelope"),
+    (
+        "Remove frequencies around 1500 Hz by 25 dB",
+        "Cortar 25 dB perto de 1500 Hz",
+    ),
     ("Remove From", "Remover de"),
     ("Remove from Current Bin", "Remover do compartimento atual"),
     ("Remove from Favorites", "Remover dos favoritos"),
     ("Remove from Project", "Remover do projeto"),
+    (
+        "Remove from Project and Delete File(s)",
+        "Remover do projeto e excluir arquivo(s)",
+    ),
     ("Remove from Storyboard", "Remover do roteiro"),
+    (
+        "Remove from the capture list",
+        "Remover da lista de captura",
+    ),
+    (
+        "Remove low rumble below 80 Hz",
+        "Remover o ronco abaixo de 80 Hz",
+    ),
     ("Remove Media", "Remover mídia"),
     ("Remove path", "Remover caminho"),
     ("Remove Rumble (80 Hz)", "Tirar ronco (80 Hz)"),
+    (
+        "Remove Selected Media from Project",
+        "Remover do projeto a mídia selecionada",
+    ),
     ("Remove Selected Plug-In", "Remover o plug-in selecionado"),
+    (
+        "Remove Sync Link from Selected Events",
+        "Remover o vínculo de sincronia dos eventos selecionados",
+    ),
     ("Remove tag {}", "Remover a tag {}"),
     ("Remove the condition", "Remover a condição"),
     ("Remove the region", "Remover a região"),
     ("Remove the tag", "Remover a tag"),
+    (
+        "Remove very low and inaudible frequencies below 20 Hz",
+        "Remover as frequências muito graves e inaudíveis abaixo de 20 Hz",
+    ),
     ("Remove vignetting", "Remover vinheta"),
     ("Remove Wind (150 Hz)", "Tirar vento (150 Hz)"),
     ("Remove Yellow Cast", "Remover tom amarelado"),
     ("Remove {}", "Remover {}"),
+    (
+        "Removes a colored background (green or blue screen).",
+        "Remove um fundo de cor (tela verde ou azul).",
+    ),
+    (
+        "Removes highs above the frequency (hiss).",
+        "Remove agudos acima da frequência (chiado).",
+    ),
+    (
+        "Removes lows below the frequency (rumble, wind).",
+        "Remove graves abaixo da frequência (ronco, vento).",
+    ),
     ("Rename", "Renomear"),
     ("Rename Active", "Renomear ativo"),
     ("Rename Active Take", "Renomear o take ativo"),
@@ -4266,8 +10258,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Render canceled.", "Renderização cancelada."),
     ("Render Complete", "Renderização concluída"),
     ("Render Failed", "Falha na renderização"),
+    (
+        "Render large Wave files as Wave64",
+        "Renderizar arquivos Wave grandes como Wave64",
+    ),
     ("Render loop region only", "Renderizar só a região de loop"),
     ("Render options", "Opções de renderização"),
+    (
+        "Render temporary image before burning",
+        "Renderizar uma imagem temporária antes de gravar",
+    ),
     ("Render to New Track", "Renderizar para nova trilha"),
     ("Render to New Track…", "Renderizar para nova trilha…"),
     ("Render:", "Renderizar:"),
@@ -4276,6 +10276,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Rendered: {}", "Renderizado: {}"),
     ("Rendering", "Renderização"),
     ("Rendering Duration:", "Duração da renderização:"),
+    (
+        "Rendering in real time: {} of {} seconds",
+        "Renderizando em tempo real: {} de {} segundos",
+    ),
+    (
+        "Rendering the project for the DVD…",
+        "Renderizando o projeto para o DVD…",
+    ),
+    (
+        "Rendering the project's sound for the CD…",
+        "Renderizando o som do projeto para o CD…",
+    ),
     ("Rendering {}", "Renderizando {}"),
     ("Rendering…", "Renderizando…"),
     ("Rendering… {} %", "Renderizando… {} %"),
@@ -4284,11 +10296,27 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Repeat", "Repetir"),
     ("Repeat X", "Repetir X"),
     ("Repeat Y", "Repetir Y"),
+    (
+        "Repeats the sound like an echo.",
+        "Repete o som como um eco.",
+    ),
     ("Replace", "Substituir"),
     ("Replace Media File", "Substituir arquivo de mídia"),
     ("Replace Plug-In", "Substituir plug-in"),
+    (
+        "Replaces the whole chain with the plug-in or filter package picked",
+        "Troca a cadeia inteira pelo plug-in ou pacote de filtros escolhido",
+    ),
     ("Replace…", "Substituir…"),
+    (
+        "Resample and stretch quality:",
+        "Qualidade de reamostragem e esticamento:",
+    ),
     ("Resample mode:", "Modo de reamostragem:"),
+    (
+        "Rescan Script Menu Folder",
+        "Verificar novamente a pasta de menu de script",
+    ),
     ("Reset", "Redefinir"),
     ("Reset All", "Redefinir tudo"),
     ("Reset All Points", "Redefinir todos os pontos"),
@@ -4300,6 +10328,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Reset to Defaults", "Restaurar padrões"),
     ("Reset View (Num 5)", "Redefinir a vista (Num 5)"),
     ("Resets the mesh.", "Redefine a malha."),
+    (
+        "Reshapes the wave along curves you draw, each half on its own.",
+        "Remodela a onda por curvas que você desenha, cada metade por si.",
+    ),
+    (
+        "Resize Adjustment Event to Project",
+        "Redimensionar evento de ajuste ao projeto",
+    ),
+    (
+        "Resize All Adjustment Events to Project",
+        "Redimensionar todos os eventos de ajuste para o projeto",
+    ),
+    (
+        "Resize Selected Adjustment Events to Project",
+        "Redimensionar eventos de ajuste selecionados para o projeto",
+    ),
     ("Resolution", "Resolução"),
     ("Resolution:", "Resolução:"),
     ("Resolution: {0} x {1} px", "Resolução: {0} x {1} px"),
@@ -4309,9 +10353,21 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Resonant Filter", "Filtro ressonante"),
     ("Restore", "Restaurar"),
     ("Restore Down", "Restaurar Tamanho"),
+    (
+        "Restore original defaults",
+        "Restaurar os padrões originais",
+    ),
+    (
+        "Restore Previous Time Selection",
+        "Restaurar a seleção de tempo anterior",
+    ),
     ("Restore Track Height", "Restaurar a altura da trilha"),
     ("Restored", "Restaurado"),
     ("Result Image", "Imagem de resultado"),
+    (
+        "Retain Split Screen Setting",
+        "Manter a configuração da tela dividida",
+    ),
     ("Retime", "Retime"),
     ("Retro", "Retrô"),
     ("Reveal", "Revelar"),
@@ -4327,6 +10383,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Reverberation mode", "Modo de reverberação"),
     ("Reverse", "Inverter"),
     ("Reverse Colors", "Inverter cores"),
+    (
+        "Reverse Event Background color",
+        "Inverter a cor de fundo dos eventos",
+    ),
     ("Reverse Parts", "Trechos ao contrário"),
     ("Rewind", "Retroceder"),
     ("RGB Parade", "Parada RGB"),
@@ -4347,6 +10407,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Right Snapping", "Alinhamento da direita"),
     ("Right surround", "Surround direito"),
     ("Right to Left", "Da direita para a esquerda"),
+    (
+        "Right-Left, Hard Edge",
+        "Da direita para a esquerda, borda rígida",
+    ),
+    (
+        "Right-Left, Soft Edge",
+        "Da direita para a esquerda, borda suave",
+    ),
     ("Rim Color", "Cor do aro"),
     ("Rim Size", "Tamanho da beirada"),
     ("Rim Width", "Largura do aro"),
@@ -4358,6 +10426,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Ring Wipe", "Cortina em anéis"),
     ("Ringing Chime", "Sino ressoando"),
     ("Rings", "Anéis"),
+    (
+        "Rings of light round the bright parts.",
+        "Anéis de luz em volta das partes claras.",
+    ),
+    (
+        "Rings of water spreading from a place.",
+        "Anéis de água que se espalham a partir de um lugar.",
+    ),
+    (
+        "Rings open round a place.",
+        "Anéis se abrem em volta de um lugar.",
+    ),
     ("Ripe Banana", "Banana madura"),
     ("Ripple", "Ondulação"),
     ("Rise", "Subida"),
@@ -4367,10 +10447,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("RL Color Wheels", "Rodas de cor RL"),
     ("Road", "Estrada"),
     ("Robot", "Robô"),
+    (
+        "Rock Clipper +6dB (Soft Transients)",
+        "Clipper rock +6 dB (transientes suaves)",
+    ),
     ("Rock Maximizer +6dB", "Maximizador rock +6 dB"),
     ("Roll", "Rolagem"),
     ("Roll angle", "Ângulo do rolo"),
     ("Roll opacity", "Opacidade do rolo"),
+    (
+        "Roll-off frequencies below 120 Hz",
+        "Atenuar abaixo de 120 Hz",
+    ),
     ("Rolling", "Em sequência"),
     ("Rolling Blinds", "Persianas em sequência"),
     ("Rolling Fog", "Neblina rolando"),
@@ -4386,6 +10474,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Rose", "Rosa"),
     ("Rotate 90°", "Girar 90°"),
     ("Rotate 90° Clockwise", "Girar 90° no sentido horário"),
+    (
+        "Rotate 90° Counterclockwise",
+        "Girar 90° no sentido anti-horário",
+    ),
     ("Rotate hue", "Girar matiz"),
     ("Rotate Scale Fade", "Girar, ampliar e esmaecer"),
     ("Rotate −90°", "Girar −90°"),
@@ -4406,6 +10498,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Round Noise Reduction", "Redução de ruído redonda"),
     ("Rounded", "Arredondado"),
     ("Roundness", "Arredondamento"),
+    (
+        "Rounds the sound to a bit depth with a little noise, so it stays clean.",
+        "Arredonda o som para uma profundidade de bits com um pouco de ruído, para ele continuar limpo.",
+    ),
     ("Row 1", "Linha 1"),
     ("Row 2", "Linha 2"),
     ("Row 3", "Linha 3"),
@@ -4415,12 +10511,36 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Ruler Format", "Formato da régua"),
     ("Ruler Marks", "Marcas de régua"),
     ("Ruler start time:", "Tempo inicial da régua:"),
+    (
+        "Ruler time at the project start:",
+        "Tempo da régua no início do projeto:",
+    ),
     ("Ruler Time Format", "Formato de régua"),
     ("Ruler time format:", "Formato de tempo da régua:"),
     ("Rumbly Growl", "Rosnado retumbante"),
     ("Run", "Escorrer"),
+    (
+        "Run \"bananav-cli help\" for the commands.",
+        "Rode \"bananav-cli help\" para ver os comandos.",
+    ),
+    (
+        "Run 32-bit VST plug-ins in BananaV's 32-bit bridge, a process of its own: a crash there costs that process only.",
+        "Rodar plug-ins VST de 32 bits na ponte de 32 bits do BananaV, um processo próprio: um travamento lá afeta só esse processo.",
+    ),
     ("Run Script…", "Executar script…"),
+    (
+        "Runs of pixels melt out of order and back.",
+        "Sequências de pixels derretem fora de ordem e voltam.",
+    ),
+    (
+        "Runs of pixels sorted by their light.",
+        "Sequências de pixels ordenadas pela luz.",
+    ),
     ("Rush", "Arrancada"),
+    (
+        "Rushes into one picture and out of the other.",
+        "Avança para dentro de uma imagem e sai da outra.",
+    ),
     ("Safe Areas", "Áreas de segurança"),
     ("Sample peak", "Pico de amostra"),
     ("Sample rate", "Taxa de amostragem"),
@@ -4437,13 +10557,29 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Saturate Greens", "Saturar os verdes"),
     ("Saturation", "Saturação"),
     ("Saturation Adjust", "Ajuste de saturação"),
+    (
+        "Saturation and Luminance Boost",
+        "Mais saturação e luminância",
+    ),
+    (
+        "Saturation for the dull colors most.",
+        "Saturação, principalmente para as cores apagadas.",
+    ),
     ("Saturation vs Luminance", "Saturação × luminância"),
     ("Saturation vs Saturation", "Saturação × saturação"),
     ("Saturation:", "Saturação:"),
     ("Saturday", "sábado"),
     ("Saturday Morning", "Manhã de sábado"),
     ("Save", "Salvar"),
+    (
+        "Save active prerenders on project close",
+        "Salvar as pré-renderizações ativas ao fechar o projeto",
+    ),
     ("Save As", "Salvar como"),
+    (
+        "Save as .bvproj (BananaV's project), or export as .veg, .otio, .xml, .fcpxml or .edl.",
+        "Salve como .bvproj (projeto do BananaV) ou exporte como .veg, .otio, .xml, .fcpxml ou .edl.",
+    ),
     ("Save As Bin", "Salvar como compartimento"),
     ("Save As Smart Bin", "Salvar como compartimento inteligente"),
     ("Save As…", "Salvar como…"),
@@ -4453,22 +10589,82 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Save Layout As…", "Salvar layout como…"),
     ("Save Log…", "Salvar registro…"),
     ("Save Loudness Log", "Salvar registro de sonoridade"),
+    (
+        "Save loudness log file next to media file",
+        "Salvar o log de loudness ao lado do arquivo de mídia",
+    ),
     ("Save LUT", "Salvar LUT"),
     ("Save LUT…", "Salvar LUT…"),
     ("Save Markers/Regions", "Salvar marcadores/regiões"),
     ("Save Nested Timeline", "Salvar linha do tempo aninhada"),
+    (
+        "Save Plug-In Chain As Filter Package",
+        "Salvar cadeia de plug-ins como pacote de filtros",
+    ),
     ("Save Plug-In Package", "Salvar pacote de plug-ins"),
     ("Save Preset", "Salvar predefinição"),
     ("Save Project", "Salvar projeto"),
+    (
+        "Save project as path reference in rendered file",
+        "Salvar o projeto como referência de caminho no arquivo renderizado",
+    ),
+    (
+        "Save project markers in media file",
+        "Salvar os marcadores do projeto no arquivo de mídia",
+    ),
+    (
+        "Save settings to video profiles for future auto-detection",
+        "Salvar as configurações nos perfis de vídeo para a detecção automática",
+    ),
     ("Save Snapshot", "Salvar snapshot"),
     ("Save Snapshot to File", "Salvar snapshot em arquivo"),
     ("Save Snapshot to File…", "Salvar snapshot em arquivo…"),
     ("Save Template", "Salvar modelo"),
+    (
+        "Save the changes to {} before opening the parent timeline?",
+        "Salvar as alterações em {} antes de abrir a linha do tempo principal?",
+    ),
+    (
+        "Save the current settings as a preset",
+        "Salvar as configurações atuais como predefinição",
+    ),
     ("Save the project first.", "Salve o projeto primeiro."),
+    (
+        "Save the settings as this template",
+        "Salvar as configurações neste modelo",
+    ),
+    (
+        "Save the view as this preset",
+        "Salvar a visualização nesta predefinição",
+    ),
     ("Save VST Bank As", "Salvar banco VST como"),
     ("Save VST Preset As", "Salvar preset VST como"),
+    (
+        "Saved as the filter package {}.",
+        "Salvo como o pacote de filtros {}.",
+    ),
     ("Saved to {}", "Salvo em {}"),
     ("Saved Too Often", "Salvo vezes demais"),
+    (
+        "Saved: files of this kind get these settings.",
+        "Salvo: arquivos deste tipo recebem estas configurações.",
+    ),
+    (
+        "Saves the chain as a filter package",
+        "Salva a cadeia como um pacote de filtros",
+    ),
+    (
+        "Saves the credits as a text file (.txt).",
+        "Salva os créditos como um arquivo de texto (.txt).",
+    ),
+    (
+        "Saves the settings but the credits as a properties file (.xml).",
+        "Salva as configurações, menos os créditos, como um arquivo de propriedades (.xml).",
+    ),
+    (
+        "Saves what the chain's enabled effects do to colors as a .cube LUT: leave out those that are not about color (blurs, masks, vignettes)",
+        "Salva como LUT .cube o que os efeitos ligados da cadeia fazem com as cores: deixe de fora os que não são de cor (desfoques, máscaras, vinhetas)",
+    ),
     ("Sawtooth 1", "Dente de serra 1"),
     ("Sawtooth 2", "Dente de serra 2"),
     ("Scale", "Escala"),
@@ -4483,6 +10679,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Scale X", "Escala X"),
     ("Scale Y", "Escala Y"),
     ("Scale:", "Escala:"),
+    (
+        "Scales the colors' lightness.",
+        "Multiplica a luminosidade das cores.",
+    ),
+    (
+        "Scales the colors' saturation: 0 is gray, 2 twice as strong.",
+        "Multiplica a saturação das cores: 0 é cinza, 2 é o dobro.",
+    ),
     ("Scaling", "Dimensionamento"),
     ("Scan Lines", "Linhas de varredura"),
     ("Scan mode", "Modo de leitura"),
@@ -4498,6 +10702,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Scratches", "Riscos"),
     ("Screen", "Tela"),
     ("Screen Capture", "Captura de tela"),
+    (
+        "Screen Capture - Settings",
+        "Captura de tela - Configurações",
+    ),
     ("Screen Capture…", "Captura de tela…"),
     ("Screen {}", "Tela {}"),
     ("Screens", "Retículas"),
@@ -4510,10 +10718,26 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Scroll the timeline", "Rolar a timeline"),
     ("Scrolling Credits", "Créditos rolando"),
     ("Scrolling on Transparent", "Rolagem sobre transparente"),
+    (
+        "Scrolling, Left Side, on Semi-Black",
+        "Rolagem, lado esquerdo, sobre semipreto",
+    ),
     ("Scrub", "Varredura"),
+    (
+        "Scrub: drag to shuttle from the cursor, the further the faster · double-click: normal rate 1",
+        "Scrub: arraste para avançar ou voltar a partir do cursor, quanto mais longe mais rápido · duplo clique: taxa normal 1",
+    ),
     ("Sea", "Mar"),
     ("Search", "Pesquisar"),
+    (
+        "Search all the media for those that meet:",
+        "Pesquisar em todas as mídias as que atendem a:",
+    ),
     ("Search for", "Procurar por"),
+    (
+        "Search in {} and the bins in it for media that meet:",
+        "Pesquisar em {} e nos compartimentos dentro dele as mídias que atendem a:",
+    ),
     ("Search Media Bins", "Pesquisar nos compartimentos"),
     ("Search Media Bins…", "Pesquisar nos compartimentos…"),
     ("Search plug-ins", "Pesquisar plug-ins"),
@@ -4531,43 +10755,207 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Security Camera", "Câmera de segurança"),
     ("Seed", "Semente"),
     ("Seesaw", "Gangorra"),
+    (
+        "Seesaw: the star grows from the middle. Tooth: from the middle and the edges at once.",
+        "Gangorra: a estrela cresce a partir do meio. Dente: a partir do meio e das bordas ao mesmo tempo.",
+    ),
     ("Select", "Selecionar"),
+    (
+        "Select a clip on the timeline to apply the transition.",
+        "Selecione um clipe na timeline para aplicar a transição.",
+    ),
+    (
+        "Select a clip on the timeline to see and edit its properties.",
+        "Selecione um clipe na timeline para ver e editar as propriedades dele.",
+    ),
+    (
+        "Select a media file to see its regions.",
+        "Selecione um arquivo de mídia para ver as regiões dele.",
+    ),
+    (
+        "Select a media file to see its summary.",
+        "Selecione um arquivo de mídia para ver o resumo dele.",
+    ),
+    (
+        "Select a part of the media first: it ends at the cursor.",
+        "Selecione antes um trecho da mídia: ele termina no cursor.",
+    ),
+    (
+        "Select a video clip to apply the effect.",
+        "Selecione um clipe de vídeo para aplicar o efeito.",
+    ),
+    (
+        "Select a video event on the timeline to grade it.",
+        "Selecione um evento de vídeo na linha do tempo para a matização de cores.",
+    ),
+    (
+        "Select a video media in Project Media to grade it.",
+        "Selecione uma mídia de vídeo em Mídia do projeto para a matização de cores.",
+    ),
+    (
+        "Select a video track to give it the compositor.",
+        "Selecione uma trilha de vídeo para dar a ela o compositor.",
+    ),
+    (
+        "Select a video track to grade it.",
+        "Selecione uma trilha de vídeo para a matização de cores.",
+    ),
     ("Select All", "Selecionar tudo"),
     ("Select All After Cursor", "Selecionar tudo após o cursor"),
     ("Select All in Group", "Selecionar todos"),
+    (
+        "Select an audio track, a bus or an assignable FX chain to pan",
+        "Selecione uma trilha de áudio, um barramento ou uma cadeia de efeitos atribuível para posicionar",
+    ),
+    (
+        "Select an event of a nested project first.",
+        "Selecione primeiro um evento de um projeto aninhado.",
+    ),
+    (
+        "Select audio events to add the effect.",
+        "Selecione eventos de áudio para adicionar o efeito.",
+    ),
     ("Select Audio Only", "Selecionar só o áudio"),
     ("Select Capture Sources", "Selecionar fontes de captura"),
+    (
+        "Select capture sources to start.",
+        "Selecione as fontes de captura para começar.",
+    ),
+    (
+        "Select Current Timecode: click to type another",
+        "Timecode atual: clique para digitar outro",
+    ),
     ("Select Curves", "Selecionar curvas"),
     ("Select effect range", "Selecionar faixa do efeito"),
     ("Select Event End", "Selecionar fim do evento"),
     ("Select Event Start", "Selecionar início do evento"),
+    (
+        "Select Events in Loop Region",
+        "Selecionar eventos na região de repetição",
+    ),
     ("Select Events to End", "Selecionar eventos até o fim"),
+    (
+        "Select events with captions.",
+        "Escolha eventos com legendas.",
+    ),
+    (
+        "Select files to edit tags",
+        "Selecione arquivos para editar as tags",
+    ),
     ("Select in Project Media", "Selecionar em Mídia do projeto"),
+    (
+        "Select in Project Media list",
+        "Selecionar na lista de Mídia do projeto",
+    ),
     ("Select Left Half", "Selecionar a metade esquerda"),
     ("Select Lens", "Selecionar lente"),
     ("Select lens", "Selecionar lente"),
     ("Select Loop Region", "Selecionar região de repetição"),
+    (
+        "Select media to tag them.",
+        "Selecione mídias para dar tags a elas.",
+    ),
     ("Select neutral color", "Escolher a cor neutra"),
     ("Select Neutral Tone", "Escolher tom neutro"),
     ("Select None", "Desmarcar tudo"),
     ("Select Parent Media", "Selecionar mídia original"),
     ("Select Right Half", "Selecionar a metade direita"),
+    (
+        "Select the events to nest first.",
+        "Selecione primeiro os eventos a aninhar.",
+    ),
+    (
+        "Select the orientation of the left fisheye in your raw footage.",
+        "Selecionar a orientação do olho de peixe esquerdo na sua filmagem bruta.",
+    ),
+    (
+        "Select the orientation of the right fisheye in your raw footage.",
+        "Selecionar a orientação do olho de peixe direito na sua filmagem bruta.",
+    ),
+    (
+        "Select the target 3D frame format.",
+        "Selecione o formato 3D de destino.",
+    ),
     ("Select Timeline Events", "Selecionar eventos na timeline"),
+    (
+        "Select to Next Marker/Region",
+        "Selecionar até o próximo marcador/região",
+    ),
     ("Select Track", "Selecionar faixa"),
+    (
+        "Select two or more adjacent tracks to group them (Shift+click their headers).",
+        "Selecione duas ou mais trilhas vizinhas para agrupá-las (Shift+clique nos cabeçalhos).",
+    ),
     ("Select Video and Audio", "Selecionar vídeo e áudio"),
+    (
+        "Select video events to add the effect.",
+        "Selecione eventos de vídeo para adicionar o efeito.",
+    ),
     ("Select Video Only", "Selecionar só o vídeo"),
+    (
+        "Select VST effects to be available as audio plug-ins:",
+        "Selecione os efeitos VST disponíveis como plug-ins de áudio:",
+    ),
     ("Selected Events", "Eventos selecionados"),
     ("Selected tangents", "Tangentes selecionadas"),
+    (
+        "Selecting events with the selection rectangle (the Selection Edit Tool, or a right-drag) or the Track Select tools picks the track envelopes' points in that time too: they move with the events and are deleted with them.",
+        "Selecionar eventos com o retângulo de seleção (a Ferramenta de edição de seleção, ou um arrasto com o botão direito) ou com as ferramentas Track Select seleciona também os pontos dos envelopes das trilhas naquele tempo: eles se movem com os eventos e são apagados com eles.",
+    ),
     ("Selection", "Seleção"),
     ("Selection Edit Tool", "Ferramenta de edição de seleção"),
     ("Selection End", "Fim da seleção"),
     ("Selection Length", "Duração da seleção"),
     ("Selection Start", "Início da seleção"),
     ("Selectively Desaturate", "Dessaturar seletivamente"),
+    (
+        "Selectively Paste Event Attributes",
+        "Colar atributos do evento seletivamente",
+    ),
+    (
+        "Selectively Paste Event Attributes…",
+        "Colar seletivamente atributos do evento…",
+    ),
+    (
+        "Selectively Prerender Video…",
+        "Seletivamente, fazer a pré-renderização do vídeo…",
+    ),
+    (
+        "Selects the color for filling.",
+        "Escolhe a cor do preenchimento.",
+    ),
     ("Select…", "Selecionar…"),
     ("Semitones", "Semitons"),
+    (
+        "Send (Post Volume); right-click: Pre or Post Volume",
+        "Envio (pós-volume); clique direito: pré ou pós-volume",
+    ),
+    (
+        "Send (Pre Volume); right-click: Pre or Post Volume",
+        "Envio (pré-volume); clique direito: pré ou pós-volume",
+    ),
+    (
+        "Send envelopes without their send were given it back, or removed.",
+        "Envelopes de envio sem o seu envio o receberam de volta, ou foram removidos.",
+    ),
+    (
+        "Send level, from after the volume (double-click: 0 dB; Ctrl+drag: fine; right-click: options)",
+        "Nível do envio, depois do volume (duplo clique: 0 dB; Ctrl+arrastar: ajuste fino; clique direito: opções)",
+    ),
+    (
+        "Send level, from before the volume (double-click: 0 dB; Ctrl+drag: fine; right-click: options)",
+        "Nível do envio, antes do volume (duplo clique: 0 dB; Ctrl+arrastar: ajuste fino; clique direito: opções)",
+    ),
+    (
+        "Send Start instead of Continue when beginning playback",
+        "Enviar Start em vez de Continue ao começar a tocar",
+    ),
     ("Sends", "Envios"),
     ("Sends Control Region", "Região de controle dos envios"),
+    (
+        "Sends to a bus or an effects chain they cannot reach were removed.",
+        "Envios para um barramento ou cadeia de efeitos que não podem alcançar foram removidos.",
+    ),
     ("Sensitivity", "Sensibilidade"),
     ("Sensitivity:", "Sensibilidade:"),
     ("Sensor Noise", "Ruído de sensor"),
@@ -4579,27 +10967,83 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Set All to {}", "Igualar todas ao {}"),
     ("Set as project tempo", "Definir como andamento do projeto"),
     ("Set Audio Mode", "Definir modo de áudio"),
+    (
+        "Set controls to default values when automation is turned off",
+        "Voltar os controles aos valores padrão quando a automação é desligada",
+    ),
+    (
+        "Set Default Track Properties",
+        "Definir propriedades padrão da trilha",
+    ),
+    (
+        "Set Default Track Properties…",
+        "Definir propriedades padrão da trilha…",
+    ),
+    (
+        "Set for each Frame independently",
+        "Definir para cada quadro independentemente",
+    ),
     ("Set In Point", "Marcar ponto de entrada"),
     ("Set Out Point", "Marcar ponto de saída"),
     ("Set Project Tempo…", "Definir andamento do projeto…"),
     ("Set Project Time", "Definir tempo do projeto"),
     ("Set Project Time…", "Definir tempo do projeto…"),
+    (
+        "Set Recording Path and Record…",
+        "Definir a pasta de gravação e gravar…",
+    ),
+    (
+        "Set ruler time format to measures and beats",
+        "Usar compassos e tempos no formato da régua",
+    ),
     ("Set Selection End", "Definir fim de seleção"),
     ("Set Selection Start", "Definir início de seleção"),
+    (
+        "Set Selection to Next Event",
+        "Definir seleção para o seguinte evento",
+    ),
+    (
+        "Set Selection to Previous Event",
+        "Definir seleção para evento anterior",
+    ),
     ("Set Selection to Project", "Definir seleção para o projeto"),
+    (
+        "Set Selection to View",
+        "Definir seleção para a visualização",
+    ),
     ("Set Time at Cursor", "Definir tempo no cursor"),
     ("Set Time at Cursor…", "Definir tempo no cursor…"),
+    (
+        "Set to 0% Composite Strength",
+        "Definir intensidade de composição em 0%",
+    ),
+    (
+        "Set to 100% Composite Strength",
+        "Definir intensidade de composição em 100%",
+    ),
     ("Set to Zero", "Zerar"),
     ("Set to {}", "Definir como {}"),
     ("Set to…", "Definir como…"),
     ("Set To…", "Definir como…"),
     ("Set Video Mode", "Definir modo de vídeo"),
+    (
+        "Sets Brightness, Contrast and Contrast center so that the picture's range fills Minimum to Maximum Brightness.",
+        "Define o brilho, o contraste e o centro do contraste para que a faixa da imagem vá do brilho mínimo ao máximo.",
+    ),
+    (
+        "Sets the curves from the picture at the cursor, as Auto Modes says.",
+        "Define as curvas pela imagem no cursor, como os Modos automáticos dizem.",
+    ),
     ("Settings", "Configurações"),
     ("Seven Horizontal Blinds", "Sete persianas horizontais"),
     ("Sewer", "Esgoto"),
     ("Shade", "Sombreado"),
     ("Shade Corrected", "Sombra corrigida"),
     ("Shade Differences", "Diferenças de tom"),
+    (
+        "Shading made of crossing pen strokes.",
+        "Sombreado feito de traços de caneta que se cruzam.",
+    ),
     ("Shadow", "Sombra"),
     ("Shadow Blur", "Desfoque da sombra"),
     ("Shadow blur", "Desfoque da sombra"),
@@ -4620,6 +11064,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Shadows Saturation", "Sombras de saturação"),
     ("Shadows Tint", "Tonalidade das sombras"),
     ("Shadows To", "Sombras até"),
+    (
+        "Shafts of light from a place, through what is bright.",
+        "Feixes de luz a partir de um lugar, através do que é claro.",
+    ),
+    (
+        "Shafts of light from the outlines.",
+        "Feixes de luz a partir dos contornos.",
+    ),
     ("Shake", "Tremor"),
     ("Shake Dissolve", "Dissolução com tremor"),
     ("Shape", "Forma"),
@@ -4629,12 +11081,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Sharpen", "Nitidez"),
     ("Sharpen Edges", "Realçar bordas"),
     ("Sharpening", "Nitidez"),
+    (
+        "Sharpens the detail, leaving noise and halos alone.",
+        "Aumenta a nitidez dos detalhes sem mexer no ruído nem criar halos.",
+    ),
+    (
+        "Sharpens the picture: each pixel moves away from the picture blurred around it, so edges and detail stand out.",
+        "Deixa a imagem mais nítida: cada pixel se afasta da imagem desfocada à sua volta, e as bordas e os detalhes se destacam.",
+    ),
     ("Sharpness", "Definição"),
     ("Shatter", "Estilhaçar"),
     ("Shear", "Inclinação"),
     ("Shear Horizontally", "Inclinar horizontalmente"),
     ("Shear Vertically", "Inclinar verticalmente"),
     ("Shift", "Deslocamento"),
+    (
+        "Shift selection forwards (select one channel only)",
+        "Atrasar a seleção (selecione só um canal)",
+    ),
     ("Shift+Space", "Shift+Espaço"),
     ("Shift+wheel", "Shift+roda"),
     ("Shimmer", "Tremulação"),
@@ -4644,23 +11108,55 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Shininess", "Lustro"),
     ("Short", "Curto prazo"),
     ("Short Echo", "Eco curto"),
+    (
+        "Short rays of many lengths around each light, in percent.",
+        "Raios curtos de vários comprimentos em volta de cada luz, em porcentagem.",
+    ),
+    (
+        "Shortcut currently assigned to:",
+        "Atalho atualmente atribuído a:",
+    ),
     ("Shortcut keys:", "Teclas de"),
     ("Shortcut:", "Atalho:"),
+    (
+        "Shortcuts saved in the \"Custom\" map.",
+        "Atalhos salvos no mapa \"Personalizado\".",
+    ),
     ("ShortDelay", "Delay curto"),
     ("Shots a Second", "Disparos por segundo"),
     ("Show All", "Mostrar tudo"),
     ("Show All Channels", "Mostrar todos os canais"),
     ("Show all channels", "Mostrar todos os canais"),
+    (
+        "Show All Control Regions",
+        "Mostrar todas as regiões de controle",
+    ),
     ("Show all formats", "Mostrar todos os formatos"),
     ("Show All Waveforms", "Mostrar todas as formas de onda"),
     ("Show as a wheel", "Mostrar como roda"),
     ("Show as sliders", "Mostrar como controles deslizantes"),
+    (
+        "Show BananaV's controls for a plug-in's parameters instead of opening its own window.",
+        "Mostra os controles do BananaV para os parâmetros de um plug-in em vez de abrir a janela dele.",
+    ),
     ("Show Channels", "Mostrar canais"),
     ("Show commands containing:", "Exibir comandos contendo:"),
+    (
+        "Show Control Region Labels",
+        "Mostrar etiquetas das regiões de controle",
+    ),
     ("Show Control Regions", "Mostrar regiões de controle"),
     ("Show Distortion", "Mostrar distorção"),
     ("Show Envelopes", "Mostrar envelopes"),
+    (
+        "Show Event Media Markers",
+        "Mostrar marcadores de mídia dos eventos",
+    ),
     ("Show Fader Ticks", "Mostrar marcas dos faders"),
+    (
+        "Show Full Frame on External Monitor",
+        "Mostrar frame total no monitor externo",
+    ),
     ("Show Labels", "Mostrar etiquetas"),
     ("Show Limits on Scopes", "Mostrar limites nos alcances"),
     ("Show Markers", "Mostrar marcadores"),
@@ -4670,6 +11166,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Show mask only", "Mostrar só a máscara"),
     ("Show mask only.", "Mostrar só a máscara."),
     ("Show Motion Vectors", "Mostrar vetores de movimento"),
+    (
+        "Show OFX Effect Envelopes (Beta)",
+        "Mostrar envelopes de efeitos OFX (Beta)",
+    ),
+    (
+        "Show only prefs containing:",
+        "Mostrar apenas preferências contendo:",
+    ),
     ("Show Optical Flow Field", "Mostrar o campo de fluxo óptico"),
     ("Show Output Meters", "Mostrar medidores de saída"),
     ("Show Pan Envelopes", "Mostrar envelopes de panorâmica"),
@@ -4678,24 +11182,120 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Show Points", "Mostrar pontos"),
     ("Show Properties", "Mostrar propriedades"),
     ("Show Ranges", "Mostrar as faixas"),
+    (
+        "Show source frame numbers on event thumbnails as:",
+        "Mostrar os números de quadro da origem nas miniaturas dos eventos como:",
+    ),
     ("Show Status Bar", "Mostrar barra de estado"),
     ("Show Strong Colors", "Mostrar cores fortes"),
+    (
+        "Show system statistics in the status bar",
+        "Mostrar estatísticas do sistema na barra de estado",
+    ),
     ("Show the description of {}", "Mostrar a descrição de {}"),
+    (
+        "Show the distortion which is corrected by the specified parameters.",
+        "Mostra a distorção que é corrigida pelos parâmetros especificados.",
+    ),
+    (
+        "Show the keyframes beside the properties",
+        "Mostra os quadros-chave ao lado das propriedades",
+    ),
     ("Show Toolbar", "Mostrar barra de ferramentas"),
     ("Show Tooltips", "Mostrar dicas"),
     ("Show Transport Bar", "Mostrar barra de transporte"),
+    (
+        "Show trimmer history with filename first, then folder",
+        "Mostrar o histórico da Unidade de corte com o nome do arquivo primeiro, depois a pasta",
+    ),
     ("Show True Peak Meter", "Mostrar medidor de pico verdadeiro"),
+    (
+        "Show Unquantized Event Edges",
+        "Mostrar bordas de eventos não quantizados",
+    ),
+    (
+        "Show Video Event Edge Frames",
+        "Mostrar quadros das bordas dos eventos de vídeo",
+    ),
     ("Show Video Frames", "Mostrar quadros do vídeo"),
+    (
+        "Show Video in Preview Window",
+        "Mostrar o vídeo na janela de visualização",
+    ),
     ("Show Video Monitor", "Mostrar monitor de vídeo"),
     ("Show Visualization", "Mostrar visualização"),
     ("Show Volume Envelopes", "Mostrar envelopes de volume"),
     ("Show VU/PPM", "Mostrar VU/PPM"),
+    (
+        "Show Waveform For a Single Track",
+        "Mostrar forma de onda de uma única trilha",
+    ),
+    (
+        "Show Welcome Screen on Startup",
+        "Mostrar tela de boas-vindas ao iniciar",
+    ),
     ("Show {}", "Mostrar {}"),
     ("Show:", "Mostrar:"),
     ("Shower Door", "Box de banheiro"),
+    (
+        "Shows additional information about the borders.",
+        "Mostra mais informações sobre as margens.",
+    ),
+    (
+        "Shows additional information about the motion blur.",
+        "Mostra mais informações sobre o desfoque de movimento.",
+    ),
+    (
+        "Shows additional information about the parameters before stabilization.",
+        "Mostra mais informações sobre os parâmetros antes da estabilização.",
+    ),
+    (
+        "Shows additional information about the stabilization/smoothing process.",
+        "Mostra mais informações sobre o processo de estabilização/suavização.",
+    ),
+    (
+        "Shows additional information about the visualization.",
+        "Mostra mais informações sobre a visualização.",
+    ),
+    (
+        "Shows additional information to adjust the smoothing parameters.",
+        "Mostra mais informações para ajustar os parâmetros de suavização.",
+    ),
+    (
+        "Shows additional information to adjust the tracking algorithm.",
+        "Mostra mais informações para ajustar o algoritmo de rastreamento.",
+    ),
+    (
+        "Shows another moment: so many frames before or after.",
+        "Mostra outro momento: tantos quadros antes ou depois.",
+    ),
+    (
+        "Shows the frames being rendered (may slow rendering).",
+        "Mostra os quadros que estão sendo renderizados (pode deixar a renderização mais lenta).",
+    ),
+    (
+        "Shows the motion found instead of the picture: its direction as the color, its speed as the brightness.",
+        "Mostra o movimento encontrado no lugar da imagem: a direção como a cor, a velocidade como o brilho.",
+    ),
+    (
+        "Shows the tracking points.",
+        "Mostra os pontos de rastreamento.",
+    ),
+    (
+        "Shows what moves from frame to frame.",
+        "Mostra o que se move de quadro a quadro.",
+    ),
+    (
+        "Shows what the limits pick in white, the rest in black.",
+        "Mostra em branco o que os limites escolhem e o resto em preto.",
+    ),
     ("Shuffle", "Embaralhar"),
     ("Shuffle Events", "Reordenar eventos"),
     ("Shuffle Tool", "Ferramenta Reordenar"),
+    (
+        "Shut down computer after render completes",
+        "Desligar o computador quando a renderização terminar",
+    ),
     ("Shutters", "Venezianas"),
     ("Side by Side", "Lado a lado"),
     ("Side chain filter", "Filtro do side chain"),
@@ -4704,13 +11304,41 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Side-by-Side", "Lado a lado"),
     ("Sides", "Lados"),
     ("Sideways", "De lado"),
+    (
+        "Significant color differences exist in your source and target images. Color matching may not work as expected.",
+        "Há diferenças de cor grandes entre as imagens de origem e de destino. A correspondência de cores pode não sair como esperado.",
+    ),
     ("Silence", "Silêncio"),
+    (
+        "Silences background noise in the pauses.",
+        "Silencia o ruído de fundo nas pausas.",
+    ),
+    (
+        "Silences the sound while it stays below the threshold.",
+        "Silencia o som enquanto ele fica abaixo do limiar.",
+    ),
+    (
+        "Silences the track while it stays below the threshold.",
+        "Silencia a trilha enquanto ela fica abaixo do limiar.",
+    ),
     ("Silent Era", "Cinema mudo"),
     ("Silk", "Seda"),
+    (
+        "Silver left in the film: strong contrast, weak colors.",
+        "Prata deixada no filme: contraste forte, cores fracas.",
+    ),
     ("Simple", "Simples"),
     ("Simple 4 Point", "4 pontos simples"),
     ("Simple Delay", "Delay simples"),
     ("SimpleDelay", "Delay simples"),
+    (
+        "Simulate device aspect ratio",
+        "Simular a proporção do dispositivo",
+    ),
+    (
+        "Simulate Device Aspect Ratio",
+        "Simular proporção do dispositivo",
+    ),
     ("Sine", "Seno"),
     ("Sine out of phase", "Seno fora de fase"),
     ("Single Item", "Item simples"),
@@ -4722,15 +11350,27 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Sixteenth Notes", "Semicolcheias"),
     ("Size", "Tamanho"),
     ("Size About Center", "Dimensionar a partir do centro"),
+    (
+        "Size, Rotation & Location",
+        "Tamanho, rotação e localização",
+    ),
     ("Size: {0} ({1} bytes)", "Tamanho: {0} ({1} bytes)"),
     ("Sketchbook", "Caderno de esboços"),
     ("Skew", "Obliquidade"),
     ("Skin Color", "Cor da pele"),
     ("Skin Smooth", "Suavizar pele"),
     ("Skin tone line", "Linha de tom de pele"),
+    (
+        "Skip drive database; autodetect drive capabilities on startup",
+        "Ignorar o banco de dados de unidades; detectar os recursos da unidade ao iniciar",
+    ),
     ("Sky", "Céu"),
     ("Skyscape", "Céu"),
     ("Slant", "Inclinação da queda"),
+    (
+        "Slants the picture: its right side lower than its left by this part of its width.",
+        "Inclina a imagem: o lado direito fica mais baixo que o esquerdo nesta proporção da largura dela.",
+    ),
     ("Slap-back echo", "Eco curto (slap-back)"),
     ("SlapBack", "Slapback"),
     ("Slew", "Variação"),
@@ -4743,15 +11383,71 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Slide Crossfade", "Deslizar o crossfade"),
     ("Slide down", "Deslizar para baixo"),
     ("Slide Down", "Deslizar para baixo"),
+    (
+        "Slide In, Bottom-Up",
+        "Deslizar para dentro, de baixo para cima",
+    ),
+    (
+        "Slide In, Left-Right",
+        "Deslizar para dentro, da esquerda para a direita",
+    ),
+    (
+        "Slide In, Right-Left",
+        "Deslizar para dentro, da direita para a esquerda",
+    ),
+    (
+        "Slide In, Top-Down",
+        "Deslizar para dentro, de cima para baixo",
+    ),
+    (
+        "Slide In, Top-Left Corner",
+        "Deslizar para dentro, canto superior esquerdo",
+    ),
     ("Slide left", "Deslizar para a esquerda"),
     ("Slide Left", "Deslizar para a esquerda"),
+    (
+        "Slide Out, Bottom-Right Corner",
+        "Deslizar para fora, canto inferior direito",
+    ),
+    (
+        "Slide Out, Bottom-Up",
+        "Deslizar para fora, de baixo para cima",
+    ),
+    (
+        "Slide Out, Left-Right",
+        "Deslizar para fora, da esquerda para a direita",
+    ),
+    (
+        "Slide Out, Right-Left",
+        "Deslizar para fora, da direita para a esquerda",
+    ),
+    (
+        "Slide Out, Top-Down",
+        "Deslizar para fora, de cima para baixo",
+    ),
     ("Slide Push", "Deslizar e empurrar"),
     ("Slide right", "Deslizar para a direita"),
     ("Slide Right", "Deslizar para a direita"),
+    (
+        "Slide to adjust the dehaze effect.",
+        "Deslize para ajustar o efeito de remoção de névoa.",
+    ),
+    (
+        "Slide to adjust the sharpen effect.",
+        "Deslize para ajustar o efeito de nitidez.",
+    ),
+    (
+        "Slide to adjust the smoothen effect.",
+        "Deslize para ajustar o efeito de suavização.",
+    ),
     ("Slide Tool", "Ferramenta de deslocamento"),
     ("Slide up", "Deslizar para cima"),
     ("Slide Up", "Deslizar para cima"),
     ("Slideshow", "Apresentação de slides"),
+    (
+        "Slideshow: choose the images",
+        "Apresentação de slides: escolha as imagens",
+    ),
     ("Slideshow…", "Apresentação de slides…"),
     ("Slight chip fuzz", "Fuzz de chip leve"),
     ("Slip", "Escorregão"),
@@ -4789,6 +11485,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Slow Motion", "Câmera lenta"),
     ("Slow Shutter", "Obturador lento"),
     ("Slow wah", "Wah lento"),
+    (
+        "Slows the video down (or speeds it up) smoothly: the frames between the media's are made along the optical flow.",
+        "Desacelera (ou acelera) o vídeo suavemente: os quadros entre os da mídia são feitos ao longo do fluxo óptico.",
+    ),
     ("Small", "Pequeno"),
     ("Small Club", "Clube pequeno"),
     ("Small hall", "Salão pequeno"),
@@ -4802,17 +11502,33 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Small room 1", "Sala pequena 1"),
     ("Small room 2", "Sala pequena 2"),
     ("Small Tiles", "Ladrilhos pequenos"),
+    (
+        "Smart adaptive (GPU only)",
+        "Adaptativo inteligente (só GPU)",
+    ),
     ("Smart Bins", "Compartimentos inteligentes"),
     ("Smart release", "Liberação inteligente"),
     ("Smart Split", "Dividir inteligente"),
+    (
+        "Smart split default length (frames):",
+        "Duração padrão do Dividir inteligente (quadros):",
+    ),
     ("Smart Zoom", "Zoom inteligente"),
     ("Smeared", "Borrado"),
     ("Smoke", "Fumaça"),
     ("Smoke Dissolve", "Dissolução com fumaça"),
     ("Smoke Glow", "Brilho de fumaça"),
+    (
+        "Smoke rolls over one picture and clears on the other.",
+        "A fumaça cobre uma imagem e se abre na outra.",
+    ),
     ("Smoke Size", "Tamanho da fumaça"),
     ("Smooth", "Suave"),
     ("Smooth After", "Suavizar depois"),
+    (
+        "Smooth and thin automation data after recording or drawing",
+        "Suavizar e reduzir os dados de automação depois de gravar ou desenhar",
+    ),
     ("Smooth compression", "Compressão suave"),
     ("Smooth curves", "Curvas suaves"),
     ("Smooth Fade", "Fade suave"),
@@ -4823,11 +11539,35 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Smooth/Enhance", "Suavizar/Realçar"),
     ("Smoothing", "Suavização"),
     ("Smoothing Parameters", "Parâmetros de suavização"),
+    (
+        "Smoothing the rotation angle.",
+        "Suaviza o ângulo de rotação.",
+    ),
     ("Smoothing the scale in X.", "Suaviza a escala em X."),
     ("Smoothing the scale in Y.", "Suaviza a escala em Y."),
     ("Smoothing the shear.", "Suaviza a inclinação."),
+    (
+        "Smoothing the translation in X.",
+        "Suaviza o deslocamento em X.",
+    ),
+    (
+        "Smoothing the translation in Y.",
+        "Suaviza o deslocamento em Y.",
+    ),
     ("Smoothness", "Suavidade"),
     ("Smoothness:", "Suavidade:"),
+    (
+        "Smooths out a shaky 360° camera: its turns are analyzed, and the sphere turned back against what was not intended.",
+        "Suaviza uma câmera 360° tremida: as rotações dela são analisadas e a esfera é girada de volta contra o que não foi intencional.",
+    ),
+    (
+        "Smooths surfaces and keeps edges crisp.",
+        "Suaviza as superfícies e mantém os contornos nítidos.",
+    ),
+    (
+        "Smooths the bands of skies and gradients, with a little noise.",
+        "Suaviza as faixas de céus e degradês, com um pouco de ruído.",
+    ),
     ("SMPTE", "SMPTE"),
     ("SMPTE 30 (30 fps, Audio)", "SMPTE 30 (30 fps, Áudio)"),
     ("SMPTE bars (NTSC)", "Barras SMPTE (NTSC)"),
@@ -4835,11 +11575,47 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("SMPTE bars (PAL)", "Barras SMPTE (PAL)"),
     ("SMPTE Bars (PAL)", "Barras SMPTE (PAL)"),
     ("SMPTE Drop (29.97 fps)", "SMPTE Drop (29,97 fps)"),
+    (
+        "SMPTE Drop (29.97 fps), Small",
+        "SMPTE Drop (29,97 fps), pequeno",
+    ),
+    (
+        "SMPTE Drop (29.97 fps, Video)",
+        "SMPTE Drop (29,97 fps, Vídeo)",
+    ),
+    (
+        "SMPTE Drop Frame (29.97 fps, Video)",
+        "SMPTE com drop frame (29,97 fps, Vídeo)",
+    ),
     ("SMPTE EBU (25 fps)", "SMPTE EBU (25 fps)"),
     ("SMPTE EBU (25 fps, Video)", "SMPTE EBU (25 fps, Vídeo)"),
     ("SMPTE Film (24 fps)", "SMPTE Film (24 fps)"),
+    (
+        "SMPTE Film IVTC (23.976 fps)",
+        "SMPTE Film IVTC (23,976 fps)",
+    ),
+    (
+        "SMPTE Film Sync (24 fps)",
+        "Sincronização de filme SMPTE (24 fps)",
+    ),
+    (
+        "SMPTE Film Sync (24 fps, Film)",
+        "Sincronização de filme SMPTE (24 fps, Filme)",
+    ),
+    (
+        "SMPTE Film Sync IVTC (23.976 fps, Video)",
+        "Sincronização de filme SMPTE IVTC (23,976 fps, Vídeo)",
+    ),
     ("SMPTE Non-Drop (29.97 fps)", "SMPTE Non-Drop (29,97 fps)"),
+    (
+        "SMPTE Non-Drop (29.97 fps, Video)",
+        "SMPTE Non-Drop (29,97 fps, Vídeo)",
+    ),
     ("SMPTE Non-Drop 30 (30 fps)", "SMPTE Non-Drop 30 (30 fps)"),
+    (
+        "SMPTE Non-Drop Frame (29.97 fps, Video)",
+        "SMPTE sem drop frame (29,97 fps, Vídeo)",
+    ),
     ("Snap", "Estalo"),
     ("Snap Colors", "Cores de encaixe"),
     ("Snap Offset", "Deslocamento de encaixe"),
@@ -4854,10 +11630,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Snare Cleanup", "Limpar a caixa"),
     ("Snipper (cut)", "Snipper (cortar)"),
     ("Snow", "Neve"),
+    (
+        "Snow, as with poor reception.",
+        "Chuvisco, como com uma recepção ruim.",
+    ),
     ("Snowflake", "Floco de neve"),
     ("Soap Film", "Película de sabão"),
     ("Social Media", "Redes sociais"),
     ("Soft", "Suave"),
+    (
+        "Soft blobs grow and join.",
+        "Bolhas disformes e suaves crescem e se juntam.",
+    ),
     ("Soft Bloom", "Brilho suave"),
     ("Soft Blur", "Desfoque suave"),
     ("Soft clip", "Clip suave"),
@@ -4870,12 +11654,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Soft Focus", "Foco suave"),
     ("Soft Grain", "Granulado suave"),
     ("Soft knee", "Joelho suave"),
+    (
+        "Soft knee compressor/gate (-24 dB threshold)",
+        "Compressor/portão de joelho suave (limiar de -24 dB)",
+    ),
     ("Soft Lens", "Lente suave"),
     ("Soft Light", "Luz suave"),
     ("Soft Limiter", "Limitador suave"),
     ("Soft limiter", "Limitador suave"),
     ("Soft Moderate Contrast", "Contraste suave moderado"),
     ("Soft noise gate", "Portão de ruído suave"),
+    (
+        "Soft noise gate below -36 dB",
+        "Portão de ruído suave abaixo de -36 dB",
+    ),
     ("Soft Outlines", "Contornos suaves"),
     ("Soft Oval", "Oval suave"),
     ("Soft Skin", "Pele suave"),
@@ -4887,6 +11679,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Soft-Red Backdrop", "Fundo vermelho suave"),
     ("Soften", "Suavizar"),
     ("Soften edges", "Atenuar bordas"),
+    (
+        "Softens the highs (smooth) or brings them forward (enhance).",
+        "Suaviza os agudos (suavizar) ou os traz para a frente (realçar).",
+    ),
+    (
+        "Softer, finer contrast, with a vignette around the picture if wanted.",
+        "Contraste mais suave e refinado, com uma vinheta ao redor da imagem, se quiser.",
+    ),
     ("Softness", "Suavidade"),
     ("Solar Colors", "Cores solares"),
     ("Solarize", "Solarizar"),
@@ -4895,12 +11695,44 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Solid Squares", "Quadrados cheios"),
     ("Solid White Border", "Borda branca sólida"),
     ("Solo", "Solo"),
+    (
+        "Solo (Ctrl+click: this track alone; on a soloed one, none)",
+        "Solo (Ctrl+clique: só esta; numa em solo, nenhuma)",
+    ),
+    (
+        "Solo Track Group: overrides its muted tracks",
+        "Solo do grupo de trilhas: vale mais que o silêncio das trilhas dele",
+    ),
+    (
+        "Solo: mutes the busses and chains not soloed",
+        "Solo: silencia os barramentos e cadeias fora do solo",
+    ),
+    (
+        "Solo: mutes the busses not soloed",
+        "Solo: silencia os barramentos fora do solo",
+    ),
+    (
+        "Some CD players may not play a disc that does not start at track 1.",
+        "Alguns aparelhos de CD podem não tocar um disco que não começa na faixa 1.",
+    ),
+    (
+        "Some of these events are grouped with events left out, or are on tracks with effects, envelopes, motion or a compositing mode of their own, which will no longer apply to them. Create the nested timeline anyway?",
+        "Alguns destes eventos estão agrupados com eventos que ficam de fora, ou estão em trilhas com efeitos, envelopes, movimento ou modo de composição próprios, que deixarão de valer para eles. Criar a linha do tempo aninhada mesmo assim?",
+    ),
     ("Sonar", "Sonar"),
+    (
+        "Song Position Pointer generation:",
+        "Envio do Song Position Pointer:",
+    ),
     ("Sort by", "Ordenar por"),
     ("Sort by file name", "Ordenar pelo nome do arquivo"),
     ("Sort by format", "Ordenar por formato"),
     ("Sort by name", "Ordenar por nome"),
     ("Sort Dissolve", "Dissolução ordenada"),
+    (
+        "Sort Trimmer History",
+        "Ordenar histórico da Unidade de corte",
+    ),
     ("Sound", "Som"),
     ("Sound files", "Arquivos de som"),
     ("Soupe Du Jour", "Sopa do dia"),
@@ -4925,7 +11757,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Sparse Dots", "Pontos espaçados"),
     ("Specify a Black Point", "Especificar um ponto preto"),
     ("Specify a White Point", "Especificar um ponto branco"),
+    (
+        "Specify the controls you want to appear in all audio track headers.",
+        "Escolha os controles que devem aparecer em todos os cabeçalhos de trilhas de áudio.",
+    ),
+    (
+        "Specify the controls you want to appear in all video track headers.",
+        "Escolha os controles que devem aparecer em todos os cabeçalhos de trilhas de vídeo.",
+    ),
     ("Specks", "Pontinhos"),
+    (
+        "Specks of dust, the light flickering, hairs, the picture shaking or scratches.",
+        "Partículas de poeira, a luz cintilando, fios de cabelo, a imagem tremendo ou arranhões.",
+    ),
     ("Specular light", "Luz especular"),
     ("Speech to Text", "Fala para texto"),
     ("Speed", "Velocidade"),
@@ -4940,9 +11784,57 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Spin Away", "Girar para longe"),
     ("Spin Whip", "Chicote giratório"),
     ("Spinning", "Girando"),
+    (
+        "Spins one picture into the other.",
+        "Gira uma imagem até virar a outra.",
+    ),
     ("Spiral", "Espiral"),
     ("Spiral in", "Espiral para dentro"),
+    (
+        "Spiral In, Down, Counter Clockwise",
+        "Espiral para dentro, embaixo, sentido anti-horário",
+    ),
+    (
+        "Spiral In, Left, Clockwise",
+        "Espiral para dentro, esquerda, sentido horário",
+    ),
+    (
+        "Spiral In, Right, Clockwise",
+        "Espiral para dentro, direita, sentido horário",
+    ),
+    (
+        "Spiral In, Up, Counter Clockwise",
+        "Espiral para dentro, em cima, sentido anti-horário",
+    ),
+    (
+        "Spiral In, Yellow Border",
+        "Espiral para dentro, borda amarela",
+    ),
+    (
+        "Spiral in: the next picture circles in over the first. Spiral out: the first circles away.",
+        "Espiral para dentro: a próxima imagem entra girando por cima da primeira. Espiral para fora: a primeira sai girando.",
+    ),
     ("Spiral out", "Espiral para fora"),
+    (
+        "Spiral Out Down, Counter Clockwise",
+        "Espiral para fora, embaixo, sentido anti-horário",
+    ),
+    (
+        "Spiral Out, Left, Clockwise",
+        "Espiral para fora, esquerda, sentido horário",
+    ),
+    (
+        "Spiral Out, Red Border",
+        "Espiral para fora, borda vermelha",
+    ),
+    (
+        "Spiral Out, Right, Clockwise",
+        "Espiral para fora, direita, sentido horário",
+    ),
+    (
+        "Spiral Out, Up, Counter Clockwise",
+        "Espiral para fora, em cima, sentido anti-horário",
+    ),
     ("Spiral Wipe", "Cortina em espiral"),
     ("Spirit", "Espírito"),
     ("Split", "Dividir"),
@@ -4969,8 +11861,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Square Aspect", "Proporção quadrada"),
     ("Square HD 1080-30p", "HD quadrado 1080-30p"),
     ("Square size:", "Tamanho dos quadrados:"),
+    (
+        "Square, Center, White Border",
+        "Quadrado, centro, borda branca",
+    ),
     ("Square, In, Center", "Quadrado, para dentro, centro"),
+    (
+        "Square, Out, Black Border",
+        "Quadrado, para fora, borda preta",
+    ),
+    (
+        "Square, Top Left, Border",
+        "Quadrado, superior esquerdo, borda",
+    ),
     ("Squares", "Quadrados"),
+    (
+        "Squares of the next picture fly in over the first one.",
+        "Quadrados da próxima imagem entram voando sobre a primeira.",
+    ),
     ("Squares Wire", "Quadrados em varredura"),
     ("Squash", "Espremer"),
     ("Squeeze", "Comprimir"),
@@ -4978,6 +11886,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Squeeze Bottom", "Comprimir embaixo"),
     ("Squeeze Down", "Comprimir para baixo"),
     ("Squeeze In, Down", "Comprimir para dentro, para baixo"),
+    (
+        "Squeeze In, Down, Blue Border",
+        "Comprimir para dentro, para baixo, borda azul",
+    ),
+    (
+        "Squeeze In, Left-Right",
+        "Comprimir para dentro, da esquerda para a direita",
+    ),
+    (
+        "Squeeze In, Left-Right, Green Border",
+        "Comprimir para dentro, da esquerda para a direita, borda verde",
+    ),
+    (
+        "Squeeze In, Right-Left",
+        "Comprimir para dentro, da direita para a esquerda",
+    ),
     ("Squeeze In, Up", "Comprimir para dentro, para cima"),
     ("Squeeze Left", "Comprimir à esquerda"),
     ("Squeeze Left-Right", "Comprimir da esquerda para a direita"),
@@ -4991,6 +11915,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stabilization amount", "Quantidade de estabilização"),
     ("Stabilization options", "Suavização"),
     ("Stabilize", "Estabilizar"),
+    (
+        "Stabilize holds the tracked points still; a match move lays their motion on the picture; a corner pin maps the points' quad to where they are now.",
+        "Estabilizar guarda os pontos rastreados onde estão; um movimento aplicado põe o movimento deles no quadro; um corner pin leva o quadrilátero dos pontos a onde eles estão agora.",
+    ),
     ("Stabilizes video motion", "Estabiliza o movimento do vídeo"),
     ("Stadium", "Estádio"),
     ("Stage", "Palco"),
@@ -4999,8 +11927,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stagger", "Escalonamento"),
     ("Staggered", "Alternados em fileiras"),
     ("Stains", "Manchas de uso"),
+    (
+        "Stains, scratches and specks of something worn.",
+        "Manchas, riscos e pontinhos de algo gasto.",
+    ),
     ("Staircase", "Escada"),
     ("Standard (13 elements)", "Padrão (13 elementos)"),
+    (
+        "Standard definition media a few percent off the frame's shape fill it instead of leaving thin bars (DV beside HD, 486 lines in 480).",
+        "Mídias de definição padrão com forma poucos por cento diferente da do quadro o preenchem em vez de deixar faixas finas (DV ao lado de HD, 486 linhas em 480).",
+    ),
     ("Standard Deviation: {}", "Desvio padrão: {}"),
     ("Standard Lens", "Lente padrão"),
     ("Standard Noise", "Ruído padrão"),
@@ -5011,17 +11947,49 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Star Shape Wipe", "Cortina em forma de estrela"),
     ("Star Size", "Tamanho das estrelas"),
     ("Star Wipe", "Varredura em estrela"),
+    (
+        "Star-shaped streaks from the picture's highlights.",
+        "Raios em forma de estrela saindo dos realces da imagem.",
+    ),
     ("Starburst", "Estrela de luz"),
     ("Starry Sky", "Céu estrelado"),
     ("Stars", "Estrelas"),
+    (
+        "Stars flare on the bright points while the pictures change.",
+        "Estrelas brilham nos pontos claros enquanto as imagens mudam.",
+    ),
     ("Stars on the bright points.", "Estrelas nos pontos claros."),
+    (
+        "Stars that twinkle, and the milky way.",
+        "Estrelas que cintilam, e a Via Láctea.",
+    ),
+    (
+        "Stars whose points run through the rainbow.",
+        "Estrelas cujas pontas percorrem o arco-íris.",
+    ),
+    (
+        "Stars, rainbow points and a halo together, as bright light on a lens.",
+        "Estrelas, pontas em arco-íris e um halo juntos, como luz forte numa lente.",
+    ),
     ("Start", "Início"),
+    (
+        "Start all new projects with these settings",
+        "Iniciar todos os novos projetos com estas configurações",
+    ),
     ("Start Capture", "Iniciar captura"),
     ("Start Preview", "Iniciar visualização"),
     ("Start Recording", "Iniciar gravação"),
     ("Start Screen Capture", "Iniciar captura de tela"),
+    (
+        "Start {}   Length {}   Media from {}",
+        "Início {}   Duração {}   Mídia a partir de {}",
+    ),
     ("Starting the graphics card…", "Iniciando a placa de vídeo…"),
     ("Starts the analysis.", "Inicia a análise."),
+    (
+        "Starts the motion analysis.",
+        "Inicia a análise de movimento.",
+    ),
     ("Starts the stabilization.", "Inicia a estabilização."),
     ("starts with", "começa com"),
     ("Static", "Chuvisco"),
@@ -5038,6 +12006,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stencil", "Estêncil"),
     ("Step Softness", "Suavidade dos degraus"),
     ("Step {} ({}): {}", "Passo {} ({}): {}"),
+    (
+        "Step {}: unknown tool \"{}\".",
+        "Passo {}: ferramenta desconhecida \"{}\".",
+    ),
     ("Steps", "Passos"),
     ("Steps Of", "Degraus de"),
     ("Stereo", "Estéreo"),
@@ -5055,6 +12027,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stereoscopy", "Estereoscopia"),
     ("Still Texture", "Textura parada"),
     ("Still {}", "Imagem {}"),
+    (
+        "Stitches the two fish-eye circles of a 360° camera into one equirectangular picture.",
+        "Junta os dois círculos de olho de peixe de uma câmera 360° numa só imagem equirretangular.",
+    ),
     ("Stone", "Pedra"),
     ("Stones", "Pedras"),
     ("Stop", "Parar"),
@@ -5082,6 +12058,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stretch", "Esticar"),
     ("Stretch range", "Intervalo de expansão"),
     ("Stretch to fill frame", "Esticar para preencher o quadro"),
+    (
+        "Stretch video to fill output frame size (do not letterbox)",
+        "Esticar o vídeo para preencher o quadro de saída (sem barras pretas)",
+    ),
+    (
+        "Stretches each channel over the frame's whole range, then holds red and green under blue: warm colors go gray.",
+        "Estica cada canal pela faixa toda do quadro e depois limita o vermelho e o verde ao azul: as cores quentes ficam cinza.",
+    ),
     ("Strict", "Rigoroso"),
     ("Strike", "Queda de raio"),
     ("Strikes a Second", "Raios por segundo"),
@@ -5090,11 +12074,27 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stripe", "Listra"),
     ("Stripe Size", "Tamanho das listras"),
     ("Stripes", "Listras"),
+    (
+        "Stripes that follow the picture's light.",
+        "Listras que seguem a luz da imagem.",
+    ),
     ("Strips", "Tiras"),
+    (
+        "Strips at different depths slide past as the picture changes.",
+        "Tiras em profundidades diferentes passam enquanto a imagem muda.",
+    ),
+    (
+        "Strips of the picture slide away (or turn over) one by one.",
+        "Tiras da imagem deslizam (ou viram) uma a uma.",
+    ),
     ("Strobe", "Estroboscópio"),
     ("Stroke Angle", "Ângulo do traço"),
     ("Stroke Length", "Comprimento da pincelada"),
     ("Stroke Size", "Tamanho do traço"),
+    (
+        "Strokes of paint that follow the picture's shapes.",
+        "Pinceladas que seguem as formas da imagem.",
+    ),
     ("Strokes of thick paint.", "Pinceladas de tinta grossa."),
     ("Strong", "Forte"),
     ("Strong beats only", "Só as batidas fortes"),
@@ -5108,11 +12108,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stucco", "Reboco"),
     ("Studio Reverb", "Reverb de estúdio"),
     ("Studio RGB (16 to 235)", "RGB de estúdio (16 a 235)"),
+    (
+        "Studio RGB to Computer RGB",
+        "RGB de estúdio para RGB de computador",
+    ),
     ("Stutter / Original", "Gaguejo / original"),
     ("Style", "Estilo"),
     ("Styles", "Estilos"),
     ("Stylize", "Estilizar"),
     ("Sub Bass", "Subgraves"),
+    (
+        "Subclip {} added to Project Media.",
+        "Subclipe {} adicionado à Mídia do projeto.",
+    ),
     ("Subtitles", "Legendas"),
     ("Subtle", "Sutil"),
     ("Subtle Ambience", "Ambiente sutil"),
@@ -5123,6 +12131,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Subtractive Dissolve", "Dissolução subtrativa"),
     ("Subtractive dissolve", "Dissolução subtrativa"),
     ("Successful", "Concluído"),
+    (
+        "Sum of Absolute Differences",
+        "Soma das diferenças absolutas",
+    ),
     ("Summary", "Resumo"),
     ("Sun", "Sol"),
     ("Sun on Water", "Sol na água"),
@@ -5146,23 +12158,47 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Surround Pan", "Pan surround"),
     ("Surround Pan Keyframes", "Quadros-chave de pan surround"),
     ("Surround Panner", "Panner surround"),
+    (
+        "Surround Panner (double-click: open; Ctrl+drag: fine)",
+        "Panner surround (clique duplo: abre; Ctrl+arrastar: fino)",
+    ),
+    (
+        "Surround panning is for 5.1 projects (File › Properties › Audio)",
+        "O pan surround é para projetos 5.1 (Arquivo › Propriedades › Áudio)",
+    ),
     ("Swap", "Trocar"),
     ("Swap colors", "Alternar cores"),
     ("Swap Down", "Trocar para baixo"),
     ("Swap Down, Black Border", "Trocar para baixo, borda preta"),
     ("Swap Green & Blue", "Trocar verde e azul"),
     ("Swap Left", "Trocar para a esquerda"),
+    (
+        "Swap Left, White Border",
+        "Trocar para a esquerda, borda branca",
+    ),
     ("Swap Media", "Trocar mídia"),
     ("Swap Places", "Trocar de lugar"),
     ("Swap Red & Blue", "Trocar vermelho e azul"),
     ("Swap Red and Blue", "Trocar vermelho e azul"),
     ("Swap Right", "Trocar para a direita"),
+    (
+        "Swap Right, Blue Border",
+        "Trocar para a direita, borda azul",
+    ),
     ("Swap Up", "Trocar para cima"),
     ("Swap Up, Yellow Border", "Trocar para cima, borda amarela"),
     ("Swap Video Files", "Trocar arquivos de vídeo"),
+    (
+        "Swap video files on render",
+        "Trocar os arquivos de vídeo ao renderizar",
+    ),
     ("Swaps the picture and the map.", "Troca a imagem e o mapa."),
     ("Sway", "Balanço lateral"),
     ("Sweep", "Varredura"),
+    (
+        "Sweeping notches of 4, 8 or 12 stages, with feedback.",
+        "Entalhes que varrem as frequências, de 4, 8 ou 12 estágios, com realimentação.",
+    ),
     ("Sweet Echo", "Eco doce"),
     ("Sweet Echo 1-8 Dot.", "Eco doce 1-8 pontuada"),
     ("Sweet Echo Tripl.", "Eco doce Tripl."),
@@ -5170,13 +12206,61 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Swing Open", "Abrir girando"),
     ("Swirl", "Redemoinho"),
     ("Swirls", "Redemoinhos"),
+    (
+        "Switch between two settings to compare them",
+        "Alterna entre dois ajustes para compará-los",
+    ),
     ("Switches", "Interruptores"),
+    (
+        "Switches the different user views.",
+        "Alterna entre as visões do usuário.",
+    ),
+    (
+        "Switches the mode between smoothing motion ('Static Camera' is disabled) and fixing motion ('Static Camera' is enabled).",
+        "Alterna entre suavizar o movimento ('Câmera estática' desligada) e fixar o movimento ('Câmera estática' ligada).",
+    ),
+    (
+        "Switches the sound on and off in a fast rhythm.",
+        "Liga e desliga o som num ritmo rápido.",
+    ),
     ("Sync", "Sincronização"),
     ("Sync channel gains", "Sincronizar os ganhos dos canais"),
     ("Sync Cursor", "Sincronizar cursor"),
+    (
+        "Sync Date/Timestamp to Align Events",
+        "Sincronizar data/marca temporal para alinhar eventos",
+    ),
     ("Sync Link", "Vínculo de sincronia"),
+    (
+        "Sync Media Timecode to Align Events",
+        "Sincronizar código de tempo de mídia para alinhar eventos",
+    ),
+    (
+        "Sync Mixed Audio to Align Events",
+        "Sincronizar áudio mixado para alinhar eventos",
+    ),
+    (
+        "Sync Offset (frames)",
+        "Deslocamento de sincronia (quadros)",
+    ),
+    (
+        "Sync Timeline Selection Time from Cursor",
+        "Sincronizar tempo da seleção da timeline a partir do cursor",
+    ),
+    (
+        "Sync Timeline Selection Time up to Cursor",
+        "Sincronizar tempo da seleção da timeline até o cursor",
+    ),
+    (
+        "Synchronization delay time (seconds):",
+        "Tempo para sincronizar (segundos):",
+    ),
     ("Synchronize", "Sincronizar"),
     ("Synchronizing audio…", "Sincronizando o áudio…"),
+    (
+        "Synth Arp 8th 16th BBD",
+        "Arpejo de synth colcheia/semicolcheia BBD",
+    ),
     ("Synth Arp 8th BBD", "Arpejo de synth colcheia BBD"),
     ("Synth Bass Compression", "Compressão de baixo synth"),
     ("Synth Pad Liquid", "Pad de synth líquido"),
@@ -5187,9 +12271,109 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Tagged Media", "Tags"),
     ("Tags", "Tags"),
     ("Take", "Tomada"),
+    (
+        "Take a color from the screen: click this, then anywhere (Esc cancels)",
+        "Pegar uma cor da tela: clique aqui e depois em qualquer lugar (Esc cancela)",
+    ),
     ("Take Chooser", "Escolher take"),
     ("Take Start", "Início da tomada"),
+    (
+        "Take the effects off the event once its new take has them",
+        "Tirar os efeitos do evento quando a nova take já os tiver",
+    ),
     ("Take {}", "Tomada {}"),
+    (
+        "Takes a light's cast away: the color that should be gray, or the light's temperature and tint.",
+        "Tira a cor de uma luz da imagem: a cor que deveria ser cinza, ou a temperatura e o matiz da luz.",
+    ),
+    (
+        "Takes clicks and crackle out and turns the steady hiss of old recordings down.",
+        "Tira cliques e estalos e abaixa o chiado constante de gravações antigas.",
+    ),
+    (
+        "Takes grain and noise out of surfaces, keeping edges and texture.",
+        "Tira o grão e o ruído das superfícies, mantendo contornos e textura.",
+    ),
+    (
+        "Takes noise away by comparing each frame with those around it.",
+        "Tira o ruído comparando cada quadro com os vizinhos.",
+    ),
+    (
+        "Takes specks away: each pixel the middle one of those around.",
+        "Tira pontinhos: cada pixel é o do meio entre os vizinhos.",
+    ),
+    (
+        "Takes the combing out of interlaced video, only where it moves.",
+        "Tira o serrilhado do vídeo entrelaçado, só onde há movimento.",
+    ),
+    (
+        "Takes the flicker out of light that changes from frame to frame.",
+        "Tira a cintilação da luz que muda de quadro a quadro.",
+    ),
+    (
+        "Takes the grade back off the picture.",
+        "Tira a graduação de volta do quadro.",
+    ),
+    (
+        "Takes the settings a properties file (.xml) keeps: the effect, the position, the background and the styles.",
+        "Usa as configurações que um arquivo de propriedades (.xml) guarda: o efeito, a posição, o fundo e os estilos.",
+    ),
+    (
+        "Takes the source image from a part of the screen.",
+        "Pega a imagem de origem de uma parte da tela.",
+    ),
+    (
+        "Takes the source image from a picture file.",
+        "Pega a imagem de origem de um arquivo de imagem.",
+    ),
+    (
+        "Takes the source image from a picture on the clipboard.",
+        "Pega a imagem de origem de uma imagem na área de transferência.",
+    ),
+    (
+        "Takes the source image from the frame the Trimmer shows.",
+        "Pega a imagem de origem do quadro que a Unidade de corte mostra.",
+    ),
+    (
+        "Takes the source image from the frame the Video Preview shows.",
+        "Pega a imagem de origem do quadro que a Pré-visualização de vídeo mostra.",
+    ),
+    (
+        "Takes the target image from a part of the screen.",
+        "Pega a imagem de destino de uma parte da tela.",
+    ),
+    (
+        "Takes the target image from a picture file.",
+        "Pega a imagem de destino de um arquivo de imagem.",
+    ),
+    (
+        "Takes the target image from a picture on the clipboard.",
+        "Pega a imagem de destino de uma imagem na área de transferência.",
+    ),
+    (
+        "Takes the target image from the frame the Trimmer shows.",
+        "Pega a imagem de destino do quadro que a Unidade de corte mostra.",
+    ),
+    (
+        "Takes the target image from the picture at the cursor, as it is before this effect.",
+        "Pega a imagem de destino da imagem no cursor, como ela é antes deste efeito.",
+    ),
+    (
+        "Takes whose media is missing or cannot play on their track were removed.",
+        "Tomadas cuja mídia falta ou não pode tocar na sua trilha foram removidas.",
+    ),
+    (
+        "Talk with other BananaV users and share your work.",
+        "Converse com outros usuários do BananaV e compartilhe seus trabalhos.",
+    ),
+    (
+        "Talkback Drum Treatment",
+        "Tratamento de bateria (talkback)",
+    ),
+    (
+        "Tames the hiss of \"s\" sounds in a voice.",
+        "Doma o chiado dos sons de \"s\" numa voz.",
+    ),
     ("Tap 1", "Saída 1"),
     ("Tap 2", "Saída 2"),
     ("Tap 3", "Saída 3"),
@@ -5205,6 +12389,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Taper", "Afinar"),
     ("Tapped delay 1", "Delay com saídas 1"),
     ("Tapped delay 2", "Delay com saídas 2"),
+    (
+        "Tapped delay, stereo pan",
+        "Delay com saídas, panorâmica estéreo",
+    ),
     ("Target", "Destino"),
     ("Target Image", "Imagem de destino"),
     ("Teal", "Azul-petróleo"),
@@ -5212,6 +12400,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Teal & Orange", "Azul-petróleo e laranja"),
     ("Teal and Orange", "Azul-petróleo e laranja"),
     ("Teal Cradle", "Berço azul-petróleo"),
+    (
+        "Teenage Late-Night Radio by the Bed",
+        "Rádio de adolescente na cabeceira de madrugada",
+    ),
     ("Telephone", "Telefone"),
     ("Temperature", "Temperatura"),
     ("Temperature:", "Temperatura:"),
@@ -5225,7 +12417,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Temporal blend", "Mistura temporal"),
     ("Temporal Denoise", "Redução de ruído temporal"),
     ("Temporary files folder:", "Pasta de arquivos temporários:"),
+    (
+        "Ten bands an octave apart, from 28 Hz to 15 kHz.",
+        "Dez bandas a uma oitava uma da outra, de 28 Hz a 15 kHz.",
+    ),
     ("Tesla Coil", "Bobina de Tesla"),
+    (
+        "Test first, then burn CDs",
+        "Testar primeiro e depois gravar CDs",
+    ),
     ("Test only", "Só testar"),
     ("Test only (do not burn CDs)", "Só testar (não gravar CDs)"),
     ("Test Pattern", "Padrão de teste"),
@@ -5240,88 +12440,1876 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Text Color", "Cor do texto"),
     ("Text color", "Cor do texto"),
     ("Text files", "Arquivos de texto"),
+    (
+        "Text in the computer's fonts, with its color, an outline, a shadow and a background, placed and scaled in the frame.",
+        "Texto nas fontes do computador, com sua cor, contorno, sombra e fundo, posicionado e dimensionado no quadro.",
+    ),
     ("Text Media…", "Mídia de texto…"),
+    (
+        "Text over the picture: titles and captions.",
+        "Texto sobre a imagem: títulos e legendas.",
+    ),
     ("Text to Speech", "Texto para fala"),
     ("Texture", "Textura"),
+    (
+        "Texture and light from the picture's own brightness: light parts high, dark parts low.",
+        "Textura e luz tiradas do próprio brilho da imagem: partes claras altas, escuras baixas.",
+    ),
     ("Texture Boost", "Reforço de textura"),
+    (
+        "Textures from noise: clouds, lava, metal, wood, marble.",
+        "Texturas de ruído: nuvens, lava, metal, madeira, mármore.",
+    ),
+    (
+        "That event's media is not made by a generator plug-in.",
+        "A mídia desse evento não é feita por um plug-in gerador.",
+    ),
+    (
+        "That has no effects chain.",
+        "Isso não tem cadeia de efeitos.",
+    ),
+    (
+        "That media has nothing of the event's kind: it cannot be one of its takes.",
+        "Essa mídia não tem nada do tipo do evento: não pode ser um dos takes dele.",
+    ),
+    (
+        "That plug-in has no settings here.",
+        "Esse plug-in não tem configurações aqui.",
+    ),
     ("That value cannot go there.", "Esse valor não pode ir aí."),
+    (
+        "The alpha channel blurred: softer transparency and masks.",
+        "O canal alfa desfocado: transparência e máscaras mais suaves.",
+    ),
+    (
+        "The analysis is performed to determine the motion data.",
+        "A análise é realizada para determinar os dados de movimento.",
+    ),
+    (
+        "The angle of the line the control points lie on.",
+        "O ângulo da linha em que ficam os pontos de controle.",
+    ),
+    (
+        "The argument \"{}\" is missing.",
+        "Falta o argumento \"{}\".",
+    ),
+    (
+        "The argument \"{}\" is not of its type ({}).",
+        "O argumento \"{}\" não é do tipo dele ({}).",
+    ),
+    (
+        "The argument \"{}\" must be a number.",
+        "O argumento \"{}\" precisa ser um número.",
+    ),
+    (
+        "The argument \"{}\" must be a time in seconds, 0 or more.",
+        "O argumento \"{}\" precisa ser um tempo em segundos, 0 ou mais.",
+    ),
+    (
+        "The argument \"{}\" must be a whole number, 0 or more.",
+        "O argumento \"{}\" precisa ser um número inteiro, 0 ou mais.",
+    ),
+    (
+        "The argument \"{}\" must be an id or a list of ids.",
+        "O argumento \"{}\" precisa ser um id ou uma lista de ids.",
+    ),
+    (
+        "The argument \"{}\" must be one of: {}.",
+        "O argumento \"{}\" precisa ser um destes: {}.",
+    ),
+    (
+        "The argument \"{}\" must be text.",
+        "O argumento \"{}\" precisa ser texto.",
+    ),
+    (
+        "The argument \"{}\" must be true or false.",
+        "O argumento \"{}\" precisa ser true ou false.",
+    ),
+    (
+        "The arguments are a JSON object: {\"name\": value, …}",
+        "Os argumentos são um objeto JSON: {\"name\": valor, …}",
+    ),
+    (
+        "The arguments are not JSON: {}",
+        "Os argumentos não são JSON: {}",
+    ),
+    (
+        "The background color only behind the text, in a box with rounded corners.",
+        "A cor de fundo só atrás do texto, numa caixa de cantos arredondados.",
+    ),
     ("The bevel's color.", "A cor do chanfro."),
+    (
+        "The blinds' angle: 0 vertical blinds, 90 horizontal ones.",
+        "O ângulo das persianas: 0 persianas verticais, 90 horizontais.",
+    ),
+    (
+        "The blinds' orientation and the order they turn in.",
+        "A orientação das persianas e a ordem em que viram.",
+    ),
     ("The blue channel blurred.", "O canal azul desfocado."),
+    (
+        "The blur of a zoom, a turn or both, round a place you choose.",
+        "O desfoque de um zoom, de um giro ou dos dois, em volta de um lugar que você escolhe.",
+    ),
+    (
+        "The blur's direction, in degrees: 0 across, 90 up and down.",
+        "A direção do desfoque, em graus: 0 na horizontal, 90 na vertical.",
+    ),
     ("The border's color.", "A cor da borda."),
+    (
+        "The border's color; its alpha lets what is under it show.",
+        "A cor da borda; o alfa dela deixa aparecer o que está embaixo.",
+    ),
     ("The borders' color.", "A cor das bordas."),
     ("The bottom edge bent.", "A borda de baixo curvada."),
+    (
+        "The bottom edge squeezed (above 0) or spread.",
+        "A borda de baixo comprimida (acima de 0) ou esticada.",
+    ),
+    (
+        "The box of pixels matched about each point, as percents of the frame's height.",
+        "A caixa de pixels comparada em torno de cada ponto, em porcentos da altura do quadro.",
+    ),
+    (
+        "The bright end stretched up, the dark parts not lifted.",
+        "A ponta clara esticada para cima, sem levantar as partes escuras.",
+    ),
+    (
+        "The brightness of what the limits pick: above 1 brighter, below 1 darker.",
+        "O brilho do que os limites escolhem: acima de 1 mais claro, abaixo de 1 mais escuro.",
+    ),
+    (
+        "The bundle has a file outside its folder: {}",
+        "O pacote tem um arquivo fora da sua pasta: {}",
+    ),
+    (
+        "The bundle has no content.otio.",
+        "O pacote não tem content.otio.",
+    ),
+    (
+        "The busses whose sound goes to the rendered file, each in channels of its own, in this order:",
+        "Os barramentos cujo som vai para o arquivo renderizado, cada um em canais próprios, nesta ordem:",
+    ),
+    (
+        "The buttons in the event's corner open Pan/Crop, the effects chain and the extras (⋯).",
+        "Os botões no canto do evento abrem o Pan/Crop, a cadeia de efeitos e os extras (⋯).",
+    ),
+    (
+        "The camera swings past one picture onto the other, with blur.",
+        "A câmera balança de uma imagem para a outra, com desfoque.",
+    ),
+    (
+        "The camera whips away from one picture onto the other.",
+        "A câmera chicoteia de uma imagem para a outra.",
+    ),
+    (
+        "The CD could not be burned.",
+        "Não foi possível gravar o CD.",
+    ),
     ("The CD was burned.", "O CD foi gravado."),
+    (
+        "The changes not saved are lost.",
+        "As alterações não salvas se perdem.",
+    ),
+    (
+        "The changes were not saved: add --save to keep them.",
+        "As alterações não foram salvas: acrescente --save para mantê-las.",
+    ),
+    (
+        "The channel the bumps come from.",
+        "O canal de onde vem o relevo.",
+    ),
+    (
+        "The channel the levels change: all the colors (the brightness) or one.",
+        "O canal que os níveis mudam: todas as cores (o brilho) ou um só.",
+    ),
+    (
+        "The channels spread from Contrast center (to the right) or drawn toward it (to the left).",
+        "Os canais se afastam do centro do contraste (à direita) ou se aproximam dele (à esquerda).",
+    ),
+    (
+        "The clip keeps showing the same part of the media: it gets shorter when sped up and longer when slowed down. The audio follows, its pitch kept if Preserve pitch when stretched is on in its Properties.",
+        "O clipe continua mostrando o mesmo trecho da mídia: fica mais curto ao acelerar e mais longo ao desacelerar. O áudio acompanha, com o tom mantido se Manter o tom ao esticar estiver ligado nas Propriedades dele.",
+    ),
+    (
+        "The color added to the dark parts: its hue (the angle) and how much of it (the magnitude).",
+        "A cor adicionada às partes escuras: o matiz (o ângulo) e quanto dele (a magnitude).",
+    ),
+    (
+        "The color added to the light parts: its hue (the angle) and how much of it (the magnitude).",
+        "A cor adicionada às partes claras: o matiz (o ângulo) e quanto dele (a magnitude).",
+    ),
+    (
+        "The color added to the middle tones: its hue (the angle) and how much of it (the magnitude).",
+        "A cor adicionada aos tons médios: o matiz (o ângulo) e quanto dele (a magnitude).",
+    ),
+    (
+        "The color added to what the limits pick: its hue (the angle) and how much of it (the magnitude).",
+        "A cor somada ao que os limites escolhem: a matiz (o ângulo) e quanto dela (a magnitude).",
+    ),
+    (
+        "The Color Grading window's work: LUTs, color wheels, utilities and curves.",
+        "O trabalho da janela Matização de cores: LUTs, rodas de cor, utilitários e curvas.",
+    ),
     ("The color made transparent.", "A cor tornada transparente."),
+    (
+        "The color of the light inside the roll.",
+        "A cor da luz dentro do rolo.",
+    ),
+    (
+        "The color of the light on the loop.",
+        "A cor da luz no laço.",
+    ),
+    (
+        "The color of the light on the page.",
+        "A cor da luz na página.",
+    ),
+    (
+        "The color of the noise's high values.",
+        "A cor dos valores altos do ruído.",
+    ),
+    (
+        "The color of the noise's low values.",
+        "A cor dos valores baixos do ruído.",
+    ),
+    (
+        "The color range applies in full range pixel formats (File › Properties › Video).",
+        "A faixa de cores vale nos formatos de pixel de faixa cheia (Arquivo › Propriedades › Vídeo).",
+    ),
+    (
+        "The color space applies with ACES (File › Properties › Video).",
+        "O espaço de cor vale com o ACES (Arquivo › Propriedades › Vídeo).",
+    ),
+    (
+        "The color taken away, the brightness kept.",
+        "A cor retirada, mantendo o brilho.",
+    ),
+    (
+        "The color the picture's spread light takes: black leaves only the white flash.",
+        "A cor que a luz espalhada da imagem assume: preto deixa só o clarão branco.",
+    ),
+    (
+        "The color the pictures fade through halfway.",
+        "A cor pela qual as imagens passam no meio.",
+    ),
+    (
+        "The colors and the brightness turned around: a photo negative.",
+        "As cores e o brilho invertidos: um negativo de foto.",
+    ),
+    (
+        "The colors blurred, the brightness left sharp: smoother keys and masks.",
+        "As cores desfocadas, o brilho nítido: chaves e máscaras mais suaves.",
+    ),
+    (
+        "The colors in 16 (black) to 235 (white).",
+        "As cores de 16 (preto) a 235 (branco).",
+    ),
+    (
+        "The colors of film with only two strips: oranges and teals.",
+        "As cores de um filme de apenas duas tiras: laranjas e azuis-petróleo.",
+    ),
+    (
+        "The colors pull apart and come together on the other picture.",
+        "As cores se afastam e se juntam na outra imagem.",
+    ),
+    (
+        "The colors' range, or one channel's, remapped: input and output ends and a gamma.",
+        "A faixa das cores, ou de um canal, remapeada: as pontas de entrada e de saída e um gama.",
+    ),
+    (
+        "The colors' strength: 0 leaves greys, 1 the colors as they are.",
+        "A força das cores: 0 deixa tons de cinza, 1 deixa as cores como estão.",
+    ),
+    (
+        "The command {} cannot run now.",
+        "O comando {} não pode rodar agora.",
+    ),
     ("The copy stopped: {}", "A cópia parou: {}"),
     ("The Corner", "O canto"),
+    (
+        "The corners mark a place of the picture that is brought to the whole frame.",
+        "Os cantos marcam um lugar da imagem que é levado ao quadro inteiro.",
+    ),
+    (
+        "The credits scrolling evenly over the event, or shown a few lines at a time.",
+        "Os créditos rolando por igual ao longo do evento, ou mostrados algumas linhas por vez.",
+    ),
+    (
+        "The credits text file could not be read.",
+        "Não foi possível ler o arquivo de texto dos créditos.",
+    ),
+    (
+        "The credits text file could not be written.",
+        "Não foi possível gravar o arquivo de texto dos créditos.",
+    ),
+    (
+        "The curve's anchors, drawn on the preview in Edit Mode: animate it to change the shape over time.",
+        "As âncoras da curva, desenhadas na pré-visualização no modo de edição: anime-a para mudar a forma ao longo do tempo.",
+    ),
+    (
+        "The dancing light on a pool's floor.",
+        "A luz que dança no fundo de uma piscina.",
+    ),
+    (
+        "The dark corners of a lens, with a place and a color.",
+        "Os cantos escuros de uma lente, com um lugar e uma cor.",
+    ),
+    (
+        "The darkest colors set to black, against noise near black.",
+        "As cores mais escuras viram preto, contra o ruído perto do preto.",
+    ),
+    (
+        "The darkest luminance picked (0–255).",
+        "A luminância mais escura escolhida (0–255).",
+    ),
     ("The darkest value out.", "O valor mais escuro na saída."),
+    (
+        "The deep, rich colors of film dyed in three passes.",
+        "As cores profundas e ricas de um filme tingido em três passadas.",
+    ),
+    (
+        "The disc in the drive is not blank.",
+        "O disco na unidade não está virgem.",
+    ),
     ("The disc was closed.", "O disco foi fechado."),
     ("The disc was erased.", "O disco foi apagado."),
+    (
+        "The distance between lines, times the font's own (under 0 they go up).",
+        "A distância entre as linhas, vezes a da própria fonte (abaixo de 0 elas sobem).",
+    ),
+    (
+        "The dot turns the band on or off; the rest picks it.",
+        "O ponto liga ou desliga a banda; o resto a seleciona.",
+    ),
+    (
+        "The download page opened in your browser: install the new version from there.",
+        "A página de download abriu no navegador: instale a nova versão por lá.",
+    ),
+    (
+        "The drive is gone, or it cannot write discs.",
+        "A unidade não está mais disponível ou não grava discos.",
+    ),
+    (
+        "The DVD could not be burned.",
+        "Não foi possível gravar o DVD.",
+    ),
     ("The DVD was burned.", "O DVD foi gravado."),
+    (
+        "The Dynamic RAM Preview has no memory (Options › Preferences › Video).",
+        "A visualização dinâmica na RAM não tem memória (Opções › Preferências › Vídeo).",
+    ),
+    (
+        "The Dynamic RAM Preview holds {} of {} frames (Options › Preferences › Video: Dynamic RAM Preview max).",
+        "A visualização dinâmica na RAM guarda {} de {} quadros (Opções › Preferências › Vídeo: máximo da visualização dinâmica na RAM).",
+    ),
+    (
+        "The edge or corner that stays where it is when the crop changes.",
+        "A borda ou o canto que fica no lugar quando o recorte muda.",
+    ),
+    (
+        "The effect has no parameter \"{}\" (get_effect lists them).",
+        "O efeito não tem o parâmetro \"{}\" (get_effect os lista).",
+    ),
+    (
+        "The effect has no parameter \"{}\".",
+        "O efeito não tem o parâmetro \"{}\".",
+    ),
+    (
+        "The effect's center: 0, 0 is the lower left corner.",
+        "O centro do efeito: 0, 0 é o canto inferior esquerdo.",
+    ),
+    (
+        "The elements growing or shrinking away from the light.",
+        "Os elementos crescendo ou diminuindo conforme se afastam da luz.",
+    ),
+    (
+        "The ellipse's half height, a part of the frame's height.",
+        "A meia altura da elipse, uma parte da altura do quadro.",
+    ),
+    (
+        "The ellipse's half width, a part of the frame's width.",
+        "A meia largura da elipse, uma parte da largura do quadro.",
+    ),
+    (
+        "The end must come after the start.",
+        "O fim precisa vir depois do início.",
+    ),
+    (
+        "The envelopes' line width, grab area and points' size and shape. Off, envelopes look as by default.",
+        "A espessura da linha dos envelopes, a área de agarre e o tamanho e o formato dos pontos. Desligado, os envelopes ficam com a aparência padrão.",
+    ),
+    (
+        "The event has no audio effects yet: add them in its Audio Event FX window.",
+        "O evento ainda não tem efeitos de áudio: adicione-os na janela Audio Event FX dele.",
+    ),
+    (
+        "The event takes its track's until these are changed.",
+        "O evento usa os da trilha até que estes sejam mudados.",
+    ),
+    (
+        "The event's sound cannot be rendered.",
+        "Não é possível renderizar o som do evento.",
+    ),
+    (
+        "The events have no sound to read.",
+        "Os eventos não têm som para ler.",
+    ),
+    (
+        "The events placed show generated media another event shows too.",
+        "Os eventos colocados mostram uma mídia gerada que outro evento também mostra.",
+    ),
+    (
+        "The extras are still on the clip's right-click menu.",
+        "Os extras continuam no clique direito do clipe.",
+    ),
     ("The family's bold face.", "A versão em negrito da família."),
+    (
+        "The family's italic face.",
+        "A versão em itálico da família.",
+    ),
+    (
+        "The field of view is the extent of the observable world that is seen at any given moment.",
+        "O campo de visão abrange a extensão do mundo observável que é visto em qualquer momento.",
+    ),
+    (
+        "The file could not be read ({})",
+        "Não foi possível ler o arquivo ({})",
+    ),
+    (
+        "The file could not be read: {}",
+        "Não foi possível ler o arquivo: {}",
+    ),
+    (
+        "The file has no picture or sound",
+        "O arquivo não tem imagem nem som",
+    ),
     ("The file has no subtitles.", "O arquivo não tem legendas."),
+    (
+        "the file has no such stream",
+        "o arquivo não tem esse stream",
+    ),
+    (
+        "The file holds no credit roll properties.",
+        "O arquivo não tem propriedades de créditos.",
+    ),
     ("The file is damaged ({})", "O arquivo está danificado ({})"),
+    (
+        "The file is no VST 2 preset.",
+        "O arquivo não é um preset VST 2.",
+    ),
+    (
+        "The file is no VST 3 preset.",
+        "O arquivo não é um preset VST 3.",
+    ),
     ("the file to render to", "o arquivo para renderizar"),
+    (
+        "The film is overexposed for a moment, and the other picture is there.",
+        "O filme é superexposto por um instante, e a outra imagem já está lá.",
+    ),
+    (
+        "The film slips in the projector: frames roll past to the next picture.",
+        "O filme escorrega no projetor: quadros rolam até a próxima imagem.",
+    ),
     ("The film's tone.", "O tom do filme."),
     ("The filter package's name", "O nome do pacote de filtros"),
     ("The First", "Da primeira"),
+    (
+        "The first picture flows into the second: the points they share are found, and the frames between morph one into the other.",
+        "A primeira imagem flui para a segunda: os pontos em comum são encontrados e os quadros intermediários transformam uma na outra.",
+    ),
+    (
+        "The first picture is pushed out of the frame; else the next one slides in over it.",
+        "A primeira imagem é empurrada para fora do quadro; senão a próxima desliza por cima dela.",
+    ),
+    (
+        "The first picture is squeezed into what is left of the frame; else the next one comes in over it.",
+        "A primeira imagem é comprimida no que sobra do quadro; senão a próxima entra por cima dela.",
+    ),
+    (
+        "The first picture peels back as a page, revealing the next one.",
+        "A primeira imagem se descola como uma página, revelando a próxima.",
+    ),
+    (
+        "The first picture rolls up as a page, revealing the next one.",
+        "A primeira imagem se enrola como uma página, revelando a próxima.",
+    ),
     ("The first tiles' color.", "A cor dos primeiros ladrilhos."),
+    (
+        "The flash of a gun: its core, flame, jets and smoke.",
+        "O clarão de uma arma: núcleo, chama, jatos e fumaça.",
+    ),
+    (
+        "The font's own spacing between pairs of letters, as in AV or To.",
+        "O espaçamento próprio da fonte entre pares de letras, como em AV ou To.",
+    ),
+    (
+        "The font's size in points (a point is a 200th of the frame's height).",
+        "O tamanho da fonte em pontos (um ponto é 1/200 da altura do quadro).",
+    ),
+    (
+        "The font's size in points, for a frame 480 lines tall (the same part of other frames).",
+        "O tamanho da fonte em pontos, para um quadro de 480 linhas de altura (a mesma parte de outros quadros).",
+    ),
+    (
+        "The frame could not be drawn.",
+        "Não foi possível desenhar o quadro.",
+    ),
+    (
+        "The frame's color behind the credits (transparent: what is below shows).",
+        "A cor do quadro atrás dos créditos (transparente: o que está abaixo aparece).",
+    ),
+    (
+        "The frame's color behind the text (transparent: what is below shows).",
+        "A cor do quadro atrás do texto (transparente: aparece o que está embaixo).",
+    ),
+    (
+        "The frame's color; its alpha how opaque it is.",
+        "A cor do quadro; o alfa dela diz o quanto é opaca.",
+    ),
     ("The glow's color.", "A cor do brilho."),
+    (
+        "The gradient blurred, the transition smoother overall.",
+        "O gradiente desfocado, a transição mais suave no todo.",
+    ),
+    (
+        "The gradient image kept in its shape, as big as covers the frame (its edges may be cut off); cleared, stretched to the frame.",
+        "A imagem de gradiente mantida na sua proporção, grande o bastante para cobrir o quadro (as bordas podem ser cortadas); desmarcado, esticada até o quadro.",
+    ),
+    (
+        "The gradient image turned left to right.",
+        "A imagem de gradiente virada da esquerda para a direita.",
+    ),
+    (
+        "The gradient image turned top to bottom.",
+        "A imagem de gradiente virada de cima para baixo.",
+    ),
+    (
+        "The gradient's center: 0, 0 is the lower left corner.",
+        "O centro do gradiente: 0, 0 é o canto inferior esquerdo.",
+    ),
+    (
+        "The gradient's colors blended with the picture, or added to it.",
+        "As cores do gradiente mescladas à imagem, ou somadas a ela.",
+    ),
+    (
+        "The gradient's darkest point made black and its lightest white, so the transition begins and ends with it.",
+        "O ponto mais escuro do gradiente vira preto e o mais claro, branco, para a transição começar e terminar com ele.",
+    ),
+    (
+        "The gradient's left half mirrored on the right.",
+        "A metade esquerda do gradiente refletida à direita.",
+    ),
     ("The gradient's shape.", "A forma do gradiente."),
+    (
+        "The gradient's top half mirrored at the bottom.",
+        "A metade de cima do gradiente refletida embaixo.",
+    ),
+    (
+        "The gradient: the image Search… picked, or one of BananaV's shapes.",
+        "O gradiente: a imagem escolhida em Procurar… ou uma das formas do BananaV.",
+    ),
+    (
+        "The graphics card failed ({}); the processor composites video.",
+        "A placa de vídeo falhou ({}); o processador compõe o vídeo.",
+    ),
     ("The green channel blurred.", "O canal verde desfocado."),
+    (
+        "The grid moved across: 1 is the frame's width.",
+        "A grade movida na horizontal: 1 é a largura do quadro.",
+    ),
+    (
+        "The grid moved down: 1 is the frame's height.",
+        "A grade movida para baixo: 1 é a altura do quadro.",
+    ),
+    (
+        "The grid's points, dragged on the preview.",
+        "Os pontos da grade, arrastados na prévia.",
+    ),
+    (
+        "The height follows the width.",
+        "A altura acompanha a largura.",
+    ),
+    (
+        "The highest luminance kept, in IRE.",
+        "A maior luminância mantida, em IRE.",
+    ),
+    (
+        "The highest luminance plus chrominance kept, in IRE.",
+        "A maior luminância mais a crominância mantida, em IRE.",
+    ),
     ("The highlights held down.", "As luzes altas seguradas."),
+    (
+        "The hue in the middle of the range, in degrees around the vectorscope.",
+        "A matiz no meio da faixa, em graus ao redor do vetorscópio.",
+    ),
+    (
+        "The hue of the light's color, which Tint brings in.",
+        "A matiz da cor da luz, que Tonalidade traz.",
+    ),
+    (
+        "The index {} is past the tracks (the project has {}).",
+        "O índice {} passa das trilhas (o projeto tem {}).",
+    ),
+    (
+        "The input value that becomes Output end: lighter ones go there too.",
+        "O valor de entrada que vira o Fim da saída: os mais claros também vão para lá.",
+    ),
+    (
+        "The input value that becomes Output start: darker ones go there too.",
+        "O valor de entrada que vira o Início da saída: os mais escuros também vão para lá.",
+    ),
     ("The iris turned, in degrees.", "A íris girada, em graus."),
     ("The iris's shape.", "A forma da íris."),
+    (
+        "The iris's sides: below 3 it is round.",
+        "Os lados da íris: abaixo de 3 ela é redonda.",
+    ),
+    (
+        "The last run ended on a fault. Copy the report and tell it to the maker — it says exactly what failed.",
+        "A última execução terminou com uma falha. Copie o relatório e conte ao criador — ele diz exatamente o que falhou.",
+    ),
+    (
+        "The last start of BananaV ended early on {}; it now draws through {}. Crash.log in the logs folder says what happened.",
+        "A última abertura do BananaV terminou antes da hora no {}; agora ele desenha pelo {}. O Crash.log na pasta de logs diz o que houve.",
+    ),
+    (
+        "The least saturation picked (162: pure red's).",
+        "A menor saturação escolhida (162: a do vermelho puro).",
+    ),
+    (
+        "The left and right eyes' views apart, in stereoscopic 3D projects (coming to BananaV).",
+        "O afastamento entre as imagens do olho esquerdo e do direito, em projetos 3D estereoscópicos (em breve no BananaV).",
+    ),
     ("The left edge bent.", "A borda esquerda curvada."),
+    (
+        "The left edge squeezed (above 0) or spread.",
+        "A borda esquerda comprimida (acima de 0) ou esticada.",
+    ),
+    (
+        "The left half of the wipe mirrored onto the right.",
+        "A metade esquerda da transição espelhada na direita.",
+    ),
+    (
+        "The left sides against the left margin, in the middle of their half or against the center.",
+        "Os lados esquerdos contra a margem esquerda, no meio da sua metade ou contra o centro.",
+    ),
+    (
+        "The length of every other line.",
+        "O comprimento de uma linha sim, outra não.",
+    ),
+    (
+        "The lens whose reflections the flare shows.",
+        "A lente cujos reflexos o efeito mostra.",
+    ),
     ("The letters' color.", "A cor das letras."),
+    (
+        "The light as a map of colors: heat, night vision, ice.",
+        "A luz como um mapa de cores: calor, visão noturna, gelo.",
+    ),
+    (
+        "The light below which the shadows' work fades out, as percents.",
+        "A luz abaixo da qual o trabalho das sombras se apaga, em porcentos.",
+    ),
+    (
+        "The light over which the highlights' work fades in, as percents.",
+        "A luz acima da qual o trabalho dos realces entra, em porcentos.",
+    ),
+    (
+        "The light that takes the middle of the colors.",
+        "A luz que recebe o meio das cores.",
+    ),
+    (
+        "The light's color temperature, in kelvin.",
+        "A temperatura de cor da luz, em kelvin.",
+    ),
+    (
+        "The light's color, which Tint gives the flare.",
+        "A cor da luz, que a Tonalidade dá ao reflexo.",
+    ),
+    (
+        "The light's tint, toward green or magenta.",
+        "O matiz da luz, para o verde ou para o magenta.",
+    ),
+    (
+        "The light: from one direction, a spot, or all around it.",
+        "A luz: de uma direção, um holofote, ou em toda a volta.",
+    ),
+    (
+        "The lightest luminance picked (0–255).",
+        "A luminância mais clara escolhida (0–255).",
+    ),
     ("The lightest value out.", "O valor mais claro na saída."),
+    (
+        "The lightness times this: below 1 darker, above 1 lighter.",
+        "A luminosidade vezes este valor: abaixo de 1 mais escura, acima de 1 mais clara.",
+    ),
+    (
+        "The lightness turned around, the colors kept: a negative.",
+        "A luminosidade invertida, mantendo as cores: um negativo.",
+    ),
+    (
+        "The lines against the left margin, in the middle or against the right margin.",
+        "As linhas junto à margem esquerda, no meio ou junto à margem direita.",
+    ),
+    (
+        "The location and zoom of the cut out.",
+        "Localização e zoom do recorte.",
+    ),
+    (
+        "The logs are text files in {}.",
+        "Os registros são arquivos de texto em {}.",
+    ),
+    (
+        "The longest the blur gets, in thousandths of the frame's width.",
+        "O maior comprimento que o desfoque atinge, em milésimos da largura do quadro.",
+    ),
+    (
+        "The look applies with a view transform, in 32-bit floating point (full range) compositing in linear light.",
+        "A transformação de aparência só se aplica com uma transformação de exibição, em ponto flutuante 32 bits (faixa completa) compondo em luz linear.",
+    ),
+    (
+        "The look of old film: grain, a tone, dust, hairs and scratches.",
+        "A aparência de filme antigo: grão, um tom, poeira, fios e riscos.",
+    ),
+    (
+        "The look-up table's file (.cube).",
+        "O arquivo da tabela de cores (.cube).",
+    ),
+    (
+        "The look: a film's, a genre's or a style's; none leaves the picture as it is.",
+        "O look: o de um filme, de um gênero ou de um estilo; com nenhum, a imagem fica como está.",
+    ),
+    (
+        "The lower and upper thresholds of the shadows, midtones and highlights",
+        "Os limiares inferior e superior das sombras, tons médios e realces",
+    ),
+    (
+        "The lowest luminance kept, in IRE.",
+        "A menor luminância mantida, em IRE.",
+    ),
+    (
+        "The lowest luminance less chrominance kept, in IRE.",
+        "A menor luminância menos a crominância mantida, em IRE.",
+    ),
+    (
+        "The Main Timeline storyboard shows an older state of the timeline: refresh it first.",
+        "O roteiro da linha do tempo principal mostra um estado antigo da linha do tempo: atualize-o primeiro.",
+    ),
+    (
+        "The map's channel that moves pixels across: 128 leaves them, brighter brings them from the right, darker from the left.",
+        "O canal do mapa que move os pixels na horizontal: 128 os deixa, mais claro os traz da direita, mais escuro da esquerda.",
+    ),
+    (
+        "The map's channel that moves pixels up or down: 128 leaves them, brighter brings them from below, darker from above.",
+        "O canal do mapa que move os pixels na vertical: 128 os deixa, mais claro os traz de baixo, mais escuro de cima.",
+    ),
+    (
+        "The map's channel the heights come from: Intensity averages red, green and blue.",
+        "O canal do mapa de onde vêm as alturas: Intensity faz a média do vermelho, verde e azul.",
+    ),
+    (
+        "The mask alone: white where the picture stays.",
+        "Só a máscara: branca onde a imagem fica.",
+    ),
+    (
+        "The mask is off: there is nothing to track.",
+        "A máscara está desligada: não há o que rastrear.",
+    ),
+    (
+        "The mask turned, in degrees.",
+        "A máscara girada, em graus.",
+    ),
     ("The mask was tracked.", "A máscara foi rastreada."),
+    (
+        "The mask's height, a part of the frame's.",
+        "A altura da máscara, uma parte da do quadro.",
+    ),
+    (
+        "The mask's middle on the frame.",
+        "O meio da máscara no quadro.",
+    ),
     ("The mask's middle.", "O centro da máscara."),
     ("The mask's shape.", "O formato da máscara."),
+    (
+        "The mask's shape: an oval, a rectangle, a diamond, or a curve drawn on the preview.",
+        "A forma da máscara: um oval, um retângulo, um losango ou uma curva desenhada na pré-visualização.",
+    ),
+    (
+        "The mask's value for the highest values.",
+        "O valor da máscara para os valores mais altos.",
+    ),
+    (
+        "The mask's value for the lowest values.",
+        "O valor da máscara para os valores mais baixos.",
+    ),
+    (
+        "The mask's width, a part of the frame's.",
+        "A largura da máscara, uma parte da do quadro.",
+    ),
+    (
+        "The maximum intensity to increase toward the periphery.",
+        "É a intensidade máxima de aumento em relação ao contorno exterior.",
+    ),
+    (
+        "The MCP configuration was copied.",
+        "A configuração MCP foi copiada.",
+    ),
+    (
+        "The media has no sound to find a tempo in.",
+        "A mídia não tem som para procurar um andamento.",
+    ),
+    (
+        "The media has no sound to find beats in.",
+        "A mídia não tem som para procurar batidas.",
+    ),
+    (
+        "the media has no stream for these tracks",
+        "a mídia não tem stream para essas trilhas",
+    ),
+    (
+        "the media has no such stream",
+        "a mídia não tem esse stream",
+    ),
     ("The Middle", "O meio"),
+    (
+        "The middle covered with the color and the outside clear.",
+        "O meio coberto pela cor e o lado de fora limpo.",
+    ),
+    (
+        "The most chrominance kept, peak to peak in IRE.",
+        "A maior crominância mantida, de pico a pico, em IRE.",
+    ),
+    (
+        "The most saturation picked (162: pure red's).",
+        "A maior saturação escolhida (162: a do vermelho puro).",
+    ),
+    (
+        "The nested projects were read again.",
+        "Os projetos aninhados foram lidos de novo.",
+    ),
+    (
+        "The next picture appears through the first one.",
+        "A próxima imagem aparece através da primeira.",
+    ),
+    (
+        "The next picture comes in and pushes the first one out of the frame, or slides over it.",
+        "A próxima imagem entra e empurra a primeira para fora do quadro, ou desliza sobre ela.",
+    ),
+    (
+        "The next picture comes in over the first one as a book page, looping.",
+        "A próxima imagem entra sobre a primeira como a página de um livro, em laço.",
+    ),
+    (
+        "The next picture comes in squeezed and stretches out as the first one is squeezed away.",
+        "A próxima imagem entra comprimida e se estica enquanto a primeira é comprimida para fora.",
+    ),
+    (
+        "The next picture drapes down over the first one, fold after fold.",
+        "A próxima imagem desce sobre a primeira, dobra após dobra.",
+    ),
+    (
+        "The next picture flies in from the far point, or the first one flies out to it.",
+        "A próxima imagem chega voando do ponto distante, ou a primeira sai voando até ele.",
+    ),
+    (
+        "The next picture grows from a point to fill the frame.",
+        "A próxima imagem cresce a partir de um ponto até preencher o quadro.",
+    ),
+    (
+        "The next picture grows from the middle of the frame.",
+        "A próxima imagem cresce a partir do meio do quadro.",
+    ),
+    (
+        "The next picture pushes the first one out of the frame.",
+        "A próxima imagem empurra a primeira para fora do quadro.",
+    ),
+    (
+        "The next picture shows as blinds spin open, each drawn in depth.",
+        "A próxima imagem aparece conforme persianas giram e se abrem, cada uma desenhada em profundidade.",
+    ),
+    (
+        "The next picture shows as window blinds open, at any angle.",
+        "A próxima imagem aparece como persianas se abrindo, em qualquer ângulo.",
+    ),
+    (
+        "The next picture slides in over the first one, or the first slides away from it.",
+        "A próxima imagem desliza sobre a primeira, ou a primeira desliza para longe dela.",
+    ),
+    (
+        "The next picture slides in over the first one.",
+        "A próxima imagem desliza sobre a primeira.",
+    ),
     ("The noise level of the image.", "Nível de ruído da imagem."),
+    (
+        "The noise multiplied: more contrast between the colors.",
+        "O ruído multiplicado: mais contraste entre as cores.",
+    ),
+    (
+        "The noise's value that takes Color 1.",
+        "O valor do ruído que recebe a Cor 1.",
+    ),
+    (
+        "The noise's value that takes Color 2.",
+        "O valor do ruído que recebe a Cor 2.",
+    ),
+    (
+        "The offset of the center of each fisheye.",
+        "É a defasagem do centro de cada olho de peixe.",
+    ),
     ("The other tiles' color.", "A cor dos outros ladrilhos."),
+    (
+        "The other Titles & Text events of this track take this one's look (font, size, colors, place…), keeping their own text.",
+        "Os outros eventos de Títulos e Texto desta trilha ficam com a aparência deste (fonte, tamanho, cores, posição…), mantendo o próprio texto.",
+    ),
+    (
+        "The outer weights turned round the middle one, in degrees: each 45° moves them one place.",
+        "Os pesos de fora girados em volta do do meio, em graus: cada 45° os move uma posição.",
+    ),
     ("The outline's color.", "A cor do contorno."),
+    (
+        "The outline's width along the letters' edges, half of it outside them: each unit a 400th of the frame's height (0: none).",
+        "A largura do contorno ao longo das bordas das letras, metade dela por fora: cada unidade é 1/400 da altura do quadro (0: nenhum).",
+    ),
+    (
+        "The outlines of the outlines: thin twin lines.",
+        "Os contornos dos contornos: linhas finas e duplas.",
+    ),
+    (
+        "The overall brightness: above 1 brighter, below 1 darker.",
+        "O brilho geral: acima de 1 mais claro, abaixo de 1 mais escuro.",
+    ),
+    (
+        "The part of the darkest and of the brightest pixels Calculate leaves out of the picture's range.",
+        "A parte dos pixels mais escuros e dos mais claros que o Calcular deixa fora da faixa da imagem.",
+    ),
+    (
+        "The parts of the time selection (or of the whole project) that do not play in real time — transitions, effects, compositing — are drawn into files the preview then plays.",
+        "As partes da seleção de tempo (ou do projeto inteiro) que não reproduzem em tempo real — transições, efeitos, composição — são desenhadas em arquivos que a visualização passa a reproduzir.",
+    ),
     ("The patch did not apply: {}", "O patch não se aplicou: {}"),
+    (
+        "The patched project does not hold together: {}",
+        "O projeto com o patch não se sustenta: {}",
+    ),
+    (
+        "The patched project is not one: {}",
+        "O projeto com o patch não é um projeto: {}",
+    ),
+    (
+        "The pattern is taken again from each frame it finds — it follows slowly changing things, but may drift.",
+        "O padrão é tirado de novo de cada quadro que encontra — segue o que muda devagar, mas pode desviar.",
+    ),
+    (
+        "The pattern moved across.",
+        "O padrão deslocado na horizontal.",
+    ),
+    (
+        "The pattern moved through its depth: animate it and the noise flows.",
+        "O padrão deslocado em profundidade: anime-o e o ruído flui.",
+    ),
+    (
+        "The pattern moved up and down.",
+        "O padrão deslocado na vertical.",
+    ),
+    (
+        "The pattern: color bars, a gradient, a gray ramp, or the black and white references.",
+        "O padrão: barras de cor, um gradiente, uma rampa de cinza, ou as referências de preto e branco.",
+    ),
+    (
+        "The phosphors' glow: blue lifted most, red least.",
+        "O brilho dos fósforos: o azul realçado mais, o vermelho menos.",
+    ),
     ("The picked stop's color.", "A cor da parada escolhida."),
+    (
+        "The picture bent into a little planet seen from above: its bottom in the middle, its sides around.",
+        "A imagem curvada num pequeno planeta visto de cima: a parte de baixo no meio, os lados em volta.",
+    ),
+    (
+        "The picture blurred across and up and down, in the channels you choose.",
+        "A imagem desfocada na horizontal e na vertical, nos canais que escolher.",
+    ),
+    (
+        "The picture blurred along one direction, as if it moved.",
+        "A imagem desfocada numa direção, como se estivesse em movimento.",
+    ),
+    (
+        "The picture blurred away from a center, as when zooming fast, or all over.",
+        "A imagem desfocada a partir de um centro, como num zoom rápido, ou por toda parte.",
+    ),
+    (
+        "The picture catches fire and the other is behind it.",
+        "A imagem pega fogo e a outra está atrás dela.",
+    ),
+    (
+        "The picture could not be read.",
+        "Não foi possível ler a imagem.",
+    ),
+    (
+        "The picture cut into strips that slide.",
+        "A imagem cortada em tiras que deslizam.",
+    ),
+    (
+        "The picture fades to black, then the next one comes up from it.",
+        "A imagem escurece até o preto e a próxima surge dele.",
+    ),
+    (
+        "The picture in groups of pixels, each group its darkest or brightest pixel.",
+        "A imagem em grupos de pixels, cada grupo com seu pixel mais escuro ou mais claro.",
+    ),
+    (
+        "The picture in many small eyes.",
+        "A imagem em muitos olhinhos.",
+    ),
+    (
+        "The picture in one tone, as old movies: sepia, or any color you like.",
+        "A imagem num só tom, como filmes antigos: sépia, ou a cor que quiser.",
+    ),
+    (
+        "The picture in tiles thrown about.",
+        "A imagem em ladrilhos espalhados.",
+    ),
+    (
+        "The picture inside itself, again and again, without end.",
+        "A imagem dentro de si mesma, de novo e de novo, sem fim.",
+    ),
+    (
+        "The picture kept in the middle after the deformation.",
+        "A imagem mantida no meio depois da deformação.",
+    ),
+    (
+        "The picture kept within an ellipse around the light.",
+        "A imagem mantida dentro de uma elipse ao redor da luz.",
+    ),
+    (
+        "The picture moved, smaller and repeated or mirrored, wrapping around its edges.",
+        "A imagem movida, menor e repetida ou espelhada, dando a volta pelas bordas.",
+    ),
+    (
+        "The picture on a plane you turn, move and scale in space.",
+        "A imagem num plano que você gira, move e escala no espaço.",
+    ),
+    (
+        "The picture on a wall of lamps.",
+        "A imagem numa parede de lâmpadas.",
+    ),
+    (
+        "The picture on an old television: its stripes, lines, glow, rolling and snow.",
+        "A imagem numa TV antiga: suas listras, linhas, brilho, rolagem e chuvisco.",
+    ),
+    (
+        "The picture out of focus, as a lens shows it: bright lights bloom into the iris's shape.",
+        "A imagem fora de foco, como uma lente mostra: as luzes fortes viram manchas na forma da íris.",
+    ),
+    (
+        "The picture pixelated in rays from a center or rings around it.",
+        "A imagem pixelizada em raios a partir de um centro ou em anéis em volta dele.",
+    ),
+    (
+        "The picture printed in dots, as in a newspaper, a magazine or a photo.",
+        "A imagem impressa em pontos, como num jornal, numa revista ou numa foto.",
+    ),
+    (
+        "The picture reflected along a line through a center, at any angle.",
+        "A imagem refletida ao longo de uma linha que passa por um centro, em qualquer ângulo.",
+    ),
+    (
+        "The picture repeated, each time smaller, turned, moved or fainter.",
+        "A imagem repetida, a cada vez menor, girada, movida ou mais fraca.",
+    ),
+    (
+        "The picture rippled across, up and down, or both.",
+        "A imagem ondulada na horizontal, na vertical ou nas duas.",
+    ),
+    (
+        "The picture shows in the Video Preview window (Show Video in Preview Window).",
+        "A imagem aparece na janela Pré-visualização de vídeo (Mostrar vídeo na janela de pré-visualização).",
+    ),
+    (
+        "The picture slanted across.",
+        "A imagem inclinada na horizontal.",
+    ),
+    (
+        "The picture slanted up and down.",
+        "A imagem inclinada na vertical.",
+    ),
+    (
+        "The picture smoothed a little first, against flickering.",
+        "A imagem suavizada um pouco antes, contra a cintilação.",
+    ),
+    (
+        "The picture splits like doors, sliding, swinging or squeezed.",
+        "A imagem se divide como portas, deslizando, girando ou espremida.",
+    ),
+    (
+        "The picture squeezed in toward a center, or pushed out of it.",
+        "A imagem apertada para um centro, ou empurrada para fora dele.",
+    ),
+    (
+        "The picture squeezed, slanted or bent.",
+        "A imagem comprimida, inclinada ou curvada.",
+    ),
+    (
+        "The picture stretches, snaps and settles as the other.",
+        "A imagem estica, estala e assenta como a outra.",
+    ),
+    (
+        "The picture through a crystal's faces.",
+        "A imagem através das faces de um cristal.",
+    ),
+    (
+        "The picture through glass blocks, reeds or hammered glass.",
+        "A imagem através de blocos de vidro, vidro canelado ou martelado.",
+    ),
+    (
+        "The picture turns over in space; the other is on its back.",
+        "A imagem vira no espaço; a outra está no verso.",
+    ),
+    (
+        "The picture twisted, more in the middle than at the edges.",
+        "A imagem torcida, mais no meio do que nas bordas.",
+    ),
+    (
+        "The picture whose colors the picture takes: its size, and a mosaic of it under it.",
+        "A imagem cujas cores a imagem toma: o tamanho dela, e um mosaico dela embaixo.",
+    ),
+    (
+        "The picture wrapped around a sphere, bulging out or in.",
+        "A imagem envolta numa esfera, inchada para fora ou para dentro.",
+    ),
+    (
+        "The picture's brightness (its luma), its colors kept.",
+        "O brilho da imagem (a luma), mantendo as cores.",
+    ),
+    (
+        "The picture's edges softened into a color around a clear middle.",
+        "As bordas da imagem suavizadas numa cor em volta de um meio limpo.",
+    ),
     ("the picture's file", "o arquivo da imagem"),
+    (
+        "The picture's height, a part of the frame's (1: the frame's).",
+        "A altura da imagem, uma parte da altura do quadro (1: a do quadro).",
+    ),
+    (
+        "The picture's light in five colors.",
+        "A luz da imagem em cinco cores.",
+    ),
+    (
+        "The picture's light in four colors.",
+        "A luz da imagem em quatro cores.",
+    ),
+    (
+        "The picture's light in three colors.",
+        "A luz da imagem em três cores.",
+    ),
+    (
+        "The picture's light in two colors.",
+        "A luz da imagem em duas cores.",
+    ),
+    (
+        "The picture's light raised as relief.",
+        "A luz da imagem erguida como relevo.",
+    ),
+    (
+        "The picture's name has no number: an image sequence's pictures are numbered (shot_0001.png, shot_0002.png…).",
+        "O nome da imagem não tem número: as imagens de uma sequência são numeradas (shot_0001.png, shot_0002.png…).",
+    ),
+    (
+        "The picture's outlines alone, in one color or their own.",
+        "Só os contornos da imagem, em uma cor ou nas suas próprias.",
+    ),
+    (
+        "The picture's tones mapped onto a gradient of colors: its darks to the gradient's start, its lights to its end.",
+        "Os tons da imagem mapeados num gradiente de cores: os escuros no início do gradiente, os claros no fim.",
+    ),
+    (
+        "The picture's width, a part of the frame's (1: the frame's).",
+        "A largura da imagem, uma parte da largura do quadro (1: a do quadro).",
+    ),
+    (
+        "The pictures are two sides of a cube that turns.",
+        "As imagens são dois lados de um cubo que gira.",
+    ),
+    (
+        "The pictures bend through their own light, as molten glass.",
+        "As imagens se curvam pela própria luz, como vidro derretido.",
+    ),
+    (
+        "The pictures bloom into light and out of it.",
+        "As imagens se abrem em luz e saem dela.",
+    ),
+    (
+        "The pictures break into scattered grains and gather again.",
+        "As imagens se quebram em grãos espalhados e se juntam de novo.",
+    ),
+    (
+        "The pictures change places as playing cards shuffled.",
+        "As imagens trocam de lugar como cartas de baralho embaralhadas.",
+    ),
+    (
+        "The pictures flow and bubble as they change.",
+        "As imagens fluem e borbulham enquanto mudam.",
+    ),
+    (
+        "The pictures melt into strokes of paint and out of them.",
+        "As imagens derretem em pinceladas e saem delas.",
+    ),
+    (
+        "The pictures slide aside and change places.",
+        "As imagens deslizam para os lados e trocam de lugar.",
+    ),
+    (
+        "The pictures slide: both, the new one over, or the old one off.",
+        "As imagens deslizam: as duas, a nova por cima ou a antiga saindo.",
+    ),
+    (
+        "The pictures turn in a kaleidoscope as they change.",
+        "As imagens giram num caleidoscópio enquanto mudam.",
+    ),
+    (
+        "The pictures' blocks grow, change and shrink.",
+        "Os blocos das imagens crescem, trocam e encolhem.",
+    ),
+    (
+        "The pitch wavers along a wave you draw, like a tape speeding up and slowing down.",
+        "O tom oscila numa onda que você desenha, como uma fita acelerando e freando.",
+    ),
     ("The pixel's own weight.", "O peso do próprio pixel."),
+    (
+        "The places it bends through. On the preview: drag a small plus between two places to add one there, or double-click the line; double-click a place, or click it holding Ctrl, to take it away.",
+        "Os lugares por onde ele faz a curva. Na prévia: arraste um sinal de mais entre dois pontos para criar outro ali, ou clique duas vezes na linha; clique duas vezes num ponto, ou clique nele segurando Ctrl, para tirá-lo.",
+    ),
+    (
+        "The plug-in could not be loaded: {}",
+        "Não foi possível carregar o plug-in: {}",
+    ),
+    (
+        "The plug-in describes no parameter.",
+        "O plug-in não descreve nenhum parâmetro.",
+    ),
+    (
+        "The plug-in gave no settings.",
+        "O plug-in não entregou suas configurações.",
+    ),
+    (
+        "The plug-in has no window of its own.",
+        "O plug-in não tem uma janela própria.",
+    ),
+    (
+        "The plug-in refused the preset.",
+        "O plug-in recusou o preset.",
+    ),
+    (
+        "The plug-in stopped working and was turned off until BananaV restarts: the sound goes through it untouched.",
+        "O plug-in parou de funcionar e foi desligado até o BananaV reiniciar: o som passa por ele sem alteração.",
+    ),
+    (
+        "The plug-in {} could not be loaded: {}",
+        "O plug-in {} não pôde ser carregado: {}",
+    ),
+    (
+        "The plug-in {} is not on this computer.",
+        "O plug-in {} não está neste computador.",
+    ),
+    (
+        "The plug-in {} stopped working and was turned off until BananaV restarts.",
+        "O plug-in {} parou de funcionar e foi desligado até o BananaV ser reiniciado.",
+    ),
+    (
+        "The plug-ins marked with a star",
+        "Os plug-ins marcados com estrela",
+    ),
+    (
+        "The point of the text's box that stays at the location: the text scales about it.",
+        "O ponto da caixa do texto que fica na posição: o texto muda de escala em torno dele.",
+    ),
     ("The point's color.", "A cor do ponto."),
+    (
+        "The pointer finds nothing: {}",
+        "O ponteiro não encontra nada: {}",
+    ),
     ("The points were tracked.", "Os pontos foram rastreados."),
+    (
+        "The preset is for another plug-in.",
+        "O preset é de outro plug-in.",
+    ),
+    (
+        "The processed sound is the event's new take.",
+        "O som processado é a nova take do evento.",
+    ),
+    (
+        "The processor composites video.",
+        "O processador compõe o vídeo.",
+    ),
     ("the project", "o projeto"),
+    (
+        "The project has no closed captions.",
+        "O projeto não tem legendas ocultas.",
+    ),
+    (
+        "The project has no file yet: give \"path\".",
+        "O projeto ainda não tem arquivo: dê \"path\".",
+    ),
+    (
+        "The project has no tags yet",
+        "O projeto ainda não tem tags",
+    ),
+    (
+        "The project has unsaved changes.",
+        "O projeto tem alterações que não foram salvas.",
+    ),
     ("The project is saved as {}.", "O projeto é salvo como {}."),
+    (
+        "The project needs {} sectors on the disc; the disc has {}.",
+        "O projeto precisa de {} setores no disco; o disco tem {}.",
+    ),
+    (
+        "The project this file was rendered from is not there: {}",
+        "O projeto de onde este arquivo foi renderizado não está lá: {}",
+    ),
+    (
+        "The project this file was rendered from is the one open.",
+        "O projeto de onde este arquivo foi renderizado é o que está aberto.",
+    ),
+    (
+        "The project was damaged and was mended to open; save it to keep the mends. {}",
+        "O projeto estava danificado e foi consertado para abrir; salve-o para manter os consertos. {}",
+    ),
+    (
+        "The project's file was saved after this copy was made: what the copy holds may be older.",
+        "O arquivo do projeto foi salvo depois que esta cópia foi feita: o que a cópia tem pode ser mais antigo.",
+    ),
+    (
+        "The project's video settings now match {}: {}×{}, {}.",
+        "As configurações de vídeo do projeto agora seguem {}: {}×{}, {}.",
+    ),
+    (
+        "The projector's light burning through: leaks and flashes that come and go.",
+        "A luz do projetor queimando o filme: vazamentos e clarões que vêm e vão.",
+    ),
+    (
+        "The properties file could not be read.",
+        "Não foi possível ler o arquivo de propriedades.",
+    ),
+    (
+        "The properties file could not be written.",
+        "Não foi possível gravar o arquivo de propriedades.",
+    ),
+    (
+        "The proxy of {} is ready: previews read it.",
+        "O proxy de {} está pronto: as visualizações passam a lê-lo.",
+    ),
+    (
+        "The radial distance from the periphery to treat.",
+        "É a distância radial entre o contorno exterior e o local da edição.",
+    ),
+    (
+        "The radial distance to use in all computations.",
+        "É a distância radial a ser usada em todos os cálculos.",
+    ),
+    (
+        "The rate must be more than 0.",
+        "A velocidade precisa ser maior que 0.",
+    ),
+    (
+        "The rays start from the picture's alpha, not its brightness.",
+        "Os raios partem do alfa da imagem, não do brilho.",
+    ),
+    (
+        "The rays stretched across (above 1) or squeezed.",
+        "Os raios esticados na horizontal (acima de 1) ou apertados.",
+    ),
+    (
+        "The rays turned, in degrees.",
+        "Os raios girados, em graus.",
+    ),
+    (
+        "The rays' color at the light, in degrees.",
+        "A cor dos raios junto à luz, em graus.",
+    ),
     ("The reading was interrupted", "A leitura foi interrompida"),
+    (
+        "The real-time render failed: {}",
+        "A renderização em tempo real falhou: {}",
+    ),
+    (
+        "The rectangle's corners rounded, in percent.",
+        "Os cantos do retângulo arredondados, em porcentagem.",
+    ),
+    (
+        "The red and orange light that film scatters round highlights.",
+        "A luz vermelha e laranja que o filme espalha em volta dos realces.",
+    ),
     ("The red channel blurred.", "O canal vermelho desfocado."),
+    (
+        "The red, green and blue channels each go through their curve.",
+        "Os canais vermelho, verde e azul passam cada um pela sua curva.",
+    ),
+    (
+        "The red, green, blue and alpha channels mixed into each other.",
+        "Os canais vermelho, verde, azul e alfa misturados entre si.",
+    ),
+    (
+        "The reflections a camera's lens makes of a bright light.",
+        "Os reflexos que a lente de uma câmera faz de uma luz forte.",
+    ),
+    (
+        "The region has too little detail to track.",
+        "A região tem poucos detalhes para rastrear.",
+    ),
     ("The region was lost.", "A região se perdeu."),
+    (
+        "The region's motion could not be found.",
+        "Não foi possível encontrar o movimento da região.",
+    ),
     ("The render stopped.", "A renderização parou."),
+    (
+        "The rendered file could not be read: {}",
+        "Não foi possível ler o arquivo renderizado: {}",
+    ),
     ("The right edge bent.", "A borda direita curvada."),
+    (
+        "The right edge squeezed (above 0) or spread.",
+        "A borda direita comprimida (acima de 0) ou esticada.",
+    ),
+    (
+        "The right sides against the center, in the middle of their half or against the right margin.",
+        "Os lados direitos contra o centro, no meio da sua metade ou contra a margem direita.",
+    ),
+    (
+        "The room above each line but the first, a part of the frame's height.",
+        "O espaço acima de cada linha, menos a primeira, uma parte da altura do quadro.",
+    ),
+    (
+        "The room added after each letter, in twentieths of the frame's height.",
+        "O espaço acrescentado depois de cada letra, em vigésimos da altura do quadro.",
+    ),
+    (
+        "The room below each line but the last, a part of the frame's height.",
+        "O espaço abaixo de cada linha, menos a última, uma parte da altura do quadro.",
+    ),
+    (
+        "The room between letters, in ems.",
+        "O espaço entre as letras, em ems.",
+    ),
+    (
+        "The room between the two columns, a part of the frame's width.",
+        "O espaço entre as duas colunas, uma parte da largura do quadro.",
+    ),
+    (
+        "The rotation between both fisheyes.",
+        "A rotação entre os dois olhos de peixe.",
+    ),
+    (
+        "The sample rate must be from 8000 to 384000 Hz.",
+        "A taxa de amostragem precisa ser de 8000 a 384000 Hz.",
+    ),
+    (
+        "The saturation Amount changes most, from gray (0) to the strongest colors (1).",
+        "A saturação que a Quantidade mais muda, do cinza (0) às cores mais fortes (1).",
+    ),
     ("the script's file", "o arquivo do script"),
     ("The Second", "Da segunda"),
+    (
+        "The second picture comes in where a gradient image is dark first and where it is light last.",
+        "A segunda imagem entra primeiro onde uma imagem de gradiente é escura e por último onde é clara.",
+    ),
+    (
+        "The selected events' media have no captions.",
+        "A mídia dos eventos escolhidos não tem legendas.",
+    ),
+    (
+        "The settings an agent's program takes to start BananaV's MCP server (Claude Desktop's \"mcpServers\"), with this BananaV's path.",
+        "As configurações que o programa de um agente usa para iniciar o servidor MCP do BananaV (o \"mcpServers\" do Claude Desktop), com o caminho deste BananaV.",
+    ),
+    (
+        "The settings file could not be read: BananaV started with its defaults and kept the file as {}",
+        "Não foi possível ler o arquivo de configurações: o BananaV começou com os padrões e guardou o arquivo como {}",
+    ),
+    (
+        "The shaded area is where a click takes the line or a point: point at the sample to try it.",
+        "A área sombreada é onde um clique pega a linha ou um ponto: aponte para o exemplo para testar.",
+    ),
     ("The shadow's color.", "A cor da sombra."),
     ("The shadows lifted.", "As sombras levantadas."),
     ("The shape cut.", "A forma do recorte."),
+    (
+        "The shape the lens's iris gives the blooms of light.",
+        "O formato que a íris da lente dá aos brilhos das luzes.",
+    ),
+    (
+        "The shape's height (the bar's thickness), in percent of the frame's.",
+        "A altura da forma (a espessura da barra), em porcentagem da do quadro.",
+    ),
+    (
+        "The shape's width, in percent of the frame's.",
+        "A largura da forma, em porcentagem da do quadro.",
+    ),
+    (
+        "The shimmer of hot air rising, more of it lower down.",
+        "O tremular do ar quente que sobe, mais forte embaixo.",
+    ),
+    (
+        "The side the picture comes in from (In) or goes out to (Out): 0 the left, 90 the top, 180 the right, 270 the bottom.",
+        "O lado por onde a imagem entra (Para dentro) ou sai (Para fora): 0 a esquerda, 90 o topo, 180 a direita, 270 a parte de baixo.",
+    ),
+    (
+        "The side the picture comes in from or goes out to.",
+        "O lado por onde a imagem entra ou sai.",
+    ),
+    (
+        "The signal breaks on one picture and comes back on the other.",
+        "O sinal quebra em uma imagem e volta na outra.",
+    ),
+    (
+        "The signal is lost in snow and another is found.",
+        "O sinal se perde no chuvisco e outro é encontrado.",
+    ),
+    (
+        "The size must be from 16 to 16384 pixels each way.",
+        "O tamanho precisa ser de 16 a 16384 pixels em cada sentido.",
+    ),
+    (
+        "The Smoothing Magnitude (in seconds) is the parameter that helps to define how much \"unsteadiness\" should be kept in a scene, the higher that factor is, the more the movements are smoothed.",
+        "A intensidade da suavização (em segundos) ajuda a definir quanta \"instabilidade\" fica na cena: quanto maior, mais os movimentos são suavizados.",
+    ),
+    (
+        "The Smoothing parameter is the parameter that helps to define how much \"unsteadiness\" should be kept in a scene, the higher that factor is, the more the movements are smoothed.",
+        "O parâmetro de suavização ajuda a definir quanta \"instabilidade\" fica na cena: quanto maior o fator, mais os movimentos são suavizados.",
+    ),
+    (
+        "The sound could not be read: {}",
+        "Não foi possível ler o som: {}",
+    ),
+    (
+        "The sound could not be rendered: {}",
+        "Não foi possível renderizar o som: {}",
+    ),
+    (
+        "The sound of an event could not be read: {}",
+        "Não foi possível ler o som de um evento: {}",
+    ),
+    (
+        "The source and target images are solid colors. Color matching will not be applied.",
+        "As imagens de origem e de destino são cores sólidas. A correspondência de cores não será aplicada.",
+    ),
+    (
+        "The source and target images do not contain sufficient color variation. Color matching may not work as expected.",
+        "As imagens de origem e de destino não têm variação de cor suficiente. A correspondência de cores pode não sair como esperado.",
+    ),
+    (
+        "The source image does not contain sufficient color variation. Color matching may not work as expected.",
+        "A imagem de origem não tem variação de cor suficiente. A correspondência de cores pode não sair como esperado.",
+    ),
+    (
+        "The source image is a solid color. Color matching will not be applied.",
+        "A imagem de origem é uma cor sólida. A correspondência de cores não será aplicada.",
+    ),
+    (
+        "The sphere turned left or right, in degrees.",
+        "A esfera girada para a esquerda ou para a direita, em graus.",
+    ),
+    (
+        "The sphere turned up or down, in degrees: 0 looks at the floor, 180 at the sky.",
+        "A esfera girada para cima ou para baixo, em graus: 0 olha o chão, 180 o céu.",
+    ),
+    (
+        "The star and its center mirrored left to right.",
+        "A estrela e o seu centro espelhados da esquerda para a direita.",
+    ),
+    (
+        "The star and its center turned upside down.",
+        "A estrela e o seu centro virados de cabeça para baixo.",
+    ),
+    (
+        "The star turned, in degrees.",
+        "O giro da estrela, em graus.",
+    ),
+    (
+        "The streaks turned clockwise, in degrees.",
+        "As faixas giradas no sentido horário, em graus.",
+    ),
+    (
+        "The streaks' color, in degrees.",
+        "A cor das faixas, em graus.",
+    ),
+    (
+        "The strength of the picked colors: 0 leaves greys, 1 the colors as they are.",
+        "A força das cores escolhidas: 0 deixa cinzas, 1 deixa as cores como estão.",
+    ),
+    (
+        "The strips' orientation and the order they fall in.",
+        "A orientação das faixas e a ordem em que caem.",
+    ),
+    (
+        "The style shown below: the headers', the single items' or the dual items' (two columns).",
+        "O estilo mostrado abaixo: o dos cabeçalhos, o dos itens simples ou o dos itens duplos (duas colunas).",
+    ),
+    (
+        "The system's default now: {}",
+        "O padrão do sistema agora: {}",
+    ),
+    (
+        "The table's name: its file's title when one is picked.",
+        "O nome da tabela: o título do arquivo, quando um é escolhido.",
+    ),
     ("The take the event plays:", "O take que o evento toca:"),
     ("The take to delete:", "O take a excluir:"),
+    (
+        "The taken value keyed out at, with the tolerance about it.",
+        "O valor tirado em que se chaveia, com a tolerância em torno dele.",
+    ),
+    (
+        "The tape loses its tracking and finds another picture.",
+        "A fita perde o tracking e encontra outra imagem.",
+    ),
+    (
+        "The target event and at least one other need sound to synchronize by.",
+        "O evento-alvo e pelo menos mais um precisam ter som para sincronizar.",
+    ),
+    (
+        "The target event's media has no date or time stamp.",
+        "A mídia do evento-alvo não tem data nem hora.",
+    ),
+    (
+        "The target event's media has no timecode.",
+        "A mídia do evento-alvo não tem timecode.",
+    ),
+    (
+        "The target image does not contain sufficient color variation. Color matching may not work as expected.",
+        "A imagem de destino não tem variação de cor suficiente. A correspondência de cores pode não sair como esperado.",
+    ),
+    (
+        "The target image is a solid color. Color matching will not be applied.",
+        "A imagem de destino é uma cor sólida. A correspondência de cores não será aplicada.",
+    ),
+    (
+        "The target image with its colors matched: a mosaic of it under it.",
+        "A imagem de destino com as cores correspondidas: um mosaico dela embaixo.",
+    ),
+    (
+        "The template {} cannot render on this computer (no encoder for it).",
+        "O modelo {} não renderiza neste computador (não há codificador para ele).",
+    ),
+    (
+        "The text; Enter starts another line.",
+        "O texto; Enter começa outra linha.",
+    ),
+    (
+        "The tiles square: the height follows the width.",
+        "Os blocos quadrados: a altura segue a largura.",
+    ),
+    (
+        "The tiles' left and right edges blended: 1 across the whole tile.",
+        "As bordas esquerda e direita dos blocos misturadas: 1 pelo bloco inteiro.",
+    ),
+    (
+        "The tiles' top and bottom edges blended (unless Proportional).",
+        "As bordas de cima e de baixo dos blocos misturadas (a menos que Proporcional).",
+    ),
+    (
+        "the time is not inside the clip",
+        "o instante não está dentro do clipe",
+    ),
+    (
+        "The timeline has no events yet: what is added to it shows here, and media let go here go to the timeline.",
+        "A linha do tempo ainda não tem eventos: o que for adicionado a ela aparece aqui, e as mídias soltas aqui vão para a linha do tempo.",
+    ),
     ("The timeline is empty.", "A timeline está vazia."),
+    (
+        "The timeline's selection is too short or too long to fill.",
+        "A seleção da timeline é curta ou longa demais para preencher.",
+    ),
+    (
+        "The tint's hue, in degrees.",
+        "O matiz da tonalidade, em graus.",
+    ),
     ("The tone the picture takes.", "O tom que a imagem ganha."),
+    (
+        "The tones it works on: the highlights, the midtones, the shadows or all.",
+        "Os tons em que ele atua: os realces, os meios-tons, as sombras ou todos.",
+    ),
     ("the tool's name", "o nome da ferramenta"),
     ("The top edge bent.", "A borda de cima curvada."),
+    (
+        "The top edge squeezed (above 0) or spread.",
+        "A borda de cima comprimida (acima de 0) ou esticada.",
+    ),
+    (
+        "The top half of the wipe mirrored onto the bottom.",
+        "A metade de cima da transição espelhada na de baixo.",
+    ),
+    (
+        "The Transform window (View › Window) and the Video Preview's Transform mode: move, resize and turn an event on the preview.",
+        "A janela Transformar (Visualizar › Janela) e o modo Transformar da Pré-visualização de vídeo: mover, redimensionar e girar um evento na pré-visualização.",
+    ),
+    (
+        "The Trimmer shows no picture.",
+        "A Unidade de corte não mostra imagem.",
+    ),
     ("The typeface.", "A família tipográfica."),
     ("The user said no.", "O usuário disse não."),
+    (
+        "The value contrast spreads the others from: 0 black, 0.5 the middle, 1 white.",
+        "O valor a partir do qual o contraste espalha os outros: 0 preto, 0,5 o meio, 1 branco.",
+    ),
+    (
+        "The values turned around before Low and High in.",
+        "Os valores invertidos antes da Entrada baixa e da alta.",
+    ),
+    (
+        "The vertical blending follows the horizontal.",
+        "A mistura vertical acompanha a horizontal.",
+    ),
+    (
+        "The Video Preview has not shown this effect's picture yet.",
+        "A pré-visualização de vídeo ainda não mostrou a imagem deste efeito.",
+    ),
+    (
+        "The Video Preview shows no picture yet.",
+        "A Pré-visualização de vídeo ainda não mostra imagem.",
+    ),
+    (
+        "The vignette's color; its alpha says how much it covers.",
+        "A cor da vinheta; o alfa diz quanto ela cobre.",
+    ),
+    (
+        "The vignette's ellipse turned, in degrees.",
+        "A elipse da vinheta girada, em graus.",
+    ),
+    (
+        "The vignette's height, in percent of the frame's.",
+        "A altura da vinheta, em porcentagem da do quadro.",
+    ),
     ("The vignette's middle.", "O centro da vinheta."),
+    (
+        "The vignette's middle: 0, 0 is the lower left corner.",
+        "O meio da vinheta: 0, 0 é o canto inferior esquerdo.",
+    ),
     ("The vignette's shape.", "A forma da vinheta."),
+    (
+        "The vignette's width over its height: 1 a circle, more a wider ellipse.",
+        "A largura da vinheta sobre a altura: 1 é um círculo; mais, uma elipse mais larga.",
+    ),
+    (
+        "The vignette's width, in percent of the frame's.",
+        "A largura da vinheta, em porcentagem da do quadro.",
+    ),
+    (
+        "The volume follows a wave you draw, slow (tremolo) or fast (ring tones).",
+        "O volume segue uma onda que você desenha, lenta (tremolo) ou rápida (timbres de anel).",
+    ),
+    (
+        "The volume rises and falls in a smooth wave (tremolo).",
+        "O volume sobe e desce numa onda suave (tremolo).",
+    ),
+    (
+        "The VST effects ticked here (VST 3 and VST 2) are offered as audio plug-ins.",
+        "Os efeitos VST marcados aqui (VST 3 e VST 2) são oferecidos como plug-ins de áudio.",
+    ),
+    (
+        "The walls between cells widen.",
+        "As paredes entre as células se alargam.",
+    ),
+    (
+        "The warmth and grit of a tube preamp.",
+        "O calor e a aspereza de um pré-amplificador valvulado.",
+    ),
+    (
+        "The weights scaled to add up to 1.",
+        "Os pesos escalados para somar 1.",
+    ),
+    (
+        "The weights times this (without Auto normalize).",
+        "Os pesos vezes este valor (sem Normalização automática).",
+    ),
+    (
+        "The whole frame in one color.",
+        "O quadro inteiro em uma cor.",
+    ),
+    (
+        "The whole rainbow a lens pulls out of edges: round a place or along a line.",
+        "O arco-íris inteiro que uma lente tira dos contornos: em volta de um lugar ou ao longo de uma linha.",
+    ),
+    (
+        "The world as eyes with fewer colors see it.",
+        "O mundo como o veem olhos com menos cores.",
+    ),
     ("Theater Bulbs", "Lâmpadas de teatro"),
+    (
+        "There are no effects in this chain that can be automated.",
+        "Não há efeitos nesta cadeia que possam ser automatizados.",
+    ),
+    (
+        "There are no gaps between the selected events.",
+        "Não há lacunas entre os eventos selecionados.",
+    ),
+    (
+        "There are no plug-ins in the chain",
+        "Não há plug-ins na cadeia",
+    ),
+    (
+        "There are no plug-ins in the chain.",
+        "Não há plug-ins na cadeia.",
+    ),
+    (
+        "There is no command {} (list_commands gives them).",
+        "Não há comando {} (list_commands os lista).",
+    ),
+    (
+        "There is no disc the drive can write in it.",
+        "Não há na unidade um disco que ela possa gravar.",
+    ),
+    (
+        "There is no effect {} in that chain (it has {}).",
+        "Não há efeito {} nessa cadeia (ela tem {}).",
+    ),
     ("There is no effect {}.", "Não há efeito {}."),
     ("There is no event {}.", "Não há evento {}."),
     ("There is no file {}.", "Não há arquivo {}."),
     ("There is no folder {}.", "Não há pasta {}."),
+    (
+        "There is no marker or region {}.",
+        "Não há marcador nem região {}.",
+    ),
     ("There is no marker {}.", "Não há marcador {}."),
     ("There is no media {}.", "Não há mídia {}."),
+    (
+        "There is no render template {} (list_render_templates gives them).",
+        "Não há modelo de renderização {} (list_render_templates os lista).",
+    ),
+    (
+        "There is no track for the empty event.",
+        "Não há trilha para o evento vazio.",
+    ),
+    (
+        "There is no track {} (the project has {}).",
+        "Não há trilha {} (o projeto tem {}).",
+    ),
+    (
+        "There is no VST effect {} (the search may still be going on).",
+        "Não há efeito VST {} (a busca pode ainda estar em andamento).",
+    ),
     ("There is nothing to redo.", "Não há nada para refazer."),
+    (
+        "There is nothing to render there: the end must come after the start.",
+        "Não há nada para renderizar ali: o fim precisa vir depois do início.",
+    ),
     ("There is nothing to undo.", "Não há nada para desfazer."),
     ("Thermal Camera", "Câmera térmica"),
+    (
+        "These features are no longer supported and may be removed from the application in a future version. To use the feature, select its checkbox below.",
+        "Estes recursos não têm mais suporte e podem ser removidos do aplicativo numa versão futura. Para usar um recurso, marque a caixa dele abaixo.",
+    ),
+    (
+        "These files were recorded:",
+        "Estes arquivos foram gravados:",
+    ),
     ("Thick", "Ponto denso"),
     ("Thickening", "Adensamento"),
+    (
+        "Thickens the sound with slightly detuned, delayed copies of itself.",
+        "Encorpa o som com cópias dele mesmo, um pouco desafinadas e atrasadas.",
+    ),
     ("Thickness", "Espessura"),
     ("Thin", "Rarear"),
     ("Thin All Points", "Rarear todos os pontos"),
@@ -5333,9 +14321,129 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Third up", "Terça acima"),
     ("Thirty-Second Note Triplets", "Tercinas de fusa"),
     ("Thirty-Second Notes", "Fusas"),
+    (
+        "This chain changes the picture's size: a LUT cannot hold it.",
+        "Esta cadeia muda o tamanho da imagem: uma LUT não consegue guardá-la.",
+    ),
+    (
+        "This choice box affects the filling of the background.",
+        "Esta lista afeta o preenchimento do fundo.",
+    ),
+    (
+        "This choice box affects the motion modeling algorithm.",
+        "Esta lista afeta o algoritmo de modelagem do movimento.",
+    ),
+    (
+        "This choice box affects the motion tracking algorithm, the way trackable points are determined and which motion tracks are concerned for motion modeling.",
+        "Esta lista afeta o algoritmo de rastreamento de movimento, a forma como os pontos rastreáveis são escolhidos e quais trilhas de movimento entram na modelagem do movimento.",
+    ),
+    (
+        "This choice box affects the type of the tracker.",
+        "Esta lista afeta o tipo de rastreador.",
+    ),
+    (
+        "This clip has no video to analyze.",
+        "Esse clipe não tem vídeo para analisar.",
+    ),
+    (
+        "This computer has no encoder for this format (a Windows extension or driver is missing).",
+        "Este computador não tem codificador para este formato (falta uma extensão ou driver do Windows).",
+    ),
+    (
+        "This effect's parameters change over time through envelopes, not keyframes here.",
+        "Os parâmetros deste efeito mudam com o tempo por envelopes, não por keyframes aqui.",
+    ),
+    (
+        "This event does not come from an audio file.",
+        "Esse evento não vem de um arquivo de áudio.",
+    ),
+    (
+        "This file cannot be previewed.",
+        "Não é possível fazer a prévia deste arquivo.",
+    ),
     ("This file has no regions.", "Este arquivo não tem regiões."),
+    (
+        "This file keeps no path to the project it was rendered from.",
+        "Este arquivo não guarda o caminho do projeto de onde foi renderizado.",
+    ),
+    (
+        "This filter type comes in one slope only.",
+        "Este tipo de filtro tem uma só inclinação.",
+    ),
+    (
+        "This folder cannot be read. Give BananaV access to your files (Settings › Apps › BananaV › Permissions), or copy them into the app's folder.",
+        "Não foi possível ler esta pasta. Dê ao BananaV acesso aos seus arquivos (Configurações › Aplicativos › BananaV › Permissões) ou copie-os para a pasta do aplicativo.",
+    ),
     ("This format has no audio.", "Este formato não tem áudio."),
     ("This format has no video.", "Este formato não tem vídeo."),
+    (
+        "This is the parameter a of ptlens model.",
+        "Este é o parâmetro a do modelo ptlens.",
+    ),
+    (
+        "This is the parameter b of ptlens model.",
+        "Este é o parâmetro b do modelo ptlens.",
+    ),
+    (
+        "This is the parameter c of ptlens model.",
+        "Este é o parâmetro c do modelo ptlens.",
+    ),
+    (
+        "This kind of file is not supported yet",
+        "Este tipo de arquivo ainda não é suportado",
+    ),
+    (
+        "This media does not come from a file.",
+        "Essa mídia não vem de um arquivo.",
+    ),
+    (
+        "This media has no picture to look through.",
+        "Esta mídia não tem imagem para analisar.",
+    ),
+    (
+        "This media has no picture to save.",
+        "Esta mídia não tem imagem para salvar.",
+    ),
+    (
+        "This parameter changes the number of grids in X.",
+        "Este parâmetro muda a quantidade de células da grade em X.",
+    ),
+    (
+        "This parameter changes the number of grids in Y.",
+        "Este parâmetro muda a quantidade de células da grade em Y.",
+    ),
+    (
+        "This parameter changes the number of points per cell.",
+        "Este parâmetro muda a quantidade de pontos por célula.",
+    ),
+    (
+        "This parameter changes the reference frame around the video motion is stabilized.",
+        "Este parâmetro muda o quadro de referência em torno do qual o movimento do vídeo é estabilizado.",
+    ),
+    (
+        "This parameter determines which tracking points are shown.",
+        "Este parâmetro define quais pontos de rastreamento aparecem.",
+    ),
+    (
+        "This parameter shrinks the height of the region of interest.",
+        "Este parâmetro reduz a altura da região de interesse.",
+    ),
+    (
+        "This parameter shrinks the width of the region of interest.",
+        "Este parâmetro reduz a largura da região de interesse.",
+    ),
+    (
+        "This plug-in shows no parameters.",
+        "Este plug-in não mostra parâmetros.",
+    ),
+    (
+        "Threads weave the other picture in.",
+        "Fios tecem a outra imagem.",
+    ),
+    (
+        "Three Panes, Large Left",
+        "Três painéis, o grande à esquerda",
+    ),
     ("Three Panes, Large Top", "Três painéis, o grande em cima"),
     ("Three Way Split", "Divisão em três"),
     ("Three-Color Gradient", "Degradê de três cores"),
@@ -5348,11 +14456,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Threshold Dissolve", "Dissolução por limiar"),
     ("Threshold dissolve", "Dissolução por limiar"),
     ("Threshold level", "Nível do limiar"),
+    (
+        "Thresholded Optical Flow Field",
+        "Campo de fluxo óptico limiarizado",
+    ),
     ("Through", "Atravessar"),
     ("Thrown back side to side.", "Refletida de lado a lado."),
     ("Thrown back top to bottom.", "Refletida de cima a baixo."),
     ("Thumbnail", "Miniatura"),
     ("Thumbnails", "Miniaturas"),
+    (
+        "Thumbnails to show in video events:",
+        "Miniaturas a mostrar nos eventos de vídeo:",
+    ),
     ("Thursday", "quinta-feira"),
     ("TicTacToe", "Jogo da velha"),
     ("Tight", "Apertada"),
@@ -5364,22 +14480,66 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Tile Width", "Largura do ladrilho"),
     ("Tile Wipe", "Cortina em ladrilhos"),
     ("Tiles", "Ladrilhos"),
+    (
+        "Tiles change, at random or in order.",
+        "Ladrilhos mudam, ao acaso ou em ordem.",
+    ),
+    (
+        "Tiles scatter out of one picture and settle as the other.",
+        "Ladrilhos se espalham de uma imagem e assentam como a outra.",
+    ),
+    (
+        "Tiles turn over in a wave; the other picture is on their backs.",
+        "Ladrilhos viram em onda; a outra imagem está no verso.",
+    ),
+    (
+        "Tiles, bricks or a herringbone floor.",
+        "Ladrilhos, tijolos ou um piso em espinha de peixe.",
+    ),
     ("Tilt", "Inclinação"),
     ("Tilt-Shift", "Tilt-shift"),
     ("Time", "Tempo"),
     ("Time & Frames", "Tempo e quadros"),
     ("Time (ms)", "Tempo (ms)"),
+    (
+        "Time (timecode or seconds):",
+        "Tempo (timecode ou segundos):",
+    ),
     ("Time at Cursor", "Tempo no cursor"),
     ("Time By", "Tempo por"),
+    (
+        "Time compress 85 % of original",
+        "Comprimir o tempo para 85% do original",
+    ),
+    (
+        "Time expand 110 % of original",
+        "Expandir o tempo para 110% do original",
+    ),
     ("Time Fmt / Zero", "Formato de tempo / Zero"),
     ("Time Format", "Formato de tempo"),
+    (
+        "Time in ticks: 254,016,000,000 per second.",
+        "Tempo em ticks: 254.016.000.000 por segundo.",
+    ),
     ("Time left on disc:", "Tempo livre no disco:"),
     ("Time of Completion:", "Horário de término:"),
     ("Time Offset", "Deslocar no tempo"),
     ("Time Ripples", "Ondas no tempo"),
     ("Time Selection", "Seleção de tempo"),
+    (
+        "Time selection envelope fades (ms):",
+        "Fades de envelope na seleção de tempo (ms):",
+    ),
     ("Time Stretch", "Esticar o tempo"),
+    (
+        "Time Stretch/Compress Tool",
+        "Ferramenta de compressão/expansão de tempo",
+    ),
     ("Time stretch/pitch shift", "Esticar tempo/mudar tom"),
+    (
+        "Time the ruler should show at the cursor:",
+        "Tempo que a régua deve mostrar no cursor:",
+    ),
     ("Time-Lapse", "Time-lapse"),
     ("Timecode", "Código de tempo"),
     ("Timecode format", "Formato do código de tempo"),
@@ -5387,9 +14547,37 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Timecode Out", "Timecode de saída"),
     ("Timed Sequence", "Sequência temporizada"),
     ("Timed, Fade on Black", "Temporizada, esmaecer sobre preto"),
+    (
+        "Timed, Scroll Right, on Frosty White",
+        "Temporizada, rolar para a direita, sobre branco fosco",
+    ),
+    (
+        "Timed, Wipe In/Out, on Black",
+        "Temporizada, revelar e ocultar, sobre preto",
+    ),
+    (
+        "Timed, Zoom In/Out on Blue",
+        "Temporizada, aproximar e afastar sobre azul",
+    ),
+    (
+        "TimeLapse-Flicker Reduction",
+        "Redução de cintilação (Lapso de tempo)",
+    ),
     ("Timeline", "Linha do tempo"),
+    (
+        "Timeline overwrite off: what the Trimmer adds lies over the events.",
+        "Sobrescrita da timeline desligada: o que a Unidade de corte adiciona fica sobre os eventos.",
+    ),
+    (
+        "Timeline overwrite on: what the Trimmer adds replaces what lies there.",
+        "Sobrescrita da timeline ligada: o que a Unidade de corte adiciona substitui o que está lá.",
+    ),
     ("Timeline Top Layout", "Layout superior da linha do tempo"),
     ("Timeline zoom", "Zoom da timeline"),
+    (
+        "Times are in seconds. Exit codes: 0 done, 1 a tool failed, 2 the command was not understood.",
+        "Os tempos são em segundos. Códigos de saída: 0 feito, 1 uma ferramenta falhou, 2 o comando não foi entendido.",
+    ),
     ("Time…", "Tempo…"),
     ("Tint", "Tonalidade"),
     ("Tint Amount", "Quantidade de tonalidade"),
@@ -5429,12 +14617,32 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Titles and Text", "Títulos e texto"),
     ("To", "Até"),
     ("To and Fro", "Vaivém"),
+    (
+        "To apply Histogram Smoothing, click the Calculate.",
+        "Para aplicar a Suavização do histograma, clique em Calcular.",
+    ),
+    (
+        "To enable motion compensation, use Motion Tracking panel for generating motion data.",
+        "Para ativar a compensação de movimento, use o painel de Rastreamento de movimento para gerar os dados de movimento.",
+    ),
+    (
+        "To save there, allow BananaV in Windows Security › Virus & threat protection › Manage ransomware protection › Allow an app through Controlled folder access, or choose another folder.",
+        "Para salvar lá, permita o BananaV em Segurança do Windows › Proteção contra vírus e ameaças › Gerenciar proteção contra ransomware › Permitir um aplicativo por meio do Acesso controlado a pastas, ou escolha outra pasta.",
+    ),
+    (
+        "To stabilize the video, click the Stabilize / Analyze Motion button. Do not attempt to preview the media or play your project while stabilization is in process.",
+        "Para estabilizar o vídeo, clique no botão Estabilizar / Analisar movimento. Não tente visualizar a mídia nem reproduzir o projeto enquanto a estabilização estiver em andamento.",
+    ),
     ("To:", "Para:"),
     ("Toggle Automation Mode", "Alternar modo de automação"),
     ("Tolerance", "Tolerância"),
     ("Tone", "Tom"),
     ("Tone {} Hz", "Tom {} Hz"),
     ("Tongues", "Línguas"),
+    (
+        "Tongues of flame rise through the picture.",
+        "Línguas de fogo sobem pela imagem.",
+    ),
     ("Too Bright", "Claro demais"),
     ("Too Dark", "Escuro demais"),
     ("Toolbar", "Barra de ferramentas"),
@@ -5450,25 +14658,69 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Top Right", "Superior direito"),
     ("Top right", "Superior direito"),
     ("Top to Bottom", "De cima para baixo"),
+    (
+        "Top, Large Loop, Red Light",
+        "Topo, laço grande, luz vermelha",
+    ),
+    (
+        "Top, Tight Curl, Opaque, Red Light",
+        "Topo, rolo justo, opaco, luz vermelha",
+    ),
+    (
+        "Top, Tight Fold, Opaque, Red Light",
+        "Topo, dobra justa, opaco, luz vermelha",
+    ),
     ("Top-and-Bottom", "Superior e inferior"),
     ("Top-Bottom", "Em cima e embaixo"),
     ("Top-Down, Hard Edge", "De cima para baixo, borda rígida"),
     ("Top-Down, Soft Edge", "De cima para baixo, beirada suave"),
+    (
+        "Top-Left, Diagonal, Blend In",
+        "Superior esquerdo, diagonal, mesclado",
+    ),
+    (
+        "Top-Left, Diagonal, Soft Edge",
+        "Superior esquerdo, diagonal, borda suave",
+    ),
     ("Top-Left, Medium Curl", "Superior esquerdo, rolo médio"),
     ("Top-Left, Medium Fold", "Superior esquerdo, dobra média"),
     ("Top-Left, Medium Loop", "Superior esquerdo, laço médio"),
+    (
+        "Top-Left, Opaque, No Loop",
+        "Superior esquerdo, opaco, sem laço",
+    ),
+    (
+        "Top-Left, Slide, Tight Curl, Opaque",
+        "Superior esquerdo, deslizando, rolo justo, opaco",
+    ),
+    (
+        "Top-Left, Slide, Tight Fold, Opaque",
+        "Superior esquerdo, deslizando, dobra justa, opaco",
+    ),
+    (
+        "Top-Right, Diagonal, Soft Edge",
+        "Superior direito, diagonal, borda suave",
+    ),
     ("Top-Right, Medium Curl", "Superior direito, rolo médio"),
     ("Top-Right, Medium Fold", "Superior direito, dobra média"),
     ("Top-Right, Medium Loop", "Superior direito, laço médio"),
     ("Top…", "Superior…"),
     ("Torn Bands", "Faixas rasgadas"),
     ("Touch", "Toque"),
+    (
+        "Toward gray: 1 takes all the color away.",
+        "Rumo ao cinza: 1 tira toda a cor.",
+    ),
     ("Toxic", "Tóxico"),
     ("Toy Pegs", "Pinos de brinquedo"),
     ("Track", "Trilha"),
     ("track", "trilha"),
     ("Track backward", "Rastrear para trás"),
     ("Track both directions", "Rastrear nas duas direções"),
+    (
+        "Track buffering (seconds):",
+        "Buffer por trilha (segundos):",
+    ),
     ("Track Colors", "Cores das trilhas"),
     ("Track Composite Level", "Nível composto da trilha"),
     ("Track Compressor", "Compressor da trilha"),
@@ -5482,21 +14734,53 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Track FX:", "FX da trilha:"),
     ("Track FX…", "FX da trilha…"),
     ("Track Group", "Grupo de trilhas"),
+    (
+        "Track groups were put back together.",
+        "Os grupos de trilhas foram refeitos.",
+    ),
     ("Track Keyframes", "Quadros-chave da trilha"),
     ("Track List", "Lista de trilhas"),
     ("Track Mask", "Rastrear máscara"),
     ("Track Motion", "Movimento da trilha"),
+    (
+        "Track Motion default smoothness:",
+        "Suavidade padrão do Track Motion:",
+    ),
     ("Track Motion: {}", "Movimento da trilha: {}"),
     ("Track Motion…", "Movimento da trilha…"),
     ("Track Mute", "Trilha silenciada"),
     ("Track Noise Gate", "Portão de ruído da trilha"),
     ("Track one frame backward", "Rastrear um quadro para trás"),
+    (
+        "Track one frame forward",
+        "Rastrear um quadro para a frente",
+    ),
     ("Track outside Region", "Rastrear fora da região"),
+    (
+        "Track Overlay Level Change",
+        "Alteração do nível de sobreposição da trilha",
+    ),
     ("Track Point 1", "Rastrear o ponto 1"),
     ("Track Point 2", "Rastrear o ponto 2"),
     ("Track Point 3", "Rastrear o ponto 3"),
     ("Track Point 4", "Rastrear o ponto 4"),
+    (
+        "Track prefader sends listen to mute",
+        "Envios pré-fader da trilha obedecem ao mudo",
+    ),
     ("Track Properties", "Propriedades da trilha"),
+    (
+        "Track Select Backward Tool",
+        "Ferramenta Selecionar retrocesso de faixa",
+    ),
+    (
+        "Track Select Forward (A) and Track Select Backward (Shift+A): a click selects every event from there to the end, or to the start, on all tracks. Shift held: only that track. Alt+Shift: only that track, its events' groups left out.",
+        "Selecionar avanço de faixa (A) e Selecionar retrocesso de faixa (Shift+A): um clique seleciona todos os eventos dali até o fim, ou até o início, em todas as trilhas. Com Shift: só aquela trilha. Alt+Shift: só aquela trilha, sem os grupos dos eventos.",
+    ),
+    (
+        "Track Select Forward Tool",
+        "Ferramenta Selecionar avanço de faixa",
+    ),
     ("Track Select tools", "Ferramentas Selecionar faixa"),
     ("Track Volume", "Volume da trilha"),
     ("Track {}", "Faixa {}"),
@@ -5513,7 +14797,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Traditional VU", "VU tradicional"),
     ("Trailing region", "Região atrás"),
     ("Trails", "Rastros"),
+    (
+        "Transfer Text Properties",
+        "Transferir propriedades do texto",
+    ),
+    (
+        "Transfer the motion to an effect",
+        "Transferir o movimento para um efeito",
+    ),
     ("Transform", "Transformar"),
+    (
+        "Transform: move, resize and turn the event on the preview",
+        "Transformar: mover, redimensionar e girar o evento na prévia",
+    ),
     ("Transistor 1", "Transistor 1"),
     ("Transistor 2", "Transistor 2"),
     ("Transition", "Transição"),
@@ -5525,8 +14821,16 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Translate Y", "Transladar Y"),
     ("Translation", "Deslocamento"),
     ("Translation + Rotation", "Deslocamento + rotação"),
+    (
+        "Translation + Rotation + Scale",
+        "Deslocamento + rotação + escala",
+    ),
     ("Translucent Blue Border", "Borda azul translúcida"),
     ("Transparency", "Transparência"),
+    (
+        "Transparency from the alpha, the luminance or a color channel.",
+        "Transparência a partir do alfa, da luminância ou de um canal de cor.",
+    ),
     ("Transparent", "Transparente"),
     ("Transparent background", "Fundo transparente"),
     ("Transport", "Transporte"),
@@ -5541,29 +14845,93 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Tremolo wah", "Wah tremolo"),
     ("Triangle", "Triângulo"),
     ("Triangle 1", "Triângulo 1"),
+    (
+        "Triangle Cut Out, Blue Border",
+        "Triângulo recortado, borda azul",
+    ),
+    (
+        "Triangle Down, Out, Center",
+        "Triângulo para baixo, para fora, centro",
+    ),
     ("Triangle left", "Triângulo para a esquerda"),
     ("Triangle right", "Triângulo para a direita"),
     ("Triangle upside down", "Triângulo de cabeça para baixo"),
+    (
+        "Triangle, Out, Bottom, Black Border",
+        "Triângulo, para fora, embaixo, borda preta",
+    ),
     ("Triangles", "Triângulos"),
+    (
+        "Trigger from MIDI Timecode",
+        "Disparador do código de tempo MIDI",
+    ),
+    (
+        "Trigger from MIDI Timecode settings:",
+        "Configurações do Disparador do código de tempo MIDI:",
+    ),
     ("Trim", "Aparar"),
     ("Trim Adjacent", "Aparar adjacente"),
     ("Trim End", "Fim do corte"),
     ("Trim Event", "Aparar evento"),
     ("Trim Event End", "Aparar fim do evento"),
     ("Trim Event Start", "Aparar início do evento"),
+    (
+        "Trim Event to Include All Frames",
+        "Recortar evento para incluir todos os quadros",
+    ),
+    (
+        "Trim event to include all frames",
+        "Recortar evento para incluir todos os quadros",
+    ),
     ("Trim Start", "Início de aparo"),
+    (
+        "Trim start / end to cursor",
+        "Aparar início / fim até o cursor",
+    ),
     ("Trim to loop region", "Aparar à região de loop"),
     ("Trimmer", "Unidade de corte"),
+    (
+        "Trimmer markers and regions are no longer saved automatically.",
+        "Os marcadores e regiões da unidade de corte não são mais salvos automaticamente.",
+    ),
+    (
+        "Trimmer markers and regions are now saved with the media file.",
+        "Os marcadores e regiões da unidade de corte agora são salvos com o arquivo de mídia.",
+    ),
+    (
+        "Trimmer on External Monitor",
+        "Unidade de corte no monitor externo",
+    ),
     ("Trip", "Viagem"),
     ("Trip Stripes", "Listras viajantes"),
     ("TripHop Triplets", "Tercinas trip-hop"),
     ("TripleDelay", "Delay triplo"),
     ("Tritone", "Três cores"),
     ("true or false", "true ou false"),
+    (
+        "True Peak Blocking Filter",
+        "Filtro de bloqueio de pico verdadeiro",
+    ),
     ("True Peak Range", "Alcance de pico verdadeiro"),
     ("True Peaks", "Picos reais"),
     ("Try On Drums", "Teste na bateria"),
+    (
+        "Try on Drums at 120 BPM - use mix and depth",
+        "Teste na bateria a 120 BPM - use mistura e profundidade",
+    ),
+    (
+        "Trying the VST 3 plug-ins, each in a process of its own: {} of {}…",
+        "Testando os plug-ins VST 3, cada um num processo próprio: {} de {}…",
+    ),
     ("Tube 1", "Válvula 1"),
+    (
+        "Tube console - Master Buss",
+        "Console valvulado - bus master",
+    ),
+    (
+        "Tube console - place on every mixer channel",
+        "Console valvulado - em cada canal do mixer",
+    ),
     ("Tube Fryer", "Fritadeira valvulada"),
     ("Tube Glow", "Brilho de tubo"),
     ("Tube Stage", "Estágio valvulado"),
@@ -5584,11 +14952,59 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Turn Each", "Giro de cada um"),
     ("Turn in Space", "Girar no espaço"),
     ("Turn Over", "Inverter o quê"),
+    (
+        "Turn Show Video Monitor off first: the picture is in the Trimmer.",
+        "Desligue Mostrar monitor de vídeo antes: a imagem está na Unidade de corte.",
+    ),
+    (
+        "Turn the field of view around x-axis.",
+        "Girar o campo de visão em torno do eixo x.",
+    ),
+    (
+        "Turn the field of view around y-axis.",
+        "Girar o campo de visão em torno do eixo y.",
+    ),
+    (
+        "Turn the field of view around z-axis.",
+        "Girar o campo de visão em torno do eixo z.",
+    ),
     ("Turned Apart", "Separados por giro"),
     ("Turning", "Rotação do céu"),
     ("Turning Box", "Caixa girando"),
     ("Turns", "Voltas"),
+    (
+        "Turns a 360° picture's field of view around its three axes.",
+        "Gira o campo de visão de uma imagem 360° em torno dos três eixos.",
+    ),
     ("Turns About", "Gira em torno de"),
+    (
+        "Turns every color's hue: a whole turn is 1, half way gives the opposite colors.",
+        "Gira a matiz de todas as cores: uma volta inteira é 1; meia volta dá as cores opostas.",
+    ),
+    (
+        "Turns the colors' hue and scales their saturation and lightness.",
+        "Gira a matiz das cores e multiplica a saturação e a luminosidade delas.",
+    ),
+    (
+        "Turns the colors, makes them stronger or weaker, and tints the picture.",
+        "Gira as cores, deixa-as mais fortes ou mais fracas e tinge a imagem.",
+    ),
+    (
+        "Turns the hues of what the limits pick, in degrees around the vectorscope.",
+        "Gira as matizes do que os limites escolhem, em graus ao redor do vetorscópio.",
+    ),
+    (
+        "Turns the picture clockwise around its middle, in degrees.",
+        "Gira a imagem em torno do meio dela, no sentido horário, em graus.",
+    ),
+    (
+        "Turns the picture into blocks of one color, across, down or both: to hide a face, or for a retro look.",
+        "Transforma a imagem em blocos de uma cor, na horizontal, na vertical ou nas duas: para esconder um rosto ou dar um ar retrô.",
+    ),
+    (
+        "Turns the picture over: its light, its colors, or each channel.",
+        "Inverte a imagem: a luz, as cores ou cada canal.",
+    ),
     ("Turns the window, in degrees.", "Gira a janela, em graus."),
     ("Turns To", "Gira para"),
     ("TV Look", "Visual de TV"),
@@ -5603,17 +15019,61 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Twist In", "Girar para dentro"),
     ("Twisting", "Torcendo"),
     ("Two Colors", "Duas cores"),
+    (
+        "Two delays, digital, analog or bucket brigade, in ms or notes of the tempo.",
+        "Dois delays, digital, analógico ou bucket brigade, em ms ou notas do andamento.",
+    ),
+    (
+        "Two doors open from the middle, or close from the edges, onto the next picture.",
+        "Duas portas se abrem do meio, ou se fecham a partir das bordas, sobre a próxima imagem.",
+    ),
     ("Two Flows", "Dois fluxos"),
     ("Two Hands", "Dois ponteiros"),
     ("Two Rectangles", "Dois retângulos"),
+    (
+        "Two sets of rings crossing decide where the other picture comes.",
+        "Dois conjuntos de anéis que se cruzam decidem onde a outra imagem vem.",
+    ),
+    (
+        "Two sets of rings or lines crossing.",
+        "Dois conjuntos de anéis ou linhas que se cruzam.",
+    ),
+    (
+        "Two sets of squares, one after the other.",
+        "Dois conjuntos de quadrados, um após o outro.",
+    ),
     ("Two Stops Over", "Dois pontos a mais"),
     ("Two-Strip Color", "Bicromia"),
     ("Two-Strip Film", "Filme de duas tiras"),
     ("Two-Tone Threshold", "Limiar em dois tons"),
     ("Type", "Tipo"),
     ("Type the note here", "Digite a nota aqui"),
+    (
+        "Type the position in the ruler's format.",
+        "Digite a posição no formato da régua.",
+    ),
+    (
+        "Type the timecode in its format.",
+        "Digite o timecode no formato dele.",
+    ),
     ("Type: {}", "Tipo: {}"),
     ("UK PPM", "PPM britânico"),
+    (
+        "Unable to find enough similarities in images to correct automatically.",
+        "Não foi possível encontrar similaridades suficiente nas imagens para corrigí-las automaticamente.",
+    ),
+    (
+        "Uncompressed audio in a Wave file (RF64 past 4 GB).",
+        "Áudio sem compressão em um arquivo Wave (RF64 acima de 4 GB).",
+    ),
+    (
+        "Uncompressed audio in Apple's AIFF.",
+        "Áudio sem compressão no AIFF da Apple.",
+    ),
+    (
+        "Uncompressed audio in Wave64, for files of any size.",
+        "Áudio sem compressão em Wave64, para arquivos de qualquer tamanho.",
+    ),
     ("Undefined", "Indefinida"),
     ("Under", "Por baixo"),
     ("Under the Microscope", "No microscópio"),
@@ -5631,7 +15091,23 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Uneven Threads", "Fios irregulares"),
     ("Unevenness", "Irregularidade"),
     ("Unfreeze Frame", "Descongelar quadro"),
+    (
+        "Ungroup Selected Tracks",
+        "Desagrupar as trilhas selecionadas",
+    ),
     ("Uniform Scale", "Escala uniforme"),
+    (
+        "Universal Product Code / Media Catalog Number:",
+        "Código Universal de Produto / Número de Catálogo de Mídia:",
+    ),
+    (
+        "Unknown argument \"{}\" (the tool takes: {}).",
+        "Argumento desconhecido \"{}\" (a ferramenta recebe: {}).",
+    ),
+    (
+        "Unknown argument \"{}\": the tool takes none.",
+        "Argumento desconhecido \"{}\": a ferramenta não recebe nenhum.",
+    ),
     ("Unknown command: {}", "Comando desconhecido: {}"),
     ("Unknown envelope: {}", "Envelope desconhecido: {}"),
     ("Unknown option: {}", "Opção desconhecida: {}"),
@@ -5651,46 +15127,186 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Up / Down Arrow", "Seta para cima / baixo"),
     ("Up One Folder", "Pasta acima"),
     ("up to eight bands", "até oito bandas"),
+    (
+        "Up to eight bands drawn on a graph, on both channels, one of them, the middle or the sides.",
+        "Até oito bandas desenhadas num gráfico, nos dois canais, em um deles, no meio ou nos lados.",
+    ),
+    (
+        "Up to eight echoes of one delay line, each with its own time, level and side.",
+        "Até oito ecos de uma linha de atraso, cada um com seu tempo, nível e lado.",
+    ),
+    (
+        "Up to five masks — rectangles, ovals, diamonds or Bézier curves — that cut the picture out, or keep the effects before it inside them.",
+        "Até cinco máscaras — retângulos, ovais, losangos ou curvas Bézier — que recortam a imagem, ou mantêm dentro delas os efeitos anteriores.",
+    ),
     ("Up to Next Header", "Até o próximo título"),
+    (
+        "Up to Next Header or Single Item",
+        "Até o próximo título ou item simples",
+    ),
     ("Update", "Atualizar"),
+    (
+        "Update Scopes While Playing",
+        "Atualizar os alcances durante a reprodução",
+    ),
+    (
+        "Update Timecode to Timeline Cursor",
+        "Atualizar o timecode para o cursor da timeline",
+    ),
     ("Upper", "Superior"),
     ("Upper field first", "Campo superior primeiro"),
+    (
+        "Upper Left, Scaled, No Angle, Opaque",
+        "Superior esquerdo, reduzido, sem ângulo, opaco",
+    ),
+    (
+        "Upper Right, Scaled, No Angle, Opaque",
+        "Superior direito, reduzido, sem ângulo, opaco",
+    ),
     ("Upper-Right Glow", "Brilho superior direito"),
     ("Upright", "Em pé"),
     ("Upright Video", "Vídeo em pé"),
     ("Upside Down", "De cabeça para baixo"),
+    (
+        "Usage: bananav-cli <command> [arguments]",
+        "Uso: bananav-cli <comando> [argumentos]",
+    ),
+    (
+        "Use All Streams and Channels",
+        "Usar todos os fluxos e canais",
+    ),
+    (
+        "Use Alternate High DPI Settings",
+        "Usar configurações alternativas de DPI alto",
+    ),
+    (
+        "Use audio-capable preview device during external video preview",
+        "Usar o áudio do dispositivo de prévia durante a prévia de vídeo externa",
+    ),
     ("Use Case", "Caso de uso"),
+    (
+        "Use current preset as default",
+        "Usar a predefinição atual como padrão",
+    ),
+    (
+        "Use custom metronome sounds",
+        "Usar sons de metrônomo personalizados",
+    ),
     ("Use custom timecode:", "Usar timecode personalizado:"),
+    (
+        "Use default metronome sounds",
+        "Usar os sons padrão do metrônomo",
+    ),
+    (
+        "Use GPU processing for ACES color management",
+        "Usar a placa de vídeo no gerenciamento de cores ACES",
+    ),
+    (
+        "Use HH:MM:SS;FF or a number of seconds.",
+        "Use HH:MM:SS;QQ ou um número de segundos.",
+    ),
+    (
+        "Use HH:MM:SS;FF or seconds.",
+        "Use HH:MM:SS;QQ ou segundos.",
+    ),
+    (
+        "Use High DPI scaling (where available)",
+        "Usar escala para DPI alto (onde disponível)",
+    ),
     ("Use legacy disc drivers", "Usar drivers de disco antigos"),
+    (
+        "Use legacy track send gain",
+        "Usar o ganho de envio de trilha antigo",
+    ),
     ("Use linear scrub range", "Usar faixa de percurso linear"),
     ("Use longer look-ahead", "Olhar mais à frente"),
     ("Use Media Frame Rate", "Usar taxa de quadros da mídia"),
     ("Use motion compensation", "Usar compensação de movimento"),
     ("Use Project Frame Rate", "Usar taxa de quadros do projeto"),
+    (
+        "Use project output rotation setting",
+        "Usar a rotação de saída do projeto",
+    ),
+    (
+        "Use Project Resample Mode",
+        "Usar modo de obtenção de nova amostra do projeto",
+    ),
     ("Use Project Settings", "Usar as configurações do projeto"),
+    (
+        "Use right mouse button to switch to the Selection Edit Tool",
+        "Usar o botão direito do mouse para mudar para a Ferramenta de edição de seleção",
+    ),
     ("Use SPTI direct", "Usar SPTI direto"),
+    (
+        "Use strict Red Book specification for DAO validation",
+        "Usar a especificação Red Book estrita na validação de DAO",
+    ),
+    (
+        "Use the ruler's format, HH:MM:SS;FF or seconds.",
+        "Use o formato da régua, HH:MM:SS;QQ ou segundos.",
+    ),
     ("Use the Track's", "Usar os da trilha"),
     ("Use this folder", "Usar esta pasta"),
+    (
+        "Use this track's settings as the defaults for new tracks:",
+        "Usar as configurações desta trilha como padrão para as novas trilhas:",
+    ),
     ("Use timecode in file", "Usar o timecode do arquivo"),
     ("Use Vertical Meters", "Usar medidores verticais"),
+    (
+        "Use Windows monitor data",
+        "Usar os dados do monitor do Windows",
+    ),
+    (
+        "User defined surface control mappings:",
+        "Mapeamentos dos controles definidos pelo usuário:",
+    ),
+    (
+        "User offset (samples) (ms):",
+        "Deslocamento do usuário (amostras) (ms):",
+    ),
     ("User Switch A", "Pedal A"),
     ("User Switch B", "Pedal B"),
     ("User View", "Visão do usuário"),
     ("Uses this mask.", "Usa esta máscara."),
     ("Utilities", "Utilitários"),
     ("Utility", "Utilitários"),
+    (
+        "Values from this up give High out.",
+        "Os valores deste para cima dão a Saída alta.",
+    ),
+    (
+        "Values up to this give Low out.",
+        "Os valores até este dão a Saída baixa.",
+    ),
     ("Vapor", "Vapor"),
     ("Vaporwave", "Vaporwave"),
     ("Variable", "Variável"),
     ("Variable bit rate (VBR)", "Taxa de bits variável (VBR)"),
+    (
+        "VBR, 44,100 Hz, Stereo, Quality 0.40",
+        "VBR, 44.100 Hz, Estéreo, Qualidade 0,40",
+    ),
+    (
+        "VBR, 48,000 Hz, Stereo, Quality 0.60",
+        "VBR, 48.000 Hz, Estéreo, Qualidade 0,60",
+    ),
     ("VCD NTSC", "VCD NTSC"),
     ("VCD PAL", "VCD PAL"),
     ("Vectorscope", "Vetorscópio"),
     ("Vectorscope/RGB Parade", "Vetorscópio/Parada RGB"),
     ("Vectorscope/Waveform", "Vetorscópio/Forma de onda"),
+    (
+        "Vectorscope/Waveform/Histogram",
+        "Vetorscópio/Forma de onda/Histograma",
+    ),
     ("VEG Project", "Projeto VEG"),
     ("VEG Project (*.veg)", "Projeto VEG (*.veg)"),
     ("VEG Project (*.veg)…", "Projeto VEG (*.veg)…"),
+    (
+        "VEG Project (Experimental) (*.veg)…",
+        "Projeto VEG (Experimental) (*.veg)…",
+    ),
     ("Veil", "Véu"),
     ("Veins", "Veios"),
     ("Velocity", "Velocidade"),
@@ -5706,7 +15322,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Vertical diffusion", "Difusão vertical"),
     ("Vertical Extreme", "Vertical extremo"),
     ("Vertical flip", "Inverter na vertical"),
+    (
+        "Vertical grid divisions (#):",
+        "Divisões verticais da grade (nº):",
+    ),
     ("Vertical HD 1080-30p", "HD vertical 1080-30p"),
+    (
+        "Vertical In, Red Border",
+        "Vertical para dentro, borda vermelha",
+    ),
     ("Vertical Light", "Vertical leve"),
     ("Vertical mirror", "Espelho vertical"),
     ("Vertical offset", "Deslocamento vertical"),
@@ -5719,7 +15343,23 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Vertical sync", "Sincronização vertical"),
     ("Vertical Tooth Blinds", "Persiana dentada vertical"),
     ("Vertical waves", "Ondas verticais"),
+    (
+        "Vertical, In, No Border",
+        "Vertical, para dentro, sem borda",
+    ),
+    (
+        "Vertical, In, White Border",
+        "Vertical, para dentro, borda branca",
+    ),
+    (
+        "Vertical, Out, Black Border",
+        "Vertical, para fora, borda preta",
+    ),
     ("Vertical, Out, No Border", "Vertical, para fora, sem borda"),
+    (
+        "Vertical, Out, Red Border",
+        "Vertical, para fora, borda vermelha",
+    ),
     ("Very Bright", "Muito claro"),
     ("Very Dark", "Muito escuro"),
     ("Very fast clipper", "Cortador muito rápido"),
@@ -5740,12 +15380,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Video Bus Track", "Trilha de barramento de vídeo"),
     ("Video Channels", "Canais de vídeo"),
     ("Video editor", "Editor de vídeo"),
+    (
+        "Video editor written in Rust.",
+        "Editor de vídeo escrito em Rust.",
+    ),
+    (
+        "Video effects only apply to video clips.",
+        "Efeitos de vídeo só se aplicam a clipes de vídeo.",
+    ),
     ("Video Encoder:", "Codificador de vídeo:"),
     ("Video Envelopes", "Envelopes de vídeo"),
     ("Video Event", "Evento de vídeo"),
     ("Video Event Frames", "Fotogramas de evento de vídeo"),
     ("Video Event FX", "FX de evento de vídeo"),
     ("Video Event FX…", "FX de evento de vídeo…"),
+    (
+        "Video Event Pan/Crop…",
+        "Recorte/panorâmica de evento de vídeo…",
+    ),
     ("Video Files", "Arquivos de vídeo"),
     ("Video format:", "Formato de vídeo:"),
     ("Video format: {}", "Formato de vídeo: {}"),
@@ -5757,17 +15409,45 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Video Only", "Só o vídeo"),
     ("video output", "saída de vídeo"),
     ("Video Output", "Saída de vídeo"),
+    (
+        "Video Output Color Grading",
+        "Gradação de cor da saída de vídeo",
+    ),
     ("Video Output FX", "FX de saída de vídeo"),
     ("Video Output FX:", "FX da saída de vídeo:"),
     ("Video Output FX…", "FX de saída de vídeo…"),
     ("Video Preview", "Pré-visualização de vídeo"),
     ("Video Preview display", "Exibição da prévia de vídeo"),
+    (
+        "Video Preview on External Monitor",
+        "Prévia de vídeo no monitor externo",
+    ),
+    (
+        "Video Preview on External Monitor (Alt+Shift+4)",
+        "Prévia de vídeo no monitor externo (Alt+Shift+4)",
+    ),
+    (
+        "Video Preview Preferences…",
+        "Preferências da pré-visualização de vídeo…",
+    ),
     ("Video Processing:", "Processamento de vídeo:"),
+    (
+        "Video rendering quality:",
+        "Qualidade de renderização do vídeo:",
+    ),
+    (
+        "Video Scope Settings",
+        "Configurações dos alcances de vídeo",
+    ),
     ("Video Scopes", "Alcances de vídeo"),
     ("Video settings", "Configurações de vídeo"),
     ("Video Stabilization", "Estabilização de vídeo"),
     ("Video stream #{}", "Fluxo de vídeo nº {}"),
     ("Video Supersampling", "Superamostragem de vídeo"),
+    (
+        "Video Supersampling: the frames worked out for each frame (double-click: none; Ctrl+drag: fine)",
+        "Video Supersampling: os quadros calculados para cada quadro (duplo clique: nenhum; Ctrl+arrastar: fino)",
+    ),
     ("Video Track", "Trilha de vídeo"),
     ("Video Track FX", "FX de trilha de vídeo"),
     ("Video Track FX…", "FX da trilha de vídeo…"),
@@ -5786,7 +15466,15 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("View transform:", "Transformação de exibição:"),
     ("Viewpoint", "Ponto de vista"),
     ("Views", "Modos de exibição"),
+    (
+        "Views that are not included in the analysis.",
+        "Visualizações que não estão incluídas na análise.",
+    ),
     ("Vignette", "Vinheta"),
+    (
+        "Vignetting is a reduction of an image's brightness or saturation toward the periphery compared to the image center.",
+        "A vinheta reduz a luminosidade ou a saturação de uma imagem em relação ao seu contorno exterior em comparação à imagem central.",
+    ),
     ("Vintage", "Vintage"),
     ("Vintage Mode", "Modo vintage"),
     ("Vintage Organ Toolkit", "Órgão vintage"),
@@ -5808,6 +15496,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Voiceover Gate", "Portão de locução"),
     ("Vol:", "Vol:"),
     ("Volume", "Volume"),
+    (
+        "Volume (double-click: 0 dB; Ctrl+drag: fine)",
+        "Volume (duplo clique: 0 dB; Ctrl+arrastar: ajuste fino)",
+    ),
     ("Volume Down", "Diminuir volume"),
     ("Volume maximizer", "Maximizador de volume"),
     ("Volume Mute", "Desativar som"),
@@ -5817,6 +15509,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Vox Chorus", "Coro de voz"),
     ("Vox Cleanup", "Limpar a voz"),
     ("Vox Decoupler", "Desacoplador de voz"),
+    (
+        "Vox Ensemble Warm + Decoupled",
+        "Ensemble de voz quente e desacoplado",
+    ),
     ("Vox Vibrato Mono", "Vibrato de voz mono"),
     ("Vox Vibrato Stereo", "Vibrato de voz estéreo"),
     ("VST 2 bank", "Banco VST 2"),
@@ -5827,6 +15523,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("VST search folders:", "Pastas de busca de VST:"),
     ("VST3", "VST3"),
     ("VU Meters", "Medidores VU"),
+    (
+        "VU Meters Control Region",
+        "Região de controle dos medidores VU",
+    ),
     ("Wacky", "Maluca"),
     ("Wacky 1", "Maluco 1"),
     ("Wacky 2", "Maluco 2"),
@@ -5839,6 +15539,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wah-wah 3", "Wah-wah 3"),
     ("Wah-wah 4", "Wah-wah 4"),
     ("Wah-wah 5", "Wah-wah 5"),
+    (
+        "Wait for the files being copied, or cancel them.",
+        "Espere os arquivos que estão sendo copiados, ou cancele a cópia.",
+    ),
+    (
+        "Wait for the waveforms to finish computing.",
+        "Aguarde as formas de onda terminarem de ser calculadas.",
+    ),
     ("Wait for vertical sync", "Esperar a sincronização vertical"),
     ("Walkie-talkie", "Walkie-talkie"),
     ("Wall", "Parede"),
@@ -5857,6 +15565,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Warm Summer", "Verão quente"),
     ("Warm Tube Preamp", "Pré valvulado quente"),
     ("Warm Vignette", "Vinheta quente"),
+    (
+        "Warn if creating a nested timeline may adversely affect the project",
+        "Avisar se criar uma linha do tempo aninhada puder prejudicar o projeto",
+    ),
+    (
+        "Warn to save modified nested timeline prior to opening parent timeline",
+        "Avisar para salvar a linha do tempo aninhada modificada antes de abrir a linha do tempo mãe",
+    ),
     ("Warp", "Deformação"),
     ("Warp Flow", "Fluxo deformante"),
     ("Wash", "Banho de luz"),
@@ -5872,10 +15588,30 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wave Dissolve", "Dissolução em ondas"),
     ("Wave of Tiles", "Onda de ladrilhos"),
     ("Waveform", "Forma de onda"),
+    (
+        "Waveform display while recording:",
+        "Exibição de forma de onda durante a gravação:",
+    ),
     ("Waver", "Ondulação da linha"),
     ("Waver Moves", "Movimento da ondulação"),
     ("Waver Size", "Tamanho da ondulação"),
     ("Waves", "Ondas"),
+    (
+        "Waves meeting decide where the other picture comes.",
+        "Ondas que se encontram decidem onde a outra imagem vem.",
+    ),
+    (
+        "Waves meeting, in three colors.",
+        "Ondas que se encontram, em três cores.",
+    ),
+    (
+        "Waves run through the pictures as they change.",
+        "Ondas correm pelas imagens enquanto mudam.",
+    ),
+    (
+        "Waves through the picture, in one direction or two.",
+        "Ondas pela imagem, em uma direção ou duas.",
+    ),
     ("Way", "Sentido"),
     ("Weak Circular", "Circular fraco"),
     ("Weak Fixed Radius", "Raio fixo fraco"),
@@ -5897,13 +15633,293 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wet out", "Saída com efeito"),
     ("Wet slew", "Variação limitada"),
     ("Wet Surface", "Superfície molhada"),
+    (
+        "What a click on the curve does: move, add an anchor, delete one, or add one whose tangents are split.",
+        "O que um clique na curva faz: mover, adicionar uma âncora, apagar uma ou adicionar uma com as tangentes separadas.",
+    ),
+    (
+        "What Calculate measures: the frame at the cursor, the whole event, or each of its frames (Brightness, Contrast and Contrast center keyed at every frame).",
+        "O que o Calcular mede: o quadro no cursor, o evento inteiro ou cada um dos seus quadros (brilho, contraste e centro do contraste com keyframes em todos os quadros).",
+    ),
+    (
+        "What came first comes last.",
+        "O que vinha primeiro vem por último.",
+    ),
     ("What Falls", "O que cai"),
+    (
+        "What fills the room between the two sides.",
+        "O que preenche o espaço entre os dois lados.",
+    ),
+    (
+        "What happens to the pictures while one fades into the other.",
+        "O que acontece com as imagens enquanto uma se mistura na outra.",
+    ),
+    (
+        "What is not bright is see-through instead of black.",
+        "O que não é claro fica transparente em vez de preto.",
+    ),
+    (
+        "What is outside the vignette: blurred, black, white or transparent.",
+        "O que fica fora da vinheta: desfocado, preto, branco ou transparente.",
+    ),
+    (
+        "What shows where pixels would come from outside the frame: nothing, or the picture tiled.",
+        "O que aparece onde os pixels viriam de fora do quadro: nada, ou a imagem repetida lado a lado.",
+    ),
+    (
+        "What shows where the picture no longer reaches.",
+        "O que aparece onde a imagem não chega mais.",
+    ),
+    (
+        "What shows where the reflected picture does not reach.",
+        "O que aparece onde a imagem refletida não chega.",
+    ),
     ("What the mask is made of.", "Do que a máscara é feita."),
+    (
+        "What the taking moves is put back, so only the color leaves.",
+        "O que a retirada move volta, para que só a cor saia.",
+    ),
+    (
+        "What the tracking keyframes: the location, the angle too, or the size too.",
+        "O que o rastreamento marca em keyframes: a localização, também o ângulo, ou também o tamanho.",
+    ),
+    (
+        "What's new in this version",
+        "O que há de novo nesta versão",
+    ),
     ("What's This?", "O que é isto?"),
     ("When playback starts", "Quando a reprodução começa"),
+    (
+        "When playback starts and when the cursor moves",
+        "Quando a reprodução começa e quando o cursor se move",
+    ),
+    (
+        "Where a spotlight points, as Source counts it.",
+        "Para onde o holofote aponta, contado como na Origem.",
+    ),
+    (
+        "Where a timed sequence's lines begin: a part of the frame's height, from its top.",
+        "Onde começam as linhas de uma sequência temporizada: uma parte da altura do quadro, a partir do topo.",
+    ),
+    (
+        "Where across the frame the far point is: 0 the left, 1 the right.",
+        "Onde fica o ponto distante na largura do quadro: 0 a esquerda, 1 a direita.",
+    ),
+    (
+        "Where Calculate puts the picture's brightest part.",
+        "Onde o Calcular põe a parte mais clara da imagem.",
+    ),
+    (
+        "Where Calculate puts the picture's darkest part.",
+        "Onde o Calcular põe a parte mais escura da imagem.",
+    ),
     ("Where It Moves", "Onde se move"),
+    (
+        "Where the anchor point goes: 0, 0 is the frame's lower left, 0.5, 0.5 its middle, 1, 1 its upper right.",
+        "Onde fica o ponto de ancoragem: 0, 0 é o canto inferior esquerdo do quadro, 0,5, 0,5 o meio e 1, 1 o canto superior direito.",
+    ),
+    (
+        "Where the color is full: 1 reaches the frame's corners.",
+        "Onde a cor fica inteira: 1 chega aos cantos do quadro.",
+    ),
+    (
+        "Where the color starts, a part of the outer radius: the clear middle.",
+        "Onde a cor começa, uma parte do raio externo: o meio limpo.",
+    ),
+    (
+        "Where the colors change most: the light parts, the middle tones or the dark parts.",
+        "Onde as cores mudam mais: nas partes claras, nos meios-tons ou nas partes escuras.",
+    ),
+    (
+        "Where the credits' left side is: a part of the frame's width.",
+        "Onde fica o lado esquerdo dos créditos: uma parte da largura do quadro.",
+    ),
+    (
+        "Where the credits' right side is: a part of the frame's width.",
+        "Onde fica o lado direito dos créditos: uma parte da largura do quadro.",
+    ),
+    (
+        "Where the curtains hang to, from the frame's bottom.",
+        "Até onde as cortinas descem, a partir de baixo do quadro.",
+    ),
+    (
+        "Where the horizon is, from the frame's bottom.",
+        "Onde fica o horizonte, a partir de baixo do quadro.",
+    ),
+    (
+        "Where the light is: across and up from the frame's middle (1 is half its longer side), and how high.",
+        "Onde a luz está: na horizontal e para cima a partir do meio do quadro (1 é metade do lado maior), e a que altura.",
+    ),
+    (
+        "Where the light is: across and up over the frame (its edges at -3 and 3), and how high.",
+        "Onde fica a luz: na horizontal e na vertical sobre o quadro (as bordas em -3 e 3), e a que altura.",
+    ),
+    (
+        "Where the light is: the frame's middle 0, 0, its edges -1 and 1, up positive.",
+        "Onde fica a luz: o meio do quadro é 0, 0, as bordas -1 e 1, para cima positivo.",
+    ),
+    (
+        "Where the light is: the rays go out from it.",
+        "Onde fica a luz: os raios saem dela.",
+    ),
+    (
+        "Where the light on the bevel comes from: 0 is the top, going clockwise, in degrees.",
+        "De onde vem a luz no chanfro: 0 é em cima, girando no sentido horário, em graus.",
+    ),
+    (
+        "Where the line of reflection passes: 0, 0 is the lower left corner.",
+        "Por onde passa a linha do reflexo: 0, 0 é o canto inferior esquerdo.",
+    ),
+    (
+        "Where the loop starts: 0 at the frame's far side, 1 at the side the paper comes from.",
+        "Onde o laço começa: 0 no lado oposto do quadro, 1 no lado de onde o papel vem.",
+    ),
+    (
+        "Where the map is see-through, it is lower.",
+        "Onde o mapa é transparente, ele é mais baixo.",
+    ),
+    (
+        "Where the map is see-through, pixels move less.",
+        "Onde o mapa é transparente, os pixels se movem menos.",
+    ),
+    (
+        "Where the mask works: not at all, on the effect, on the lights it starts from, or shown alone.",
+        "Onde a máscara age: em lugar nenhum, no efeito, nas luzes de onde ele parte, ou mostrada sozinha.",
+    ),
+    (
+        "Where the middle of the picture behind goes, 0–1 across and up the frame.",
+        "Onde fica o meio da imagem de trás, de 0 a 1 na largura e na altura do quadro.",
+    ),
+    (
+        "Where the next picture comes in from: an edge, or a line through the middle (Lateral: across, growing up and down; Vertical: down, growing sideways).",
+        "De onde a próxima imagem entra: uma borda, ou uma linha pelo meio (Lateral: de um lado ao outro, crescendo para cima e para baixo; Vertical: de cima a baixo, crescendo para os lados).",
+    ),
+    (
+        "Where the page peels from: 180 the left, 270 the top, 210 the top left corner.",
+        "De onde a página descola: 180 da esquerda, 270 do topo, 210 do canto superior esquerdo.",
+    ),
+    (
+        "Where the page rolls from: 180 the left, 270 the top, 210 the top left corner.",
+        "De onde a página enrola: 180 da esquerda, 270 do topo, 210 do canto superior esquerdo.",
+    ),
+    (
+        "Where the paper comes in from: 180 the left, 270 the top, 210 the top left corner.",
+        "De onde o papel entra: 180 da esquerda, 270 do topo, 210 do canto superior esquerdo.",
+    ),
+    (
+        "Where the picture coming zooms from.",
+        "De onde a imagem que entra vem com o zoom.",
+    ),
+    (
+        "Where the picture going zooms into.",
+        "Para onde a imagem que sai vai com o zoom.",
+    ),
+    (
+        "Where the picture grows from or shrinks into.",
+        "De onde a imagem cresce ou para onde ela encolhe.",
+    ),
+    (
+        "Where the picture splits into four parts.",
+        "Onde a imagem se divide em quatro partes.",
+    ),
+    (
+        "Where the picture's middle goes, 0–1 across and up the frame.",
+        "Onde fica o meio da imagem, de 0 a 1 na largura e na altura do quadro.",
+    ),
+    (
+        "Where the picture's middle is: 0.5, 0.5 is the middle of the frame.",
+        "Onde fica o meio da imagem: 0,5, 0,5 é o meio do quadro.",
+    ),
+    (
+        "Where the second picture comes from: 0 the left, 90 the top, 180 the right, 270 the bottom.",
+        "De onde a segunda imagem vem: 0 a esquerda, 90 o topo, 180 a direita, 270 a parte de baixo.",
+    ),
+    (
+        "Where the shape grows from, in each of the repeated cells.",
+        "De onde a forma cresce, em cada uma das células repetidas.",
+    ),
+    (
+        "Where the shape's middle is: 0, 0 the frame's lower left corner, 1, 1 its upper right.",
+        "Onde fica o meio da forma: 0, 0 é o canto inferior esquerdo do quadro, 1, 1 o superior direito.",
+    ),
     ("Where the star grows from.", "De onde a estrela cresce."),
+    (
+        "Where the time is across the frame, inside its title-safe area.",
+        "Onde o tempo fica na horizontal do quadro, dentro da área segura de título.",
+    ),
+    (
+        "Where the time is up the frame, inside its title-safe area.",
+        "Onde o tempo fica na vertical do quadro, dentro da área segura de título.",
+    ),
     ("Where the waves are.", "Onde as ondas estão."),
+    (
+        "Where the window's middle is: 0.5, 0.5 is the middle of the frame.",
+        "Onde fica o meio da janela: 0,5; 0,5 é o meio do quadro.",
+    ),
+    (
+        "Where this corner of the picture is, 0–1 across and up the frame: set in Free Form, following the picture in the other modes.",
+        "Onde fica este canto da imagem, de 0 a 1 na largura e na altura do quadro: ajustado na Forma livre; nos outros modos, acompanha a imagem.",
+    ),
+    (
+        "Where up the frame the far point is: 0 the top, 1 the bottom.",
+        "Onde fica o ponto distante na altura do quadro: 0 o topo, 1 a base.",
+    ),
+    (
+        "Whether the shape is a window on the picture or a hole in it.",
+        "Se a forma é uma janela para a imagem ou um buraco nela.",
+    ),
+    (
+        "Which line of whites the temperature is read along: auto picks, tungsten is the hot body's, daylight is the sky's.",
+        "Por qual linha de brancos a temperatura se lê: o automático escolhe, a do tungstênio é a do corpo quente, a da luz do dia é a do céu.",
+    ),
+    (
+        "Which lines a timed sequence shows together.",
+        "Quais linhas uma sequência temporizada mostra juntas.",
+    ),
+    (
+        "Which of each area's values: 0 its darkest, 0.5 its middle one, 1 its brightest.",
+        "Qual dos valores de cada área: 0 o mais escuro, 0,5 o do meio, 1 o mais claro.",
+    ),
+    (
+        "Which pictures it happens to: the one going, the one coming or both.",
+        "Em quais imagens o efeito acontece: a que sai, a que entra ou as duas.",
+    ),
+    (
+        "Which side is reflected onto the other: 0 the top half down, 90 the left half, 180 the bottom half up.",
+        "Qual lado é refletido sobre o outro: 0 a metade de cima para baixo, 90 a metade esquerda, 180 a metade de baixo para cima.",
+    ),
+    (
+        "Which tones get the most light: below 0 darker ones, above 0 lighter ones.",
+        "Quais tons recebem mais luz: abaixo de 0 os mais escuros, acima de 0 os mais claros.",
+    ),
+    (
+        "Which way in time the object is followed.",
+        "Em que sentido no tempo o objeto é seguido.",
+    ),
+    (
+        "Which way scrolling credits move.",
+        "Para que lado os créditos rolam.",
+    ),
+    (
+        "Which way the feather goes from the edge: into the mask, out of it, or both.",
+        "Para que lado a suavização vai a partir da borda: para dentro da máscara, para fora ou para os dois.",
+    ),
+    (
+        "Which way the first picture moves aside, the next one the other way, until they change places.",
+        "Para que lado a primeira imagem se afasta, a próxima para o outro, até trocarem de lugar.",
+    ),
+    (
+        "Which way the hand sweeps, from twelve o'clock.",
+        "Para que lado o ponteiro gira, a partir das doze horas.",
+    ),
+    (
+        "Which way the picture circles.",
+        "Para que lado a imagem gira.",
+    ),
+    (
+        "Which way the pictures move: the next one comes in from the other side.",
+        "Para que lado as imagens se movem: a próxima entra pelo outro lado.",
+    ),
     ("Whip Pan", "Chicote de câmera"),
     ("Whirl", "Rodopio"),
     ("Whirlpool", "Turbilhão"),
@@ -5917,6 +15933,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("White is high", "Branco é alto"),
     ("White Marble", "Mármore branco"),
     ("White on Black", "Branco no preto"),
+    (
+        "White parts high and black ones low; off, the other way around.",
+        "Partes brancas altas e pretas baixas; desligado, o contrário.",
+    ),
     ("White Point", "Ponto de branco"),
     ("White porches", "Bordas brancas"),
     ("White Porches", "Bordas brancas"),
@@ -5926,10 +15946,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Whole Frame", "Quadro inteiro"),
     ("Wide", "Larga"),
     ("Wide Box", "Caixa larga"),
+    (
+        "Wide bright areas give no lines, small lights do.",
+        "Áreas claras e largas não dão linhas; luzes pequenas, sim.",
+    ),
+    (
+        "Wide bright areas give no stars, small lights do.",
+        "Áreas claras e largas não dão estrelas; luzes pequenas, sim.",
+    ),
     ("Wide Highlights", "Realces largos"),
     ("Wide Lens", "Grande-angular"),
     ("Wide Open Hall", "Salão bem aberto"),
     ("Wide Streak", "Risco largo"),
+    (
+        "Wider (above 0) or taller (below 0).",
+        "Mais larga (acima de 0) ou mais alta (abaixo de 0).",
+    ),
     ("Wider channels", "Canais mais largos"),
     ("Widescreen (16:9)", "Widescreen (16:9)"),
     ("Width", "Largura"),
@@ -5953,6 +15985,22 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Windows Audio Devices", "Dispositivos de áudio do Windows"),
     ("Windows Default Device", "Dispositivo padrão do Windows"),
     ("Windows Graphics Card", "Placa de vídeo do Windows"),
+    (
+        "Windows Media Audio, encoded by Windows.",
+        "Windows Media Audio, codificado pelo Windows.",
+    ),
+    (
+        "Windows Media Video 9 with Windows Media Audio, encoded by Windows.",
+        "Windows Media Video 9 com Windows Media Audio, codificado pelo Windows.",
+    ),
+    (
+        "Windows Security's Controlled folder access does not let BananaV save files in {}.",
+        "O Acesso controlado a pastas da Segurança do Windows não deixa o BananaV salvar arquivos em {}.",
+    ),
+    (
+        "Windows' decoders use the card's video engine (NVIDIA, AMD or Intel) for H.264, HEVC, VP9 and AV1, and the processor for the rest.",
+        "Os decodificadores do Windows usam o mecanismo de vídeo da placa (NVIDIA, AMD ou Intel) para H.264, HEVC, VP9 e AV1, e o processador para o resto.",
+    ),
     ("Wipe", "Cortina"),
     ("Wipe down", "Cortina para baixo"),
     ("Wipe In Down", "Revelar para baixo"),
@@ -5970,6 +16018,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wipe, Out, Center", "Cortina, para fora, centro"),
     ("Wipes", "Cortinas"),
     ("Wires", "Arames"),
+    (
+        "Without the read the phone's folders stay dark — grant it in the system's settings (Apps › BananaV › Permissions), or use the system's picker, which needs no permission.",
+        "Sem a permissão as pastas do celular ficam escuras — conceda-a nas configurações do sistema (Apps › BananaV › Permissões), ou use o seletor do sistema, que não pede permissão.",
+    ),
     ("Wobble", "Tremido"),
     ("Wood", "Madeira"),
     ("Woodcut", "Xilogravura"),
@@ -5981,6 +16033,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Wrap", "Enrolar"),
     ("Wrap Mode", "Modo de repetição"),
     ("Wrap pixels around", "Repetir os pixels em volta"),
+    (
+        "Wraps the picture round a place, or unrolls a round one.",
+        "Enrola a imagem em volta de um lugar, ou desenrola uma redonda.",
+    ),
+    (
+        "Writes the frame's time, as the project's ruler shows it, over the picture, in white on a black box.",
+        "Escreve o tempo do quadro, como a régua do projeto o mostra, sobre a imagem, em branco numa caixa preta.",
+    ),
     ("Writhing", "Contorção"),
     ("Writing {} File", "Gravando arquivo {}"),
     ("Wrong format", "Formato errado"),
@@ -6008,6 +16068,42 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Yellow Tint", "Tom amarelo"),
     ("Yes", "Sim"),
     ("yes", "sim"),
+    (
+        "You are attempting to cancel the render process. Everything rendered up to this point will be lost. Are you sure you want to cancel rendering?",
+        "Você está tentando cancelar o processo de renderização. Tudo o que foi renderizado até agora será perdido. Tem certeza de que deseja cancelar a renderização?",
+    ),
+    (
+        "You can select a preset for a stereoscopic model.",
+        "Você pode selecionar uma predefinição para um modelo estereoscópico.",
+    ),
+    (
+        "You have the latest BananaV ({}).",
+        "Você tem a versão mais recente do BananaV ({}).",
+    ),
+    (
+        "You must click Apply for changes to take effect.",
+        "Deve clicar em Aplicar para as mudanças serem efetuadas.",
+    ),
+    (
+        "You will no longer be able to undo or redo the edits made so far.",
+        "Não será mais possível desfazer ou refazer as edições feitas até agora.",
+    ),
+    (
+        "Your custom transition code.",
+        "Seu código de transição personalizado.",
+    ),
+    (
+        "Your flicker frequency is synchronized with your project frame rate and will not be visible. For better results, set your flicker frequency to something that is not a multiple of either your project frame rate.",
+        "A frequência da cintilação está sincronizada com a taxa de quadros do projeto e não ficará visível. Para melhores resultados, use uma frequência da cintilação que não seja múltipla da taxa de quadros do projeto.",
+    ),
+    (
+        "Your graphics card is not compatible with GL Transitions.",
+        "Sua placa de vídeo não é compatível com as Transições GL.",
+    ),
+    (
+        "Your video card (or driver) cannot perform this GL transition.",
+        "Sua placa de vídeo (ou driver) não consegue executar esta transição GL.",
+    ),
     ("Z", "Z"),
     ("Z rotations", "Rotações Z"),
     ("Zine", "Zine"),
@@ -6016,6 +16112,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Zoom (%)", "Zoom (%)"),
     ("Zoom Each", "Zoom de cada um"),
     ("Zoom Edit Tool", "Ferramenta de edição de zoom"),
+    (
+        "Zoom Edit Tool (click: zoom in · right-click or Shift+click: zoom out · drag: pan the view)",
+        "Ferramenta de zoom (clique: aproximar · clique direito ou Shift+clique: afastar · arrastar: mover a vista)",
+    ),
     ("Zoom in", "Ampliar"),
     ("Zoom In", "Aproximar"),
     ("Zoom In (Num +)", "Aproximar (Num +)"),
@@ -6023,9 +16123,21 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Zoom In Circle", "Zoom em círculos"),
     ("Zoom In, Bottom-Left", "Ampliar, embaixo à esquerda"),
     ("Zoom In, Bottom-Right", "Ampliar, embaixo à direita"),
+    (
+        "Zoom In, Bottom-Right, Yellow Border",
+        "Ampliar, embaixo à direita, borda amarela",
+    ),
     ("Zoom In, Center", "Ampliar, centro"),
+    (
+        "Zoom In, Center, White Border",
+        "Ampliar, centro, borda branca",
+    ),
     ("Zoom In, Top-Left", "Ampliar, em cima à esquerda"),
     ("Zoom In, Top-Right", "Ampliar, em cima à direita"),
+    (
+        "Zoom in: the next picture grows from Center. Zoom out: the first one shrinks into it.",
+        "Ampliar: a próxima imagem cresce a partir do Centro. Reduzir: a primeira encolhe até ele.",
+    ),
     ("Zoom out", "Reduzir"),
     ("Zoom Out", "Afastar"),
     ("Zoom Out (Num −)", "Afastar (Num −)"),
@@ -6033,12 +16145,24 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Zoom Out, Bottom-Left", "Reduzir, embaixo à esquerda"),
     ("Zoom Out, Bottom-Right", "Reduzir, embaixo à direita"),
     ("Zoom Out, Center", "Reduzir, centro"),
+    (
+        "Zoom Out, Center, Red Border",
+        "Reduzir, centro, borda vermelha",
+    ),
     ("Zoom Out, Top-Left", "Reduzir, em cima à esquerda"),
+    (
+        "Zoom Out, Top-Left, Blue Border",
+        "Reduzir, em cima à esquerda, borda azul",
+    ),
     ("Zoom Out, Top-Right", "Reduzir, em cima à direita"),
     ("Zoom Punch", "Soco de zoom"),
     ("Zoom Quickness", "Rapidez do zoom"),
     ("Zoom Selection", "Seleção de zoom"),
     ("Zoom the timeline", "Zoom na timeline"),
+    (
+        "Zoom the timeline in / out",
+        "Aproximar / afastar a linha do tempo",
+    ),
     ("Zoom Through", "Atravessar com zoom"),
     ("Zoom:", "Zoom:"),
     ("Zoomed Apart", "Separados por zoom"),
@@ -6060,8 +16184,20 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("{} - Left", "{} - Esquerdo"),
     ("{} - Right", "{} - Direito"),
     ("{} <EMPTY>", "{} <VAZIO>"),
+    (
+        "{} already exists. Do you want to replace it?",
+        "{} já existe. Deseja substituí-lo?",
+    ),
+    (
+        "{} already exists: choose another name.",
+        "{} já existe: escolha outro nome.",
+    ),
     ("{} Archive", "{} (arquivo)"),
     ("{} at {} is {}", "{} em {} é {}"),
+    (
+        "{} audio is not supported yet",
+        "O áudio {} ainda não é suportado",
+    ),
     ("{} bit", "{} bits"),
     ("{} Bit", "{} Bits"),
     ("{} Bits", "{} bits"),
@@ -6070,11 +16206,43 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("{} dB", "{} dB"),
     ("{} dB (double-click: 0 dB)", "{} dB (duplo clique: 0 dB)"),
     ("{} dB/oct", "{} dB/oit"),
+    (
+        "{} exists: give \"overwrite\": true to write over it.",
+        "{} existe: dê \"overwrite\": true para gravar por cima.",
+    ),
+    (
+        "{} files are not supported yet",
+        "Arquivos {} ainda não são suportados",
+    ),
     ("{} fps", "{} fps"),
     ("{} Gigabytes", "{} Gigabytes"),
     ("{} Hz, {}-bit, Stereo, PCM", "{} Hz, {} bits, estéreo, PCM"),
     ("{} Hz; {} Bit", "{} Hz; {} bits"),
     ("{} is a folder.", "{} é uma pasta."),
+    (
+        "{} is not a generator: list_available_effects with kind \"generator\" gives them.",
+        "{} não é um gerador: list_available_effects com kind \"generator\" os lista.",
+    ),
+    (
+        "{} is not a project BananaV opens (.bvproj, .veg, .otio, .xml, .fcpxml).",
+        "{} não é um projeto que o BananaV abre (.bvproj, .veg, .otio, .xml, .fcpxml).",
+    ),
+    (
+        "{} is not a transition: list_available_effects with kind \"transition\" gives them.",
+        "{} não é uma transição: list_available_effects com kind \"transition\" as lista.",
+    ),
+    (
+        "{} is not a video effect: list_available_effects with kind \"video\" gives them.",
+        "{} não é um efeito de vídeo: list_available_effects com kind \"video\" os lista.",
+    ),
+    (
+        "{} is not an audio effect: list_available_effects with kind \"audio\" gives them.",
+        "{} não é um efeito de áudio: list_available_effects com kind \"audio\" os lista.",
+    ),
+    (
+        "{} is read-only: its markers and regions cannot be saved.",
+        "{} é somente leitura: os marcadores e regiões dele não podem ser salvos.",
+    ),
     ("{} MB", "{} MB"),
     ("{} Mbps {} {}-{}p Video", "Vídeo de {} Mbps {} {}-{}p"),
     ("{} needs a value.", "{} precisa de um valor."),
@@ -6082,6 +16250,34 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("{} s", "{} s"),
     ("{} snapshot.png", "{} snapshot.png"),
     ("{} takes seconds: {}", "{} recebe segundos: {}"),
+    (
+        "{} video is not supported yet",
+        "O vídeo {} ainda não é suportado",
+    ),
+    (
+        "{} was copied from the removable drive: the project keeps working without it.",
+        "{} foi copiado da unidade removível: o projeto continua funcionando sem ela.",
+    ),
+    (
+        "{} {}.{} — {}
+Double-click: add at the cursor",
+        "{} {}.{} — {}
+Duplo clique: adiciona no cursor",
+    ),
+    (
+        "{} {}.{} — {}
+Double-click: add to the selected events",
+        "{} {}.{} — {}
+Duplo clique: adiciona aos eventos selecionados",
+    ),
+    (
+        "{} · automation control: {}",
+        "{} · controle de automação: {}",
+    ),
+    (
+        "{} · double-click to type it",
+        "{} · clique duas vezes para digitar",
+    ),
     ("{} – {}", "{} – {}"),
     ("{} — {}", "{} — {}"),
     ("{}% L", "{}% E"),
@@ -6089,9 +16285,45 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("{}% of {} MB", "{}% de {} MB"),
     ("{}% R", "{}% D"),
     ("{}, {}", "{}, {}"),
+    (
+        "{}, … (press the second key)",
+        "{}, … (pressione a segunda tecla)",
+    ),
+    (
+        "{}: Banana Split, 32-bit floating point, GPU accelerated, group {}",
+        "{}: Banana Split, 32 bits de ponto flutuante, acelerado pela placa de vídeo, grupo {}",
+    ),
+    (
+        "{}: BananaV, 32-bit floating point",
+        "{}: BananaV, ponto flutuante de 32 bits",
+    ),
+    (
+        "{}: BananaV, 32-bit floating point, GPU accelerated",
+        "{}: BananaV, ponto flutuante de 32 bits, acelerado pela placa de vídeo",
+    ),
+    (
+        "{}: BananaV, 32-bit floating point, GPU accelerated, group {}",
+        "{}: BananaV, ponto flutuante de 32 bits, acelerado pela placa de vídeo, grupo {}",
+    ),
+    (
+        "{}: BananaV, 32-bit floating point, group {}",
+        "{}: BananaV, ponto flutuante de 32 bits, grupo {}",
+    ),
     ("{}: Mask {}", "{}: máscara {}"),
     ("{}: no video to match.", "{}: não há vídeo para igualar."),
+    (
+        "{}: OFX plug-in {}, group {}",
+        "{}: plug-in OFX {}, grupo {}",
+    ),
     ("{}: {}", "{}: {}"),
+    (
+        "{}: {} dB (double-click: 0 dB)",
+        "{}: {} dB (clique duplo: 0 dB)",
+    ),
+    (
+        "{}\nDouble-click: add to the selected events",
+        "{}\nDuplo clique: adiciona aos eventos selecionados",
+    ),
     ("• {} (bypassed)", "• {} (desativado)"),
 ];
 
