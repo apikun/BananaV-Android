@@ -821,6 +821,11 @@ mod tests {
                 break;
             }
         }
+        eprintln!(
+            "PROBE chooser: open={} folder={:?}",
+            h.state().clip_windows.chooser_is_some(),
+            h.state().clip_windows.chooser_folder()
+        );
         click_when_there(&mut h, "Warm look");
         h.run_steps(3);
         click_when_there(&mut h, "Replace");

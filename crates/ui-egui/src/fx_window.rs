@@ -3001,6 +3001,12 @@ impl Chooser {
 
     /// Shows the chooser; `vst` are the VST 3 effects found (offered on
     /// audio chains).
+    /// The folder the chooser shows, for the tests.
+    #[cfg(test)]
+    pub(crate) fn folder(&self) -> Option<&String> {
+        self.folder.as_ref()
+    }
+
     pub fn show(
         &mut self,
         ctx: &egui::Context,
