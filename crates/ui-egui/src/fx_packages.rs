@@ -720,7 +720,7 @@ mod tests {
 
     /// Clicks `label` when it shows, stepping the frames it takes, at most
     /// thirty.
-    fn click_when_there(h: &mut Harness<BananaApp>, label: &str) {
+    fn click_when_there(h: &mut egui_kittest::Harness<BananaApp>, label: &str) {
         for _ in 0..30 {
             if let Some(node) = h.query_all_by_label(label).next() {
                 node.click();
