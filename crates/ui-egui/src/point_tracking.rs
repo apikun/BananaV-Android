@@ -102,9 +102,7 @@ impl BananaApp {
                 .iter()
                 .find(|(n, _)| n == name)
                 .and_then(|(_, v)| match v {
-                    bv_ofx::Value::Num(v) if v.len() >= 2 => {
-                        Some([v[0] as f32, 1.0 - v[1] as f32])
-                    }
+                    bv_ofx::Value::Num(v) if v.len() >= 2 => Some([v[0] as f32, 1.0 - v[1] as f32]),
                     _ => None,
                 })
         };
