@@ -97,7 +97,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("4:3", "4:3"),
     ("9:16", "9:16"),
     ("A Hint", "Uma pitada"),
-    ("A box's height, as percents of the frame's.", "A altura de uma caixa, em porcentos da do quadro."),
+    (
+        "A box's height, as percents of the frame's.",
+        "A altura de uma caixa, em porcentos da do quadro.",
+    ),
     ("Acceptance Angle", "Ângulo de aceitação"),
     ("Alpha From", "Alfa de"),
     ("Alpha to Gray", "Alfa em cinza"),
@@ -131,7 +134,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Despill Angle", "Ângulo do despill"),
     ("Despill Green", "Remoção do verde"),
     ("Double Speed", "Dobro da velocidade"),
-    ("Draws the three ranges instead of the picture.", "Desenha as três faixas em vez do quadro."),
+    (
+        "Draws the three ranges instead of the picture.",
+        "Desenha as três faixas em vez do quadro.",
+    ),
     ("EBU", "EBU"),
     ("EBU Card", "Cartão EBU"),
     ("Expand", "Expandir"),
@@ -166,12 +172,18 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "How far about each point it looks for the pattern, as percents of the frame's height.",
         "Até que longe de cada ponto ele procura o padrão, em porcentos da altura do quadro.",
     ),
-    ("How far off the locus of whites, green to magenta.", "Quão longe da linha de brancos, do verde ao magenta."),
+    (
+        "How far off the locus of whites, green to magenta.",
+        "Quão longe da linha de brancos, do verde ao magenta.",
+    ),
     (
         "How far the edges fade, as percents of the frame's height.",
         "O quanto as bordas se apagam, em porcentos da altura do quadro.",
     ),
-    ("How many times as fast; under one it is slower.", "Quantas vezes mais rápido; abaixo de um, mais lento."),
+    (
+        "How many times as fast; under one it is slower.",
+        "Quantas vezes mais rápido; abaixo de um, mais lento.",
+    ),
     (
         "How much of the key color is taken back off what stays (the screen and the color ways); nothing leaves it be.",
         "Quanto da cor da chave se tira de volta do que fica (as formas de tela e de cor); nada a deixa ficar.",
@@ -215,7 +227,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Nearest", "O mais próximo"),
     ("Negative Gamma", "Gama do negativo"),
     ("Night for Day", "Noite para dia"),
-    ("No point is switched on to track.", "Nenhum ponto está ligado para rastrear."),
+    (
+        "No point is switched on to track.",
+        "Nenhum ponto está ligado para rastrear.",
+    ),
     ("Nothing", "Nada"),
     ("One Stop Under", "Um ponto a menos"),
     (
@@ -310,10 +325,19 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Past the Edges", "Para além das bordas"),
     ("Pattern Match", "Correlação"),
     ("Pattern Size", "Tamanho do padrão"),
-    ("Percents of the frame's height.", "Porcentos da altura do quadro."),
-    ("Percents of the frame's width.", "Porcentos da largura do quadro."),
+    (
+        "Percents of the frame's height.",
+        "Porcentos da altura do quadro.",
+    ),
+    (
+        "Percents of the frame's width.",
+        "Porcentos da largura do quadro.",
+    ),
     ("Picture & Matte", "Quadro e matte"),
-    ("Points are tracked in an event's effects.", "Os pontos se rastreiam nos efeitos de um evento."),
+    (
+        "Points are tracked in an event's effects.",
+        "Os pontos se rastreiam nos efeitos de um evento.",
+    ),
     ("Print Look", "Cópia de cinema"),
     ("Printing Density", "Densidade de impressão"),
     ("Pull to Frame", "Puxar ao quadro"),
@@ -348,7 +372,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Stops", "Pontos"),
     ("Suppression Angle", "Ângulo de supressão"),
     ("Swap Red and Blue", "Trocar vermelho e azul"),
-    ("Takes the grade back off the picture.", "Tira a graduação de volta do quadro."),
+    (
+        "Takes the grade back off the picture.",
+        "Tira a graduação de volta do quadro.",
+    ),
     ("The Corner", "O canto"),
     (
         "The box of pixels matched about each point, as percents of the frame's height.",
