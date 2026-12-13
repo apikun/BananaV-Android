@@ -946,6 +946,180 @@ pub(crate) const DENOISE: &[Spec] = &[
     ),
     Spec::GroupEnd,
 ];
+pub(crate) const PRISM: &[Spec] = &[
+    Spec::Number(
+        c"amount",
+        c"Amount",
+        0.1,
+        0.0,
+        1.0,
+        c"How far the colors split, of the frame's width at the frame's edge.",
+    ),
+    Spec::Point(
+        c"center",
+        c"Center",
+        [0.5, 0.5],
+        c"The place the colors split away from: 0, 0 is the lower left corner.",
+    ),
+    Spec::Number(
+        c"blend",
+        c"Blend",
+        1.0,
+        0.0,
+        1.0,
+        c"How much of the split shows over the picture.",
+    ),
+];
+
+pub(crate) const HALATION: &[Spec] = &[
+    Spec::Number(
+        c"threshold",
+        c"Threshold",
+        0.6,
+        0.0,
+        1.0,
+        c"The lights that glow: what is brighter than this.",
+    ),
+    Spec::Ranged(
+        c"radius",
+        c"Radius",
+        12.0,
+        [0.5, 100.0],
+        [0.5, 50.0],
+        c"How far the glow spreads, in pixels.",
+    ),
+    Spec::Number(
+        c"strength",
+        c"Strength",
+        0.5,
+        0.0,
+        1.0,
+        c"How strong the glow is.",
+    ),
+    Spec::Rgb(
+        c"tint",
+        c"Tint",
+        [1.0, 0.35, 0.2],
+        c"The color the glow takes, as a negative's does.",
+    ),
+    Spec::Number(
+        c"blend",
+        c"Blend",
+        1.0,
+        0.0,
+        1.0,
+        c"How much of the glow shows over the picture.",
+    ),
+];
+
+pub(crate) const LIGHT_LEAKS: &[Spec] = &[
+    Spec::Number(
+        c"intensity",
+        c"Intensity",
+        0.5,
+        0.0,
+        1.0,
+        c"How bright the leaks are.",
+    ),
+    Spec::Number(
+        c"speed",
+        c"Speed",
+        0.5,
+        0.0,
+        1.0,
+        c"How fast they drift across.",
+    ),
+    Spec::Number(
+        c"size",
+        c"Size",
+        0.5,
+        0.0,
+        1.0,
+        c"How much of the frame one leak can cover.",
+    ),
+    Spec::Int(
+        c"seed",
+        c"Seed",
+        1,
+        1,
+        100,
+        c"Which leaks these are: another seed, other leaks.",
+    ),
+    Spec::Number(
+        c"blend",
+        c"Blend",
+        1.0,
+        0.0,
+        1.0,
+        c"How much of the leaks shows over the picture.",
+    ),
+];
+
+pub(crate) const DUOTONE: &[Spec] = &[
+    Spec::Color(
+        c"darkColor",
+        c"Dark",
+        [0.04, 0.07, 0.2, 1.0],
+        c"The color the darkest parts take (its alpha is not used).",
+    ),
+    Spec::Color(
+        c"lightColor",
+        c"Light",
+        [1.0, 0.85, 0.55, 1.0],
+        c"The color the lightest parts take (its alpha is not used).",
+    ),
+    Spec::Number(
+        c"midpoint",
+        c"Midpoint",
+        0.5,
+        0.0,
+        1.0,
+        c"The lightness that takes the two colors' middle.",
+    ),
+    Spec::Number(
+        c"blend",
+        c"Blend",
+        1.0,
+        0.0,
+        1.0,
+        c"How much of the two colors shows over the picture.",
+    ),
+];
+
+pub(crate) const CAMERA_SHAKE: &[Spec] = &[
+    Spec::Ranged(
+        c"amplitude",
+        c"Amplitude",
+        8.0,
+        [0.0, 100.0],
+        [0.0, 50.0],
+        c"The furthest the frame moves, in pixels.",
+    ),
+    Spec::Number(
+        c"speed",
+        c"Speed",
+        0.5,
+        0.0,
+        1.0,
+        c"How fast it shakes.",
+    ),
+    Spec::Choice(
+        c"roughness",
+        c"Roughness",
+        &[c"Smooth", c"Rough", c"Jitter"],
+        0,
+        c"Smooth sways; Rough jolts on the sway; Jitter jumps each frame.",
+    ),
+    Spec::Int(
+        c"seed",
+        c"Seed",
+        1,
+        1,
+        100,
+        c"Which shake this is: another seed, another shake.",
+    ),
+];
+
 /// Looks' list, as VEGAS's AutoLooks' starts: none, then the looks —
 /// BananaV's own.
 const LOOK_NAMES: &[&CStr] = &[
@@ -998,6 +1172,11 @@ pub(crate) fn process(kind: Kind, s: &Vals, g: &Grid, src: &Buf, time: f64) -> B
         Kind::TvSimulator => tv_simulator(s, g, src, time),
         Kind::BumpMap => bump_map(s, g, src),
         Kind::Denoise => denoise(s, src),
+        Kind::Prism => prism(s, g, src),
+        Kind::Halation => halation(s, g, src),
+        Kind::LightLeaks => light_leaks(s, g, src, time),
+        Kind::Duotone => duotone(s, src),
+        Kind::CameraShake => camera_shake(s, src, time),
         Kind::Looks => looks(s, src),
         _ => src.clone(),
     }
@@ -4208,6 +4387,248 @@ fn looks(s: &Vals, src: &Buf) -> Buf {
         let out: [f32; 3] = std::array::from_fn(|k| c[k] + (l[k] - c[k]) * gain);
         premultiplied([out[0], out[1], out[2], c[3]])
     })
+}
+
+
+// The lights and lens set: BananaV's own takes on the effects the
+// classic lens-and-film packs made familiar — a prism's split colors,
+// halation, drifting light leaks, a duotone and a shaking camera. Their
+// math is BananaV's: what each does follows its name, on premultiplied
+// pixels, reading the whole source (as `main`'s regions of interest
+// already answer).
+
+/// The pixel at a fractional place of `src`, its four neighbours mixed by
+/// how close it lies to each, the picture's edge pixels held beyond it.
+fn bilinear(src: &Buf, x: f64, y: f64) -> [f32; 4] {
+    let x0 = x.floor();
+    let y0 = y.floor();
+    let fx = (x - x0) as f32;
+    let fy = (y - y0) as f32;
+    let a = src.at(x0 as c_int, y0 as c_int);
+    let b = src.at(x0 as c_int + 1, y0 as c_int);
+    let c = src.at(x0 as c_int, y0 as c_int + 1);
+    let d = src.at(x0 as c_int + 1, y0 as c_int + 1);
+    let mut out = [0.0f32; 4];
+    for k in 0..4 {
+        out[k] = a[k] * (1.0 - fx) * (1.0 - fy)
+            + b[k] * fx * (1.0 - fy)
+            + c[k] * (1.0 - fx) * fy
+            + d[k] * fx * fy;
+    }
+    out
+}
+
+/// The Prism: the red and blue pulled away from `center` along its
+/// direction, the green and the alpha the picture's own, by `amount` of
+/// the frame's width at the frame's edge, in by `blend`.
+pub(crate) fn prism(s: &Vals, g: &Grid, src: &Buf) -> Buf {
+    let amount = s.f(c"amount").clamp(0.0, 1.0) as f32;
+    let blend = s.f(c"blend").clamp(0.0, 1.0) as f32;
+    if amount <= 0.0 || blend <= 0.0 || src.data.is_empty() {
+        return src.clone();
+    }
+    let [cu, cv] = s.point(c"center");
+    let mut out = src.clone();
+    out.rows(|y, row| {
+        for (x, px) in (src.bounds[0]..src.bounds[2]).zip(row.iter_mut()) {
+            let (u, v) = g.uv(x, y);
+            // The shift grows with the distance from the center, along
+            // the line the center and the pixel make.
+            let du = 2.0 * f64::from(amount);
+            let (xr, yr) = g.xy(u + du * (u - cu), v + du * (v - cv));
+            let (xb, yb) = g.xy(u - du * (u - cu), v - du * (v - cv));
+            let mid = src.at(x, y);
+            let r = bilinear(src, xr, yr)[0];
+            let b = bilinear(src, xb, yb)[2];
+            let mut n = mid;
+            n[0] = mid[0] + (r - mid[0]) * blend;
+            n[2] = mid[2] + (b - mid[2]) * blend;
+            *px = n;
+        }
+    });
+    out
+}
+
+/// The Halation: the lights past `threshold` (their lightness) spread by
+/// a Gaussian of `radius` pixels and screened back in `tint`, by
+/// `strength`, by `blend`.
+pub(crate) fn halation(s: &Vals, _g: &Grid, src: &Buf) -> Buf {
+    let strength = s.f(c"strength").clamp(0.0, 1.0) as f32;
+    let blend = s.f(c"blend").clamp(0.0, 1.0) as f32;
+    if strength <= 0.0 || blend <= 0.0 || src.data.is_empty() {
+        return src.clone();
+    }
+    let th = s.f(c"threshold").clamp(0.0, 1.0);
+    let sigma = s.f(c"radius").max(0.5);
+    let w = src.width().max(0) as usize;
+    let h = src.height().max(0) as usize;
+    if w == 0 || h == 0 {
+        return src.clone();
+    }
+    // The lights: how far past the threshold each pixel stands, faded by
+    // its own alpha (a transparent picture sheds no light).
+    let mut field = vec![0.0f32; w * h];
+    for (i, px) in src.data.iter().enumerate() {
+        let a = px[3];
+        if a > 0.0 {
+            let l = f64::from(luma(straight(*px)));
+            field[i] = smooth(th, 1.0, l) as f32 * a;
+        }
+    }
+    let k = crate::spatial::gaussian(sigma);
+    let glow = crate::spatial::convolve(&field, w, h, 1, &k, &k);
+    let tint = s.get_rgb(c"tint");
+    let mut out = src.clone();
+    out.rows(|y, row| {
+        let row0 = (y - src.bounds[1]) as usize;
+        for (x, px) in (src.bounds[0]..src.bounds[2]).zip(row.iter_mut()) {
+            let gi = glow[row0 * w + (x - src.bounds[0]) as usize] * strength;
+            if gi <= 0.0 {
+                continue;
+            }
+            let mut n = *px;
+            for (k, t) in tint.iter().enumerate() {
+                let light = *t as f32 * gi;
+                // Screened over the picture (its channels are
+                // premultiplied, and the light goes over them as they
+                // stand).
+                let screened = n[k] + light * (1.0 - n[k]);
+                n[k] = n[k] + (screened - n[k]) * blend;
+            }
+            *px = n;
+        }
+    });
+    out
+}
+
+/// The Light Leaks: two warm lights drifting across with `time` (their
+/// places and ways from `seed`), screened over the picture by
+/// `intensity`, by `blend`.
+pub(crate) fn light_leaks(s: &Vals, g: &Grid, src: &Buf, time: f64) -> Buf {
+    let intensity = s.f(c"intensity").clamp(0.0, 1.0) as f32;
+    let blend = s.f(c"blend").clamp(0.0, 1.0) as f32;
+    if intensity <= 0.0 || blend <= 0.0 || src.data.is_empty() {
+        return src.clone();
+    }
+    let speed = s.f(c"speed").clamp(0.0, 1.0);
+    let size = s.f(c"size").clamp(0.0, 1.0);
+    let seed = s.i(c"seed").max(1) as u32;
+    // Each leak its own place to start from and way to drift; they go
+    // along the picture, not down it, as light in a gate does.
+    let u1 = (hash01(seed, 1, 7) + time * speed * 0.05).fract();
+    let v1 = (hash01(seed, 2, 7) + time * speed * 0.03).fract();
+    let u2 = (hash01(seed, 3, 7) + 0.4 + time * speed * 0.035).fract();
+    let v2 = (hash01(seed, 4, 7) + 0.2 + time * speed * 0.045).fract();
+    let r1 = 0.35 + size * 0.55;
+    let r2 = 0.25 + size * 0.45;
+    let warm = [1.0f32, 0.55, 0.2];
+    let cool = [1.0f32, 0.35, 0.45];
+    let mut out = src.clone();
+    out.rows(|y, row| {
+        for (x, px) in (src.bounds[0]..src.bounds[2]).zip(row.iter_mut()) {
+            let (u, v) = g.uv(x, y);
+            let d1 = ((u - u1).powi(2) + (v - v1).powi(2)).sqrt();
+            let d2 = ((u - u2).powi(2) + (v - v2).powi(2)).sqrt();
+            let w1 = (-d1 * d1 / (r1 * r1)).exp() as f32;
+            let w2 = (-d2 * d2 / (r2 * r2)).exp() as f32;
+            let a = px[3];
+            if a <= 0.0 || (w1 <= 0.0 && w2 <= 0.0) {
+                continue;
+            }
+            let c = straight(*px);
+            let mut n = *px;
+            for k in 0..3 {
+                let lit = intensity * (warm[k] * w1 + cool[k] * w2).min(1.0);
+                // Screened over the straight color, back premultiplied by
+                // the pixel's own alpha.
+                let screened = 1.0 - (1.0 - c[k]) * (1.0 - lit);
+                n[k] = px[k] + (screened * a - px[k]) * blend;
+            }
+            *px = n;
+        }
+    });
+    out
+}
+
+/// The Duotone: each pixel's lightness between the dark and the light
+/// color, `midpoint` taking the two colors' middle, in by `blend`.
+pub(crate) fn duotone(s: &Vals, src: &Buf) -> Buf {
+    let blend = s.f(c"blend").clamp(0.0, 1.0) as f32;
+    if blend <= 0.0 || src.data.is_empty() {
+        return src.clone();
+    }
+    let dark = s.rgba(c"darkColor");
+    let light = s.rgba(c"lightColor");
+    let m = s.f(c"midpoint").clamp(0.0, 1.0);
+    let mut out = src.clone();
+    out.rows(|_y, row| {
+        for px in row.iter_mut() {
+            let a = px[3];
+            if a <= 0.0 {
+                continue;
+            }
+            let c = straight(*px);
+            let l = f64::from(luma(c));
+            let t = (l - m + 0.5).clamp(0.0, 1.0) as f32;
+            let mut n = *px;
+            for k in 0..3 {
+                let d = dark[k];
+                let li = light[k];
+                let duo = (d + (li - d) * t) * a;
+                n[k] = px[k] + (duo - px[k]) * blend;
+            }
+            *px = n;
+        }
+    });
+    out
+}
+
+/// The Camera Shake: the frame moved by `amplitude` pixels at most, on
+/// waves whose speeds and starts come from `seed` — smooth, rough or a
+/// jolt each frame — over `time`.
+pub(crate) fn camera_shake(s: &Vals, src: &Buf, time: f64) -> Buf {
+    let amp = s.f(c"amplitude").max(0.0);
+    if amp <= 0.0 || src.data.is_empty() {
+        return src.clone();
+    }
+    let speed = s.f(c"speed").clamp(0.0, 1.0);
+    let rough = s.i(c"roughness").clamp(0, 2);
+    let seed = s.i(c"seed").max(1) as u32;
+    let w = 0.35 + speed * 1.1;
+    let ph = |k: u32| hash01(seed, k, seed) * std::f64::consts::TAU;
+    let (ax, ay) = match rough {
+        // Jitter: a new place each frame, the frame's own.
+        2 => {
+            let f = time.floor().max(0.0) as u32;
+            (
+                amp * (hash01(f, seed, 11) - 0.5) * 2.0,
+                amp * (hash01(f, seed, 13) - 0.5) * 2.0,
+            )
+        }
+        _ => {
+            // Smooth: two waves each way. Rough adds a shorter, sharper
+            // one.
+            let (short, third) = if rough == 1 { (0.35, 0.15) } else { (0.0, 0.0) };
+            let ax = amp
+                * (0.6 * (w * time + ph(1)).sin()
+                    + 0.4 * (2.3 * w * time + ph(2)).sin()
+                    + short * (4.7 * w * time + ph(3)).sin()
+                    + third * (6.1 * w * time + ph(4)).sin());
+            let ay = amp
+                * (0.6 * (1.3 * w * time + ph(5)).sin()
+                    + 0.4 * (2.9 * w * time + ph(6)).sin()
+                    + short * (5.3 * w * time + ph(7)).sin()
+                    + third * (6.7 * w * time + ph(8)).sin());
+            (ax, ay)
+        }
+    };
+    let mut out = src.clone();
+    out.rows(|y, row| {
+        for (x, px) in (src.bounds[0]..src.bounds[2]).zip(row.iter_mut()) {
+            *px = bilinear(src, f64::from(x) - ax, f64::from(y) - ay);
+        }
+    });
+    out
 }
 
 /// The factory presets of effect `kind` (one of this module's).

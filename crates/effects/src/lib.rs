@@ -73,6 +73,9 @@
 //!   Fill Light, Lens Flare, Starburst, Glint, Light Rays, Film Effects,
 //!   Film Grain, Newsprint, TV Simulator, Bump Map, Denoise and Looks;
 //!   and Chroma Keyer ([`classics`]).
+//! - BananaV's own lights and lens set ([`looks`]): Prism, Halation,
+//!   Light Leaks, Duotone and Camera Shake, in the way the classic
+//!   lens-and-film packs made familiar.
 //! - VEGAS's media generators ([`generators`]): Checkerboard, Color
 //!   Gradient, Noise Texture and Test Pattern (`org.bananav.Checkerboard`
 //!   and so on).
@@ -253,7 +256,7 @@ const fn plugin(
     })
 }
 
-static PLUGINS: [Shared; 125] = [
+static PLUGINS: [Shared; 130] = [
     // 2.0: Location counts the frame 0–1, VEGAS's way.
     plugin(crop::ID, 2, 0, crop::main),
     plugin(color_curves::ID, 1, 0, color_curves::main),
@@ -386,6 +389,13 @@ static PLUGINS: [Shared; 125] = [
     plugin(c"org.bananav.Denoise", 2, 0, filters::denoise),
     // 2.0: VEGAS's AutoLooks panel (None first, Strength).
     plugin(c"org.bananav.Looks", 2, 0, filters::looks),
+    // BananaV's own lights and lens set: a prism's split colors, film
+    // halation, drifting light leaks, a duotone and a shaking camera.
+    plugin(c"org.bananav.Prism", 2, 0, filters::prism),
+    plugin(c"org.bananav.Halation", 2, 0, filters::halation),
+    plugin(c"org.bananav.LightLeaks", 2, 0, filters::light_leaks),
+    plugin(c"org.bananav.Duotone", 2, 0, filters::duotone),
+    plugin(c"org.bananav.CameraShake", 2, 0, filters::camera_shake),
     // 2.0: VEGAS's settings (its groups, Grid offset in frames); 2.1:
     // their names VEGAS's (`PluginFx::upgrade` renames them).
     plugin(

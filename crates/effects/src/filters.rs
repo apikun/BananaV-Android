@@ -67,6 +67,11 @@ pub(crate) enum Kind {
     Denoise,
     Looks,
     ChromaKeyer,
+    Prism,
+    Halation,
+    LightLeaks,
+    Duotone,
+    CameraShake,
 }
 
 const CENTER: Spec = Spec::Point(
@@ -900,7 +905,7 @@ fn channel_blend_specs() -> &'static [Spec] {
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 37] = [
+    pub(crate) const ALL: [Kind; 42] = [
         Kind::TinyPlanet,
         Kind::Defocus,
         Kind::LinearBlur,
@@ -938,6 +943,11 @@ impl Kind {
         Kind::Denoise,
         Kind::Looks,
         Kind::ChromaKeyer,
+        Kind::Prism,
+        Kind::Halation,
+        Kind::LightLeaks,
+        Kind::Duotone,
+        Kind::CameraShake,
     ];
 
     pub(crate) fn id(self) -> &'static CStr {
@@ -979,6 +989,11 @@ impl Kind {
             Kind::Denoise => c"org.bananav.Denoise",
             Kind::Looks => c"org.bananav.Looks",
             Kind::ChromaKeyer => c"org.bananav.ChromaKeyer",
+            Kind::Prism => c"org.bananav.Prism",
+            Kind::Halation => c"org.bananav.Halation",
+            Kind::LightLeaks => c"org.bananav.LightLeaks",
+            Kind::Duotone => c"org.bananav.Duotone",
+            Kind::CameraShake => c"org.bananav.CameraShake",
         }
     }
 
@@ -1021,6 +1036,11 @@ impl Kind {
             Kind::Denoise => c"Denoise",
             Kind::Looks => c"Looks",
             Kind::ChromaKeyer => c"Chroma Keyer",
+            Kind::Prism => c"Prism",
+            Kind::Halation => c"Halation",
+            Kind::LightLeaks => c"Light Leaks",
+            Kind::Duotone => c"Duotone",
+            Kind::CameraShake => c"Camera Shake",
         }
     }
 
@@ -1051,7 +1071,11 @@ impl Kind {
             | Kind::FilmGrain
             | Kind::Newsprint
             | Kind::TvSimulator
-            | Kind::BumpMap => c"BananaV/Creative",
+            | Kind::BumpMap
+            | Kind::Prism
+            | Kind::Halation
+            | Kind::LightLeaks
+            | Kind::CameraShake => c"BananaV/Creative",
             Kind::BlackRestore
             | Kind::BroadcastColors
             | Kind::ChannelBlend
@@ -1059,7 +1083,8 @@ impl Kind {
             | Kind::MaskGenerator
             | Kind::Denoise
             | Kind::ChromaKeyer => c"BananaV/Utility",
-            Kind::LabAdjust | Kind::SoftContrast | Kind::FillLight | Kind::Looks => {
+            Kind::LabAdjust | Kind::SoftContrast | Kind::FillLight | Kind::Looks
+            | Kind::Duotone => {
                 c"BananaV/Color"
             }
         }
@@ -1104,6 +1129,11 @@ impl Kind {
             Kind::Denoise => c"Reduces luminance and color noise.",
             Kind::Looks => c"A film's, a genre's or a style's look, as strong as wanted.",
             Kind::ChromaKeyer => c"A color made transparent, so another picture shows behind (blue or green screens).",
+            Kind::Prism => c"The colors split away from a center, more at the edges: the picture through a thick piece of glass.",
+            Kind::Halation => c"The brightest lights bloom past themselves in the film's way, in the tint a negative gives.",
+            Kind::LightLeaks => c"Warm light drifting across the picture, as film picks up in a leaky gate or a camera back.",
+            Kind::Duotone => c"The picture's lightness between two colors, the dark one and the light one, as posters and titles are printed.",
+            Kind::CameraShake => c"The frame moved by a shaking hand or a passing truck, smooth or rough, over time.",
         }
     }
 
@@ -1146,6 +1176,11 @@ impl Kind {
             Kind::Denoise => crate::looks::DENOISE,
             Kind::Looks => crate::looks::LOOKS,
             Kind::ChromaKeyer => crate::classics::CHROMA_KEYER,
+            Kind::Prism => crate::looks::PRISM,
+            Kind::Halation => crate::looks::HALATION,
+            Kind::LightLeaks => crate::looks::LIGHT_LEAKS,
+            Kind::Duotone => crate::looks::DUOTONE,
+            Kind::CameraShake => crate::looks::CAMERA_SHAKE,
         }
     }
 
@@ -1153,7 +1188,12 @@ impl Kind {
     fn changes_nothing(self, s: &Vals) -> bool {
         match self {
             Kind::Denoise => crate::looks::Denoise::of(s).changes_nothing(),
+            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone => {
+                s.f(c"blend") == 0.0
+            }
+            Kind::CameraShake => s.f(c"amplitude") == 0.0,
             _ => false,
+
         }
     }
 
@@ -1377,6 +1417,10 @@ impl Kind {
                 numbers: crate::looks::light_rays_numbers(s),
                 time,
             }),
+            // BananaV's own lights and lens: the processor draws them.
+            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone
+            | Kind::CameraShake => None,
+
         }
     }
 
@@ -1442,6 +1486,11 @@ entry! {
     denoise => Kind::Denoise;
     looks => Kind::Looks;
     chroma_keyer => Kind::ChromaKeyer;
+    prism => Kind::Prism;
+    halation => Kind::Halation;
+    light_leaks => Kind::LightLeaks;
+    duotone => Kind::Duotone;
+    camera_shake => Kind::CameraShake;
 }
 
 fn main(
@@ -2626,7 +2675,10 @@ impl Kind {
             | Kind::TvSimulator
             | Kind::BumpMap
             | Kind::Denoise
-            | Kind::Looks => crate::looks::process(self, s, g, src, time),
+            | Kind::Looks | Kind::Prism | Kind::Halation | Kind::LightLeaks
+            | Kind::Duotone | Kind::CameraShake => {
+                crate::looks::process(self, s, g, src, time)
+            }
             Kind::ChromaKeyer => crate::classics::process(self, s, g, src),
         }
     }
@@ -3712,6 +3764,63 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
         )
     };
     match kind {
+        // BananaV's own lights and lens: a preset or two each.
+        Kind::Prism => vec![
+            p("Subtle", vec![("amount", num(&[0.05]))]),
+            p(
+                "Glass Edge",
+                vec![("amount", num(&[0.3])), ("blend", num(&[0.8]))],
+            ),
+        ],
+        Kind::Halation => vec![
+            p("Gentle", vec![("strength", num(&[0.25]))]),
+            p(
+                "Neon Night",
+                vec![
+                    ("threshold", num(&[0.3])),
+                    ("radius", num(&[25.0])),
+                    ("strength", num(&[0.8])),
+                    ("tint", num(&[0.4, 0.5, 1.0])),
+                ],
+            ),
+        ],
+        Kind::LightLeaks => vec![
+            p("Summer", vec![("intensity", num(&[0.6]))]),
+            p(
+                "Gate Flash",
+                vec![("speed", num(&[0.8])), ("size", num(&[0.8]))],
+            ),
+        ],
+        Kind::Duotone => vec![
+            p(
+                "Teal and Orange",
+                vec![
+                    ("darkColor", num(&[0.04, 0.16, 0.22, 1.0])),
+                    ("lightColor", num(&[1.0, 0.62, 0.25, 1.0])),
+                ],
+            ),
+            p(
+                "Silver and Coal",
+                vec![
+                    ("darkColor", num(&[0.05, 0.05, 0.06, 1.0])),
+                    ("lightColor", num(&[0.95, 0.95, 0.92, 1.0])),
+                ],
+            ),
+        ],
+        Kind::CameraShake => vec![
+            p(
+                "Handheld",
+                vec![("amplitude", num(&[4.0])), ("speed", num(&[0.3]))],
+            ),
+            p(
+                "Earthquake",
+                vec![
+                    ("amplitude", num(&[30.0])),
+                    ("speed", num(&[0.9])),
+                    ("roughness", num(&[1.0])),
+                ],
+            ),
+        ],
         Kind::TinyPlanet => {
             let m = |name: &'static str, latitude: f64| {
                 p(

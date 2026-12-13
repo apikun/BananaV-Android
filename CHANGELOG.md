@@ -1,3 +1,19 @@
+## 0.4.24 — 2026-12-13
+
+### New
+
+- **The lights and lens set: Prism, Halation, Light Leaks, Duotone and
+  Camera Shake** — BananaV's own takes on the effects the classic
+  lens-and-film packs made familiar, in the Creative and Color folders
+  with factory presets each. The colors split away from a center, more
+  at the edges (Prism); the brightest lights bloom past themselves in a
+  negative's tint (Halation); warm light drifts across the frame as film
+  picks up in a leaky gate (Light Leaks); the lightness maps between two
+  colors (Duotone); and the frame moves like a shaking hand or a passing
+  truck, smooth, rough or a jolt each frame (Camera Shake). They render
+  through the plug-in host like the other built-ins and ride
+  `BananaV.ofx` for other hosts.
+
 # Changelog
 
 What changed in each public build of BananaV. The
