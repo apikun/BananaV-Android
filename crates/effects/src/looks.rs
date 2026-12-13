@@ -1095,14 +1095,7 @@ pub(crate) const CAMERA_SHAKE: &[Spec] = &[
         [0.0, 50.0],
         c"The furthest the frame moves, in pixels.",
     ),
-    Spec::Number(
-        c"speed",
-        c"Speed",
-        0.5,
-        0.0,
-        1.0,
-        c"How fast it shakes.",
-    ),
+    Spec::Number(c"speed", c"Speed", 0.5, 0.0, 1.0, c"How fast it shakes."),
     Spec::Choice(
         c"roughness",
         c"Roughness",
@@ -4388,7 +4381,6 @@ fn looks(s: &Vals, src: &Buf) -> Buf {
         premultiplied([out[0], out[1], out[2], c[3]])
     })
 }
-
 
 // The lights and lens set: BananaV's own takes on the effects the
 // classic lens-and-film packs made familiar — a prism's split colors,

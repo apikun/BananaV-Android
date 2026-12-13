@@ -1083,10 +1083,11 @@ impl Kind {
             | Kind::MaskGenerator
             | Kind::Denoise
             | Kind::ChromaKeyer => c"BananaV/Utility",
-            Kind::LabAdjust | Kind::SoftContrast | Kind::FillLight | Kind::Looks
-            | Kind::Duotone => {
-                c"BananaV/Color"
-            }
+            Kind::LabAdjust
+            | Kind::SoftContrast
+            | Kind::FillLight
+            | Kind::Looks
+            | Kind::Duotone => c"BananaV/Color",
         }
     }
 
@@ -1188,12 +1189,9 @@ impl Kind {
     fn changes_nothing(self, s: &Vals) -> bool {
         match self {
             Kind::Denoise => crate::looks::Denoise::of(s).changes_nothing(),
-            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone => {
-                s.f(c"blend") == 0.0
-            }
+            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone => s.f(c"blend") == 0.0,
             Kind::CameraShake => s.f(c"amplitude") == 0.0,
             _ => false,
-
         }
     }
 
@@ -1418,9 +1416,9 @@ impl Kind {
                 time,
             }),
             // BananaV's own lights and lens: the processor draws them.
-            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone
-            | Kind::CameraShake => None,
-
+            Kind::Prism | Kind::Halation | Kind::LightLeaks | Kind::Duotone | Kind::CameraShake => {
+                None
+            }
         }
     }
 
@@ -2675,10 +2673,12 @@ impl Kind {
             | Kind::TvSimulator
             | Kind::BumpMap
             | Kind::Denoise
-            | Kind::Looks | Kind::Prism | Kind::Halation | Kind::LightLeaks
-            | Kind::Duotone | Kind::CameraShake => {
-                crate::looks::process(self, s, g, src, time)
-            }
+            | Kind::Looks
+            | Kind::Prism
+            | Kind::Halation
+            | Kind::LightLeaks
+            | Kind::Duotone
+            | Kind::CameraShake => crate::looks::process(self, s, g, src, time),
             Kind::ChromaKeyer => crate::classics::process(self, s, g, src),
         }
     }
