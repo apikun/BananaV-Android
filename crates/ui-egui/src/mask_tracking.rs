@@ -100,7 +100,12 @@ impl BananaApp {
     /// found, once it is over, made keyframes.
     pub(crate) fn follow_mask_tracking(&mut self) {
         if let Some(ask) = self.ofx.take_mask_track() {
-            self.start_mask_tracking(ask);
+            // The tracker's Track asks for its points, not for a mask.
+            if ask.spec.split_whitespace().next() == Some("points") {
+                self.start_point_tracking(ask);
+            } else {
+                self.start_mask_tracking(ask);
+            }
         }
         if self.mask_tracking.is_none() || self.motion.running.is_some() {
             return;

@@ -60,7 +60,7 @@ fn picture(w: u32, h: u32, which: u32) -> Picture {
                 c = [0.8, 0.58, 0.46];
             }
             if u < 0.12 && v > 0.5 {
-                c = [0.02, 0.02, 0.03];
+                c = [0.03, 0.02, 0.03];
             }
             if v > 0.3 {
                 let g = unit(x * 7919 + y * 104_729 + which * 31) * 0.06 - 0.03;
@@ -486,9 +486,15 @@ fn every_setting_matters() {
             );
         }
         for p in &fx.params {
-            // The mask's are checked elsewhere; the tracker's are the host's.
+            // The mask's and the tracker's are answered by the host, not
+            // drawn from.
             let name = p.name;
-            if p.is_empty() || p.hidden || name.starts_with("mask") || name == common::MIX {
+            if p.is_empty()
+                || p.hidden
+                || name.starts_with("mask")
+                || name.starts_with("track")
+                || name == common::MIX
+            {
                 continue;
             }
             let other: [f64; 3] = match p.shape {
@@ -716,6 +722,20 @@ fn filters_do_something() {
         "ChannelMixer",
         "GammaGain",
         "HueSaturation",
+        "ColorCorrect",
+        "Grade",
+        "Exposure",
+        "WhiteBalance",
+        // It rewires the channels and begins wired as it was.
+        "Shuffle",
+        // A rectangle covering the frame, a shape the frame already has,
+        // no mirror asked for, no bend to undo.
+        "Crop",
+        "Reformat",
+        "Mirror",
+        "LensDistort",
+        // It works once its points are tracked.
+        "Tracker",
     ];
     let mut idle = Vec::new();
     for fx in bv_banana::all() {
@@ -801,7 +821,7 @@ fn blurs_keep_to_their_way_and_place() {
             for y in 0..h {
                 for x in 0..w {
                     let k = f64::from(o.data[(y * w + x) as usize][3]);
-                    sx += f64::from(x) * k;
+                    sx += (x as f64) * k;
                     sy += f64::from(y) * k;
                     sum += k;
                 }
@@ -813,6 +833,50 @@ fn blurs_keep_to_their_way_and_place() {
             );
         }
     }
+}
+
+/// The tracker's stabilize: a point tracked ahead of its anchor pulls the
+/// picture back so what it sits on stays put — a tenth of the frame's
+/// width of motion, the whole picture carried back by it.
+#[test]
+fn the_tracker_holds_what_its_point_sits_on() {
+    let (w, h) = (160, 90);
+    let (_, fx) = bv_banana::find("Tracker").expect("the tracker");
+    // One red dot on black: its light's middle is where it is.
+    let dot_at = |img: &Picture| -> f32 {
+        let (mut sx, mut sum) = (0.0f64, 0.0f64);
+        for y in 0..h as usize {
+            for x in 0..w as usize {
+                let c = img.data[y * w as usize + x];
+                sx += (x as f64) * f64::from(c[0]);
+                sum += f64::from(c[0]);
+            }
+        }
+        (sx / sum) as f32
+    };
+    let mut dot = Picture::new(w, h);
+    dot.data[(h as usize / 3) * w as usize + w as usize / 5] = [1.0, 0.0, 0.0, 1.0];
+    let mut f = at(w, h, 1.0);
+    f.shape = w as f32 / h as f32;
+    let run = |p1: f64| {
+        let v = with(
+            fx,
+            &[
+                ("applyMode", [1.0, 0.0, 0.0]),
+                ("use1", [1.0, 0.0, 0.0]),
+                ("p1", [p1, 2.0 / 3.0, 0.0]),
+                ("anchor1", [0.5, 2.0 / 3.0, 0.0]),
+            ],
+        );
+        through(fx, &v, f, &dot)
+    };
+    // The point where its anchor is: the dot where it was.
+    let x0 = dot_at(&run(0.5));
+    assert!((x0 - w as f32 / 5.0).abs() < 1.0, "{x0}");
+    // The point a tenth of the frame's width along: the dot carried back
+    // by that tenth.
+    let x1 = dot_at(&run(0.6));
+    assert!((x1 - (w as f32 / 5.0 - 0.1 * w as f32)).abs() < 1.5, "{x1}");
 }
 
 /// Past the edges: held, mirrored or repeated as the setting says.

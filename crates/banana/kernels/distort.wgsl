@@ -590,3 +590,70 @@ fn k_prism(p: vec2<i32>) -> vec4<f32> {
     let light = 1.0 + pf(4u) * k * (cos(mid * 1.7 + 0.6) * 0.6 - ss(0.9, 1.0, within) * 0.5);
     return vec4<f32>(c.xyz * max(light, 0.0), c.w);
 }
+
+// The crop: what a rectangle does not cover taken away, its edges soft,
+// or the rectangle pulled to the whole frame. f0-1: the rectangle's
+// middle, f2-3: its half width and height, f4: its softness;
+// i.x: what it does (0 covers, 1 pulled to the frame), i.y: what shows
+// past it (0 nothing, 1 black).
+fn k_crop(p: vec2<i32>) -> vec4<f32> {
+    let q = pos(p);
+    let c = pf2(0u);
+    let half = pf2(2u);
+    let soft = max(pf(4u), 0.0);
+    if P.i.x == 1 {
+        let t = vec2<f32>(q.x / P.shape, q.y);
+        return pic0(c + t * (half * 2.0), 0);
+    }
+    let dx = abs(q.x - c.x);
+    let dy = abs(q.y - c.y);
+    let cx = 1.0 - ss(half.x, half.x + soft, dx);
+    let cy = 1.0 - ss(half.y, half.y + soft, dy);
+    let cov = clamp(cx * cy, 0.0, 1.0);
+    let src = at0(p.x, p.y);
+    if P.i.y == 1 {
+        return src * cov + vec4<f32>(0.0, 0.0, 0.0, 1.0 - cov);
+    }
+    return src * cov;
+}
+
+// The reformat: the picture drawn into another shape's frame — fitted
+// whole with bars at the sides, filling it with what does not fit cut, or
+// stretched to it. f0: how much across, f1: how much down;
+// i.x: what shows past the picture (0 nothing, 1 held).
+fn k_refit(p: vec2<i32>) -> vec4<f32> {
+    let u = uv_of(p);
+    let s = vec2<f32>(max(pf(0u), 1e-5), max(pf(1u), 1e-5));
+    let t = (u - vec2<f32>(0.5)) / s + vec2<f32>(0.5);
+    return pic0_uv(t, P.i.x);
+}
+
+// The lens: the picture bent as a lens bends it, or straightened back.
+// f0-1: the lens's middle, f2: the barrel, f3: the pincushion's second,
+// f4: the squeeze across, f5: how much the frame is zoomed in to keep its
+// edges; i.x: which way (0 bent, 1 straightened), i.y: what shows past.
+fn k_lens_d(p: vec2<i32>) -> vec4<f32> {
+    let q = pos(p);
+    let c = pf2(0u);
+    let k1 = pf(2u);
+    let k2 = pf(3u);
+    let sq = max(abs(pf(4u)), 1e-4);
+    let zoom = max(pf(5u), 1e-4);
+    let r = 0.5 * sqrt(P.shape * P.shape + 1.0);
+    var u = (q.x - c.x) / r;
+    var v = (q.y - c.y) / r;
+    if P.i.x == 0 {
+        let r2 = u * u + sq * sq * v * v;
+        let f = 1.0 + k1 * r2 + k2 * r2 * r2;
+        u = u * f;
+        v = v * f;
+    } else {
+        for (var i = 0; i < 5; i++) {
+            let r2 = u * u + sq * sq * v * v;
+            let f = 1.0 + k1 * r2 + k2 * r2 * r2;
+            u = u / max(f, 1e-6);
+            v = v / max(f, 1e-6);
+        }
+    }
+    return pic0(c + vec2<f32>(u, v) * r / zoom, P.i.y);
+}

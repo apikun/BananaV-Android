@@ -203,3 +203,37 @@ fn k_lay(p: vec2<i32>) -> vec4<f32> {
     }
     return vec4<f32>(b.xyz + a.xyz * (1.0 - b.w), b.w + a.w * (1.0 - b.w));
 }
+
+// The shuffle: each channel of the output taken from any channel of the
+// input, or from nothing or from all. i.x packs the four's choices, three
+// bits each from the output's red up (0 red, 1 green, 2 blue, 3 the
+// alpha, 4 nothing, 5 all).
+fn picked(n: i32, s: vec3<f32>, a: f32) -> f32 {
+    if n == 0 {
+        return s.x;
+    }
+    if n == 1 {
+        return s.y;
+    }
+    if n == 2 {
+        return s.z;
+    }
+    if n == 3 {
+        return a;
+    }
+    if n == 4 {
+        return 0.0;
+    }
+    return 1.0;
+}
+
+fn k_shuffle(p: vec2<i32>) -> vec4<f32> {
+    let c = at0(p.x, p.y);
+    let s = straight(c);
+    let choose = P.i.x;
+    let r = picked(choose & 7, s, c.w);
+    let g = picked((choose >> 3) & 7, s, c.w);
+    let b = picked((choose >> 6) & 7, s, c.w);
+    let a = picked((choose >> 9) & 7, s, c.w);
+    return back(vec3<f32>(r, g, b), a);
+}

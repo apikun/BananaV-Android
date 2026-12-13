@@ -914,3 +914,132 @@ fn k_fall(p: vec2<i32>) -> vec4<f32> {
     }
     return glowing(pf3(9u) * sum);
 }
+
+// The checkerboard: boxes of two colors alternating, a line at the edges
+// of the boxes if one is asked, and the middle marked. f0-1: a box's width
+// and height, f4-6: the first color, f7-9: the second, f10-12: the third,
+// f13-15: the fourth, f16-18: the lines' color, f19: their width, f20-22:
+// the middle's color, f23: its width; i.x: where the boxes start from
+// (0 the frame's middle, 1 its bottom left corner).
+fn k_checker(p: vec2<i32>) -> vec4<f32> {
+    let q = pos(p);
+    let bw = max(pf(0u), 0.004);
+    let bh = max(pf(1u), 0.004);
+    var ux = q.x / bw;
+    var uy = q.y / bh;
+    if P.i.x == 1 {
+        ux = (q.x + 0.5 * P.shape) / bw;
+        uy = (q.y + 0.5) / bh;
+    }
+    let cw = max(pf(23u), 0.0);
+    if P.i.y == 1 && cw > 0.0 && (abs(q.x) < cw * 0.5 || abs(q.y) < cw * 0.5) {
+        return back(pf3(20u), 1.0);
+    }
+    let lw = max(pf(19u), 0.0);
+    if lw > 0.0 {
+        let ex = min(fr(ux), 1.0 - fr(ux)) * bw;
+        let ey = min(fr(uy), 1.0 - fr(uy)) * bh;
+        if ex < lw * 0.5 || ey < lw * 0.5 {
+            return back(pf3(16u), 1.0);
+        }
+    }
+    let ix = i32(floor(ux));
+    let iy = i32(floor(uy));
+    var o = pf3(4u);
+    if iy % 2 == 0 {
+        if ix % 2 != 0 {
+            o = pf3(7u);
+        }
+    } else if ix % 2 != 0 {
+        o = pf3(13u);
+    } else {
+        o = pf3(10u);
+    }
+    return back(o, 1.0);
+}
+
+// The color bars: a test card's seven bars, the strip of reversed ones
+// under them, and the cast's darkest steps at the bottom. f0: how bright
+// the bars are; i.x: whose card (0 SMPTE's, 1 EBU's).
+fn bars_main(i: i32, k: f32) -> vec3<f32> {
+    var c = vec3<f32>(1.0);
+    if i == 1 {
+        c = vec3<f32>(1.0, 1.0, 0.0);
+    } else if i == 2 {
+        c = vec3<f32>(0.0, 1.0, 1.0);
+    } else if i == 3 {
+        c = vec3<f32>(0.0, 1.0, 0.0);
+    } else if i == 4 {
+        c = vec3<f32>(1.0, 0.0, 1.0);
+    } else if i == 5 {
+        c = vec3<f32>(1.0, 0.0, 0.0);
+    } else if i == 6 {
+        c = vec3<f32>(0.0, 0.0, 1.0);
+    }
+    return c * k;
+}
+
+fn k_bars(p: vec2<i32>) -> vec4<f32> {
+    let u = uv_of(p);
+    let k = clamp(pf(0u), 0.0, 1.0);
+    let column = i32(floor(u.x * 7.0));
+    if P.i.x == 1 {
+        // EBU's: the seven bars over three quarters, the reversed strip
+        // under them, black at the bottom.
+        if u.y < 0.75 {
+            return back(bars_main(column, k), 1.0);
+        }
+        if u.y < 0.875 {
+            let n = i32(floor(u.x * 7.0)) % 7;
+            var c = vec3<f32>(0.0);
+            if n == 0 {
+                c = vec3<f32>(0.0, 0.0, 1.0);
+            } else if n == 2 {
+                c = vec3<f32>(1.0, 0.0, 1.0);
+            } else if n == 4 {
+                c = vec3<f32>(0.0, 1.0, 1.0);
+            } else if n == 6 {
+                c = vec3<f32>(0.75);
+            }
+            return back(c * k, 1.0);
+        }
+        return back(vec3<f32>(0.05 * k), 1.0);
+    }
+    // SMPTE's: the seven bars, the reversed strip, and the steps at the
+    // bottom with the pluge's three.
+    if u.y < 0.67 {
+        return back(bars_main(column, k), 1.0);
+    }
+    if u.y < 0.75 {
+        var c = vec3<f32>(0.0);
+        if column == 0 || column == 6 {
+            c = vec3<f32>(0.0, 0.0, 1.0);
+        } else if column == 2 {
+            c = vec3<f32>(1.0, 0.0, 1.0);
+        } else if column == 4 {
+            c = vec3<f32>(0.0, 1.0, 1.0);
+        }
+        return back(c * k, 1.0);
+    }
+    let quarter = i32(floor(u.x * 4.0));
+    if quarter == 0 {
+        return back(vec3<f32>(0.0, 0.0048, 0.048), 1.0);
+    }
+    if quarter == 1 {
+        return back(vec3<f32>(0.9911 * k), 1.0);
+    }
+    if quarter == 2 {
+        return back(vec3<f32>(0.0168, 0.0, 0.1144), 1.0);
+    }
+    // The pluge: a step under the black, the black, a step over it.
+    if u.x > 0.82 && u.x < 0.86 {
+        return back(vec3<f32>(max(-0.003, 0.0)), 1.0);
+    }
+    if u.x >= 0.86 && u.x < 0.90 {
+        return back(vec3<f32>(0.0035), 1.0);
+    }
+    if u.x >= 0.90 && u.x < 0.94 {
+        return back(vec3<f32>(0.0065), 1.0);
+    }
+    return back(vec3<f32>(0.0), 1.0);
+}

@@ -19,11 +19,12 @@ pub struct Entry {
 pub const PRELUDE: &str = include_str!("../kernels/prelude.wgsl");
 
 /// The families' names and sources.
-pub const FAMILIES: [(&str, &str); 9] = [
+pub const FAMILIES: [(&str, &str); 10] = [
     ("basic", include_str!("../kernels/basic.wgsl")),
     ("blur", include_str!("../kernels/blur.wgsl")),
     ("color", include_str!("../kernels/color.wgsl")),
     ("distort", include_str!("../kernels/distort.wgsl")),
+    ("keying", include_str!("../kernels/keying.wgsl")),
     ("light", include_str!("../kernels/light.wgsl")),
     ("make", include_str!("../kernels/make.wgsl")),
     ("style", include_str!("../kernels/style.wgsl")),
@@ -32,7 +33,7 @@ pub const FAMILIES: [(&str, &str); 9] = [
 ];
 
 /// Every kernel.
-pub const ENTRIES: [Entry; 189] = [
+pub const ENTRIES: [Entry; 204] = [
     Entry { name: "copy", family: 0, run: basic::k_copy },
     Entry { name: "fill", family: 0, run: basic::k_fill },
     Entry { name: "half_x", family: 0, run: basic::k_half_x },
@@ -46,6 +47,7 @@ pub const ENTRIES: [Entry; 189] = [
     Entry { name: "bright", family: 0, run: basic::k_bright },
     Entry { name: "finish", family: 0, run: basic::k_finish },
     Entry { name: "lay", family: 0, run: basic::k_lay },
+    Entry { name: "shuffle", family: 0, run: basic::k_shuffle },
     Entry { name: "smear", family: 1, run: blur::k_smear },
     Entry { name: "spin", family: 1, run: blur::k_spin },
     Entry { name: "lens", family: 1, run: blur::k_lens },
@@ -80,6 +82,10 @@ pub const ENTRIES: [Entry; 189] = [
     Entry { name: "print", family: 2, run: color::k_print },
     Entry { name: "mist", family: 2, run: color::k_mist },
     Entry { name: "fuse", family: 2, run: color::k_fuse },
+    Entry { name: "grade", family: 2, run: color::k_grade },
+    Entry { name: "ccorrect", family: 2, run: color::k_ccorrect },
+    Entry { name: "logconv", family: 2, run: color::k_logconv },
+    Entry { name: "quantize", family: 2, run: color::k_quantize },
     Entry { name: "displace", family: 3, run: distort::k_displace },
     Entry { name: "rgb_shift", family: 3, run: distort::k_rgb_shift },
     Entry { name: "turbulence", family: 3, run: distort::k_turbulence },
@@ -101,127 +107,137 @@ pub const ENTRIES: [Entry; 189] = [
     Entry { name: "rainbow", family: 3, run: distort::k_rainbow },
     Entry { name: "stretch_edges", family: 3, run: distort::k_stretch_edges },
     Entry { name: "prism", family: 3, run: distort::k_prism },
-    Entry { name: "glow", family: 4, run: light::k_glow },
-    Entry { name: "glow_two", family: 4, run: light::k_glow_two },
-    Entry { name: "glow_rainbow", family: 4, run: light::k_glow_rainbow },
-    Entry { name: "glow_rings", family: 4, run: light::k_glow_rings },
-    Entry { name: "glow_dark", family: 4, run: light::k_glow_dark },
-    Entry { name: "glow_smoke", family: 4, run: light::k_glow_smoke },
-    Entry { name: "halation", family: 4, run: light::k_halation },
-    Entry { name: "glow_tube", family: 4, run: light::k_glow_tube },
-    Entry { name: "light_fade", family: 4, run: light::k_light_fade },
-    Entry { name: "neon", family: 4, run: light::k_neon },
-    Entry { name: "points", family: 4, run: light::k_points },
-    Entry { name: "star", family: 4, run: light::k_star },
-    Entry { name: "rays", family: 4, run: light::k_rays },
-    Entry { name: "find_light", family: 4, run: light::k_find_light },
-    Entry { name: "flare", family: 4, run: light::k_flare },
-    Entry { name: "spot", family: 4, run: light::k_spot },
-    Entry { name: "relight", family: 4, run: light::k_relight },
-    Entry { name: "shadow", family: 4, run: light::k_shadow },
-    Entry { name: "leak", family: 4, run: light::k_leak },
-    Entry { name: "bokeh", family: 4, run: light::k_bokeh },
-    Entry { name: "flashes", family: 4, run: light::k_flashes },
-    Entry { name: "rim", family: 4, run: light::k_rim },
-    Entry { name: "clouds", family: 5, run: make::k_clouds },
-    Entry { name: "clouds_color", family: 5, run: make::k_clouds_color },
-    Entry { name: "nebula", family: 5, run: make::k_nebula },
-    Entry { name: "cloud_sky", family: 5, run: make::k_cloud_sky },
-    Entry { name: "clouds_hue", family: 5, run: make::k_clouds_hue },
-    Entry { name: "cloud_storm", family: 5, run: make::k_cloud_storm },
-    Entry { name: "aurora", family: 5, run: make::k_aurora },
-    Entry { name: "caustics", family: 5, run: make::k_caustics },
-    Entry { name: "grid", family: 5, run: make::k_grid },
-    Entry { name: "grunge", family: 5, run: make::k_grunge },
-    Entry { name: "dust", family: 5, run: make::k_dust },
-    Entry { name: "gradient", family: 5, run: make::k_gradient },
-    Entry { name: "moon", family: 5, run: make::k_moon },
-    Entry { name: "stars", family: 5, run: make::k_stars },
-    Entry { name: "shape", family: 5, run: make::k_shape },
-    Entry { name: "sparkles", family: 5, run: make::k_sparkles },
-    Entry { name: "cells", family: 5, run: make::k_cells },
-    Entry { name: "spiral", family: 5, run: make::k_spiral },
-    Entry { name: "flux", family: 5, run: make::k_flux },
-    Entry { name: "silk", family: 5, run: make::k_silk },
-    Entry { name: "contours", family: 5, run: make::k_contours },
-    Entry { name: "fibers", family: 5, run: make::k_fibers },
-    Entry { name: "moire", family: 5, run: make::k_moire },
-    Entry { name: "nerves", family: 5, run: make::k_nerves },
-    Entry { name: "relief", family: 5, run: make::k_relief },
-    Entry { name: "paint", family: 5, run: make::k_paint },
-    Entry { name: "plasma", family: 5, run: make::k_plasma },
-    Entry { name: "veins", family: 5, run: make::k_veins },
-    Entry { name: "spots", family: 5, run: make::k_spots },
-    Entry { name: "tiling", family: 5, run: make::k_tiling },
-    Entry { name: "weave", family: 5, run: make::k_weave },
-    Entry { name: "beam", family: 5, run: make::k_beam },
-    Entry { name: "muzzle", family: 5, run: make::k_muzzle },
-    Entry { name: "bolt", family: 5, run: make::k_bolt },
-    Entry { name: "bolt_light", family: 5, run: make::k_bolt_light },
-    Entry { name: "arc_edges", family: 5, run: make::k_arc_edges },
-    Entry { name: "fall", family: 5, run: make::k_fall },
-    Entry { name: "oil", family: 6, run: style::k_oil },
-    Entry { name: "impasto", family: 6, run: style::k_impasto },
-    Entry { name: "cartoon", family: 6, run: style::k_cartoon },
-    Entry { name: "outline", family: 6, run: style::k_outline },
-    Entry { name: "ink", family: 6, run: style::k_ink },
-    Entry { name: "hatch", family: 6, run: style::k_hatch },
-    Entry { name: "halftone", family: 6, run: style::k_halftone },
-    Entry { name: "mosaic", family: 6, run: style::k_mosaic },
-    Entry { name: "scatter", family: 6, run: style::k_scatter },
-    Entry { name: "glitch", family: 6, run: style::k_glitch },
-    Entry { name: "dct_rows", family: 6, run: style::k_dct_rows },
-    Entry { name: "dct_columns", family: 6, run: style::k_dct_columns },
-    Entry { name: "idct_columns", family: 6, run: style::k_idct_columns },
-    Entry { name: "idct_rows", family: 6, run: style::k_idct_rows },
-    Entry { name: "mosh", family: 6, run: style::k_mosh },
-    Entry { name: "sort", family: 6, run: style::k_sort },
-    Entry { name: "tape", family: 6, run: style::k_tape },
-    Entry { name: "aerial", family: 6, run: style::k_aerial },
-    Entry { name: "tube", family: 6, run: style::k_tube },
-    Entry { name: "film", family: 6, run: style::k_film },
-    Entry { name: "grain", family: 6, run: style::k_grain },
-    Entry { name: "vignette", family: 6, run: style::k_vignette },
-    Entry { name: "emboss", family: 6, run: style::k_emboss },
-    Entry { name: "band", family: 6, run: style::k_band },
-    Entry { name: "psyche", family: 6, run: style::k_psyche },
-    Entry { name: "zebra_light", family: 6, run: style::k_zebra_light },
-    Entry { name: "pencil", family: 6, run: style::k_pencil },
-    Entry { name: "wash", family: 6, run: style::k_wash },
-    Entry { name: "lamps", family: 6, run: style::k_lamps },
-    Entry { name: "misprint", family: 6, run: style::k_misprint },
-    Entry { name: "frames", family: 7, run: time::k_frames },
-    Entry { name: "trail", family: 7, run: time::k_trail },
-    Entry { name: "drift", family: 7, run: time::k_drift },
-    Entry { name: "rgb_time", family: 7, run: time::k_rgb_time },
-    Entry { name: "slit", family: 7, run: time::k_slit },
-    Entry { name: "motion", family: 7, run: time::k_motion },
-    Entry { name: "comb", family: 7, run: time::k_comb },
-    Entry { name: "flicker", family: 7, run: time::k_flicker },
-    Entry { name: "mean", family: 7, run: time::k_mean },
-    Entry { name: "mean3", family: 7, run: time::k_mean3 },
-    Entry { name: "steady", family: 7, run: time::k_steady },
-    Entry { name: "calm", family: 7, run: time::k_calm },
-    Entry { name: "repair", family: 7, run: time::k_repair },
-    Entry { name: "wipe_line", family: 8, run: wipe::k_wipe_line },
-    Entry { name: "wipe_shape", family: 8, run: wipe::k_wipe_shape },
-    Entry { name: "wipe_clock", family: 8, run: wipe::k_wipe_clock },
-    Entry { name: "wipe_bars", family: 8, run: wipe::k_wipe_bars },
-    Entry { name: "wipe_tiles", family: 8, run: wipe::k_wipe_tiles },
-    Entry { name: "wipe_dots", family: 8, run: wipe::k_wipe_dots },
-    Entry { name: "wipe_rings", family: 8, run: wipe::k_wipe_rings },
-    Entry { name: "wipe_noise", family: 8, run: wipe::k_wipe_noise },
-    Entry { name: "wipe_cells", family: 8, run: wipe::k_wipe_cells },
-    Entry { name: "wipe_waves", family: 8, run: wipe::k_wipe_waves },
-    Entry { name: "wipe_luma", family: 8, run: wipe::k_wipe_luma },
-    Entry { name: "swap", family: 8, run: wipe::k_swap },
-    Entry { name: "slide", family: 8, run: wipe::k_slide },
-    Entry { name: "card", family: 8, run: wipe::k_card },
-    Entry { name: "strip_slide", family: 8, run: wipe::k_strip_slide },
-    Entry { name: "flip_tiles", family: 8, run: wipe::k_flip_tiles },
-    Entry { name: "burn", family: 8, run: wipe::k_burn },
-    Entry { name: "water", family: 8, run: wipe::k_water },
-    Entry { name: "doors", family: 8, run: wipe::k_doors },
+    Entry { name: "crop", family: 3, run: distort::k_crop },
+    Entry { name: "refit", family: 3, run: distort::k_refit },
+    Entry { name: "lens_d", family: 3, run: distort::k_lens_d },
+    Entry { name: "chromakey", family: 4, run: keying::k_chromakey },
+    Entry { name: "despill", family: 4, run: keying::k_despill },
+    Entry { name: "keyer", family: 4, run: keying::k_keyer },
+    Entry { name: "matte", family: 4, run: keying::k_matte },
+    Entry { name: "suppress", family: 4, run: keying::k_suppress },
+    Entry { name: "glow", family: 5, run: light::k_glow },
+    Entry { name: "glow_two", family: 5, run: light::k_glow_two },
+    Entry { name: "glow_rainbow", family: 5, run: light::k_glow_rainbow },
+    Entry { name: "glow_rings", family: 5, run: light::k_glow_rings },
+    Entry { name: "glow_dark", family: 5, run: light::k_glow_dark },
+    Entry { name: "glow_smoke", family: 5, run: light::k_glow_smoke },
+    Entry { name: "halation", family: 5, run: light::k_halation },
+    Entry { name: "glow_tube", family: 5, run: light::k_glow_tube },
+    Entry { name: "light_fade", family: 5, run: light::k_light_fade },
+    Entry { name: "neon", family: 5, run: light::k_neon },
+    Entry { name: "points", family: 5, run: light::k_points },
+    Entry { name: "star", family: 5, run: light::k_star },
+    Entry { name: "rays", family: 5, run: light::k_rays },
+    Entry { name: "find_light", family: 5, run: light::k_find_light },
+    Entry { name: "flare", family: 5, run: light::k_flare },
+    Entry { name: "spot", family: 5, run: light::k_spot },
+    Entry { name: "relight", family: 5, run: light::k_relight },
+    Entry { name: "shadow", family: 5, run: light::k_shadow },
+    Entry { name: "leak", family: 5, run: light::k_leak },
+    Entry { name: "bokeh", family: 5, run: light::k_bokeh },
+    Entry { name: "flashes", family: 5, run: light::k_flashes },
+    Entry { name: "rim", family: 5, run: light::k_rim },
+    Entry { name: "clouds", family: 6, run: make::k_clouds },
+    Entry { name: "clouds_color", family: 6, run: make::k_clouds_color },
+    Entry { name: "nebula", family: 6, run: make::k_nebula },
+    Entry { name: "cloud_sky", family: 6, run: make::k_cloud_sky },
+    Entry { name: "clouds_hue", family: 6, run: make::k_clouds_hue },
+    Entry { name: "cloud_storm", family: 6, run: make::k_cloud_storm },
+    Entry { name: "aurora", family: 6, run: make::k_aurora },
+    Entry { name: "caustics", family: 6, run: make::k_caustics },
+    Entry { name: "grid", family: 6, run: make::k_grid },
+    Entry { name: "grunge", family: 6, run: make::k_grunge },
+    Entry { name: "dust", family: 6, run: make::k_dust },
+    Entry { name: "gradient", family: 6, run: make::k_gradient },
+    Entry { name: "moon", family: 6, run: make::k_moon },
+    Entry { name: "stars", family: 6, run: make::k_stars },
+    Entry { name: "shape", family: 6, run: make::k_shape },
+    Entry { name: "sparkles", family: 6, run: make::k_sparkles },
+    Entry { name: "cells", family: 6, run: make::k_cells },
+    Entry { name: "spiral", family: 6, run: make::k_spiral },
+    Entry { name: "flux", family: 6, run: make::k_flux },
+    Entry { name: "silk", family: 6, run: make::k_silk },
+    Entry { name: "contours", family: 6, run: make::k_contours },
+    Entry { name: "fibers", family: 6, run: make::k_fibers },
+    Entry { name: "moire", family: 6, run: make::k_moire },
+    Entry { name: "nerves", family: 6, run: make::k_nerves },
+    Entry { name: "relief", family: 6, run: make::k_relief },
+    Entry { name: "paint", family: 6, run: make::k_paint },
+    Entry { name: "plasma", family: 6, run: make::k_plasma },
+    Entry { name: "veins", family: 6, run: make::k_veins },
+    Entry { name: "spots", family: 6, run: make::k_spots },
+    Entry { name: "tiling", family: 6, run: make::k_tiling },
+    Entry { name: "weave", family: 6, run: make::k_weave },
+    Entry { name: "beam", family: 6, run: make::k_beam },
+    Entry { name: "muzzle", family: 6, run: make::k_muzzle },
+    Entry { name: "bolt", family: 6, run: make::k_bolt },
+    Entry { name: "bolt_light", family: 6, run: make::k_bolt_light },
+    Entry { name: "arc_edges", family: 6, run: make::k_arc_edges },
+    Entry { name: "fall", family: 6, run: make::k_fall },
+    Entry { name: "checker", family: 6, run: make::k_checker },
+    Entry { name: "bars", family: 6, run: make::k_bars },
+    Entry { name: "oil", family: 7, run: style::k_oil },
+    Entry { name: "impasto", family: 7, run: style::k_impasto },
+    Entry { name: "cartoon", family: 7, run: style::k_cartoon },
+    Entry { name: "outline", family: 7, run: style::k_outline },
+    Entry { name: "ink", family: 7, run: style::k_ink },
+    Entry { name: "hatch", family: 7, run: style::k_hatch },
+    Entry { name: "halftone", family: 7, run: style::k_halftone },
+    Entry { name: "mosaic", family: 7, run: style::k_mosaic },
+    Entry { name: "scatter", family: 7, run: style::k_scatter },
+    Entry { name: "glitch", family: 7, run: style::k_glitch },
+    Entry { name: "dct_rows", family: 7, run: style::k_dct_rows },
+    Entry { name: "dct_columns", family: 7, run: style::k_dct_columns },
+    Entry { name: "idct_columns", family: 7, run: style::k_idct_columns },
+    Entry { name: "idct_rows", family: 7, run: style::k_idct_rows },
+    Entry { name: "mosh", family: 7, run: style::k_mosh },
+    Entry { name: "sort", family: 7, run: style::k_sort },
+    Entry { name: "tape", family: 7, run: style::k_tape },
+    Entry { name: "aerial", family: 7, run: style::k_aerial },
+    Entry { name: "tube", family: 7, run: style::k_tube },
+    Entry { name: "film", family: 7, run: style::k_film },
+    Entry { name: "grain", family: 7, run: style::k_grain },
+    Entry { name: "vignette", family: 7, run: style::k_vignette },
+    Entry { name: "emboss", family: 7, run: style::k_emboss },
+    Entry { name: "band", family: 7, run: style::k_band },
+    Entry { name: "psyche", family: 7, run: style::k_psyche },
+    Entry { name: "zebra_light", family: 7, run: style::k_zebra_light },
+    Entry { name: "pencil", family: 7, run: style::k_pencil },
+    Entry { name: "wash", family: 7, run: style::k_wash },
+    Entry { name: "lamps", family: 7, run: style::k_lamps },
+    Entry { name: "misprint", family: 7, run: style::k_misprint },
+    Entry { name: "frames", family: 8, run: time::k_frames },
+    Entry { name: "trail", family: 8, run: time::k_trail },
+    Entry { name: "drift", family: 8, run: time::k_drift },
+    Entry { name: "rgb_time", family: 8, run: time::k_rgb_time },
+    Entry { name: "slit", family: 8, run: time::k_slit },
+    Entry { name: "motion", family: 8, run: time::k_motion },
+    Entry { name: "comb", family: 8, run: time::k_comb },
+    Entry { name: "flicker", family: 8, run: time::k_flicker },
+    Entry { name: "mean", family: 8, run: time::k_mean },
+    Entry { name: "mean3", family: 8, run: time::k_mean3 },
+    Entry { name: "steady", family: 8, run: time::k_steady },
+    Entry { name: "calm", family: 8, run: time::k_calm },
+    Entry { name: "repair", family: 8, run: time::k_repair },
+    Entry { name: "wipe_line", family: 9, run: wipe::k_wipe_line },
+    Entry { name: "wipe_shape", family: 9, run: wipe::k_wipe_shape },
+    Entry { name: "wipe_clock", family: 9, run: wipe::k_wipe_clock },
+    Entry { name: "wipe_bars", family: 9, run: wipe::k_wipe_bars },
+    Entry { name: "wipe_tiles", family: 9, run: wipe::k_wipe_tiles },
+    Entry { name: "wipe_dots", family: 9, run: wipe::k_wipe_dots },
+    Entry { name: "wipe_rings", family: 9, run: wipe::k_wipe_rings },
+    Entry { name: "wipe_noise", family: 9, run: wipe::k_wipe_noise },
+    Entry { name: "wipe_cells", family: 9, run: wipe::k_wipe_cells },
+    Entry { name: "wipe_waves", family: 9, run: wipe::k_wipe_waves },
+    Entry { name: "wipe_luma", family: 9, run: wipe::k_wipe_luma },
+    Entry { name: "swap", family: 9, run: wipe::k_swap },
+    Entry { name: "slide", family: 9, run: wipe::k_slide },
+    Entry { name: "card", family: 9, run: wipe::k_card },
+    Entry { name: "strip_slide", family: 9, run: wipe::k_strip_slide },
+    Entry { name: "flip_tiles", family: 9, run: wipe::k_flip_tiles },
+    Entry { name: "burn", family: 9, run: wipe::k_burn },
+    Entry { name: "water", family: 9, run: wipe::k_water },
+    Entry { name: "doors", family: 9, run: wipe::k_doors },
 ];
 
 /// The kernels, by name.
@@ -240,182 +256,197 @@ pub mod k {
     pub const BRIGHT: Kernel = Kernel(10);
     pub const FINISH: Kernel = Kernel(11);
     pub const LAY: Kernel = Kernel(12);
-    pub const SMEAR: Kernel = Kernel(13);
-    pub const SPIN: Kernel = Kernel(14);
-    pub const LENS: Kernel = Kernel(15);
-    pub const LENS_JOIN: Kernel = Kernel(16);
-    pub const SURFACE: Kernel = Kernel(17);
-    pub const SHARPEN: Kernel = Kernel(18);
-    pub const CHROMA_JOIN: Kernel = Kernel(19);
-    pub const CHANNEL_JOIN: Kernel = Kernel(20);
-    pub const MEDIAN: Kernel = Kernel(21);
-    pub const DEBAND: Kernel = Kernel(22);
-    pub const CONVOLVE: Kernel = Kernel(23);
-    pub const SKIN: Kernel = Kernel(24);
-    pub const EDGE_JOIN: Kernel = Kernel(25);
-    pub const EDGES: Kernel = Kernel(26);
-    pub const LIGHT_JOIN: Kernel = Kernel(27);
-    pub const DREAM: Kernel = Kernel(28);
-    pub const MATRIX: Kernel = Kernel(29);
-    pub const GAMMA: Kernel = Kernel(30);
-    pub const HUE: Kernel = Kernel(31);
-    pub const MONO: Kernel = Kernel(32);
-    pub const NEGATIVE: Kernel = Kernel(33);
-    pub const TONES: Kernel = Kernel(34);
-    pub const ONLY_BRIGHT: Kernel = Kernel(35);
-    pub const LIMIT: Kernel = Kernel(36);
-    pub const ZEBRA: Kernel = Kernel(37);
-    pub const THRESHOLD: Kernel = Kernel(38);
-    pub const SPLIT_TINT: Kernel = Kernel(39);
-    pub const POSTERIZE: Kernel = Kernel(40);
-    pub const SOLARIZE: Kernel = Kernel(41);
-    pub const BLEACH: Kernel = Kernel(42);
-    pub const FALSE_COLOR: Kernel = Kernel(43);
-    pub const PRINT: Kernel = Kernel(44);
-    pub const MIST: Kernel = Kernel(45);
-    pub const FUSE: Kernel = Kernel(46);
-    pub const DISPLACE: Kernel = Kernel(47);
-    pub const RGB_SHIFT: Kernel = Kernel(48);
-    pub const TURBULENCE: Kernel = Kernel(49);
-    pub const TWIRL: Kernel = Kernel(50);
-    pub const FISHEYE: Kernel = Kernel(51);
-    pub const MAGNIFY: Kernel = Kernel(52);
-    pub const RIPPLE: Kernel = Kernel(53);
-    pub const WAVES: Kernel = Kernel(54);
-    pub const POLAR: Kernel = Kernel(55);
-    pub const PLANE: Kernel = Kernel(56);
-    pub const KALEIDO: Kernel = Kernel(57);
-    pub const FACETS: Kernel = Kernel(58);
-    pub const TILES: Kernel = Kernel(59);
-    pub const STRIPS: Kernel = Kernel(60);
-    pub const ENDLESS: Kernel = Kernel(61);
-    pub const ECHOES: Kernel = Kernel(62);
-    pub const DROPS: Kernel = Kernel(63);
-    pub const GLASS: Kernel = Kernel(64);
-    pub const RAINBOW: Kernel = Kernel(65);
-    pub const STRETCH_EDGES: Kernel = Kernel(66);
-    pub const PRISM: Kernel = Kernel(67);
-    pub const GLOW: Kernel = Kernel(68);
-    pub const GLOW_TWO: Kernel = Kernel(69);
-    pub const GLOW_RAINBOW: Kernel = Kernel(70);
-    pub const GLOW_RINGS: Kernel = Kernel(71);
-    pub const GLOW_DARK: Kernel = Kernel(72);
-    pub const GLOW_SMOKE: Kernel = Kernel(73);
-    pub const HALATION: Kernel = Kernel(74);
-    pub const GLOW_TUBE: Kernel = Kernel(75);
-    pub const LIGHT_FADE: Kernel = Kernel(76);
-    pub const NEON: Kernel = Kernel(77);
-    pub const POINTS: Kernel = Kernel(78);
-    pub const STAR: Kernel = Kernel(79);
-    pub const RAYS: Kernel = Kernel(80);
-    pub const FIND_LIGHT: Kernel = Kernel(81);
-    pub const FLARE: Kernel = Kernel(82);
-    pub const SPOT: Kernel = Kernel(83);
-    pub const RELIGHT: Kernel = Kernel(84);
-    pub const SHADOW: Kernel = Kernel(85);
-    pub const LEAK: Kernel = Kernel(86);
-    pub const BOKEH: Kernel = Kernel(87);
-    pub const FLASHES: Kernel = Kernel(88);
-    pub const RIM: Kernel = Kernel(89);
-    pub const CLOUDS: Kernel = Kernel(90);
-    pub const CLOUDS_COLOR: Kernel = Kernel(91);
-    pub const NEBULA: Kernel = Kernel(92);
-    pub const CLOUD_SKY: Kernel = Kernel(93);
-    pub const CLOUDS_HUE: Kernel = Kernel(94);
-    pub const CLOUD_STORM: Kernel = Kernel(95);
-    pub const AURORA: Kernel = Kernel(96);
-    pub const CAUSTICS: Kernel = Kernel(97);
-    pub const GRID: Kernel = Kernel(98);
-    pub const GRUNGE: Kernel = Kernel(99);
-    pub const DUST: Kernel = Kernel(100);
-    pub const GRADIENT: Kernel = Kernel(101);
-    pub const MOON: Kernel = Kernel(102);
-    pub const STARS: Kernel = Kernel(103);
-    pub const SHAPE: Kernel = Kernel(104);
-    pub const SPARKLES: Kernel = Kernel(105);
-    pub const CELLS: Kernel = Kernel(106);
-    pub const SPIRAL: Kernel = Kernel(107);
-    pub const FLUX: Kernel = Kernel(108);
-    pub const SILK: Kernel = Kernel(109);
-    pub const CONTOURS: Kernel = Kernel(110);
-    pub const FIBERS: Kernel = Kernel(111);
-    pub const MOIRE: Kernel = Kernel(112);
-    pub const NERVES: Kernel = Kernel(113);
-    pub const RELIEF: Kernel = Kernel(114);
-    pub const PAINT: Kernel = Kernel(115);
-    pub const PLASMA: Kernel = Kernel(116);
-    pub const VEINS: Kernel = Kernel(117);
-    pub const SPOTS: Kernel = Kernel(118);
-    pub const TILING: Kernel = Kernel(119);
-    pub const WEAVE: Kernel = Kernel(120);
-    pub const BEAM: Kernel = Kernel(121);
-    pub const MUZZLE: Kernel = Kernel(122);
-    pub const BOLT: Kernel = Kernel(123);
-    pub const BOLT_LIGHT: Kernel = Kernel(124);
-    pub const ARC_EDGES: Kernel = Kernel(125);
-    pub const FALL: Kernel = Kernel(126);
-    pub const OIL: Kernel = Kernel(127);
-    pub const IMPASTO: Kernel = Kernel(128);
-    pub const CARTOON: Kernel = Kernel(129);
-    pub const OUTLINE: Kernel = Kernel(130);
-    pub const INK: Kernel = Kernel(131);
-    pub const HATCH: Kernel = Kernel(132);
-    pub const HALFTONE: Kernel = Kernel(133);
-    pub const MOSAIC: Kernel = Kernel(134);
-    pub const SCATTER: Kernel = Kernel(135);
-    pub const GLITCH: Kernel = Kernel(136);
-    pub const DCT_ROWS: Kernel = Kernel(137);
-    pub const DCT_COLUMNS: Kernel = Kernel(138);
-    pub const IDCT_COLUMNS: Kernel = Kernel(139);
-    pub const IDCT_ROWS: Kernel = Kernel(140);
-    pub const MOSH: Kernel = Kernel(141);
-    pub const SORT: Kernel = Kernel(142);
-    pub const TAPE: Kernel = Kernel(143);
-    pub const AERIAL: Kernel = Kernel(144);
-    pub const TUBE: Kernel = Kernel(145);
-    pub const FILM: Kernel = Kernel(146);
-    pub const GRAIN: Kernel = Kernel(147);
-    pub const VIGNETTE: Kernel = Kernel(148);
-    pub const EMBOSS: Kernel = Kernel(149);
-    pub const BAND: Kernel = Kernel(150);
-    pub const PSYCHE: Kernel = Kernel(151);
-    pub const ZEBRA_LIGHT: Kernel = Kernel(152);
-    pub const PENCIL: Kernel = Kernel(153);
-    pub const WASH: Kernel = Kernel(154);
-    pub const LAMPS: Kernel = Kernel(155);
-    pub const MISPRINT: Kernel = Kernel(156);
-    pub const FRAMES: Kernel = Kernel(157);
-    pub const TRAIL: Kernel = Kernel(158);
-    pub const DRIFT: Kernel = Kernel(159);
-    pub const RGB_TIME: Kernel = Kernel(160);
-    pub const SLIT: Kernel = Kernel(161);
-    pub const MOTION: Kernel = Kernel(162);
-    pub const COMB: Kernel = Kernel(163);
-    pub const FLICKER: Kernel = Kernel(164);
-    pub const MEAN: Kernel = Kernel(165);
-    pub const MEAN3: Kernel = Kernel(166);
-    pub const STEADY: Kernel = Kernel(167);
-    pub const CALM: Kernel = Kernel(168);
-    pub const REPAIR: Kernel = Kernel(169);
-    pub const WIPE_LINE: Kernel = Kernel(170);
-    pub const WIPE_SHAPE: Kernel = Kernel(171);
-    pub const WIPE_CLOCK: Kernel = Kernel(172);
-    pub const WIPE_BARS: Kernel = Kernel(173);
-    pub const WIPE_TILES: Kernel = Kernel(174);
-    pub const WIPE_DOTS: Kernel = Kernel(175);
-    pub const WIPE_RINGS: Kernel = Kernel(176);
-    pub const WIPE_NOISE: Kernel = Kernel(177);
-    pub const WIPE_CELLS: Kernel = Kernel(178);
-    pub const WIPE_WAVES: Kernel = Kernel(179);
-    pub const WIPE_LUMA: Kernel = Kernel(180);
-    pub const SWAP: Kernel = Kernel(181);
-    pub const SLIDE: Kernel = Kernel(182);
-    pub const CARD: Kernel = Kernel(183);
-    pub const STRIP_SLIDE: Kernel = Kernel(184);
-    pub const FLIP_TILES: Kernel = Kernel(185);
-    pub const BURN: Kernel = Kernel(186);
-    pub const WATER: Kernel = Kernel(187);
-    pub const DOORS: Kernel = Kernel(188);
+    pub const SHUFFLE: Kernel = Kernel(13);
+    pub const SMEAR: Kernel = Kernel(14);
+    pub const SPIN: Kernel = Kernel(15);
+    pub const LENS: Kernel = Kernel(16);
+    pub const LENS_JOIN: Kernel = Kernel(17);
+    pub const SURFACE: Kernel = Kernel(18);
+    pub const SHARPEN: Kernel = Kernel(19);
+    pub const CHROMA_JOIN: Kernel = Kernel(20);
+    pub const CHANNEL_JOIN: Kernel = Kernel(21);
+    pub const MEDIAN: Kernel = Kernel(22);
+    pub const DEBAND: Kernel = Kernel(23);
+    pub const CONVOLVE: Kernel = Kernel(24);
+    pub const SKIN: Kernel = Kernel(25);
+    pub const EDGE_JOIN: Kernel = Kernel(26);
+    pub const EDGES: Kernel = Kernel(27);
+    pub const LIGHT_JOIN: Kernel = Kernel(28);
+    pub const DREAM: Kernel = Kernel(29);
+    pub const MATRIX: Kernel = Kernel(30);
+    pub const GAMMA: Kernel = Kernel(31);
+    pub const HUE: Kernel = Kernel(32);
+    pub const MONO: Kernel = Kernel(33);
+    pub const NEGATIVE: Kernel = Kernel(34);
+    pub const TONES: Kernel = Kernel(35);
+    pub const ONLY_BRIGHT: Kernel = Kernel(36);
+    pub const LIMIT: Kernel = Kernel(37);
+    pub const ZEBRA: Kernel = Kernel(38);
+    pub const THRESHOLD: Kernel = Kernel(39);
+    pub const SPLIT_TINT: Kernel = Kernel(40);
+    pub const POSTERIZE: Kernel = Kernel(41);
+    pub const SOLARIZE: Kernel = Kernel(42);
+    pub const BLEACH: Kernel = Kernel(43);
+    pub const FALSE_COLOR: Kernel = Kernel(44);
+    pub const PRINT: Kernel = Kernel(45);
+    pub const MIST: Kernel = Kernel(46);
+    pub const FUSE: Kernel = Kernel(47);
+    pub const GRADE: Kernel = Kernel(48);
+    pub const CCORRECT: Kernel = Kernel(49);
+    pub const LOGCONV: Kernel = Kernel(50);
+    pub const QUANTIZE: Kernel = Kernel(51);
+    pub const DISPLACE: Kernel = Kernel(52);
+    pub const RGB_SHIFT: Kernel = Kernel(53);
+    pub const TURBULENCE: Kernel = Kernel(54);
+    pub const TWIRL: Kernel = Kernel(55);
+    pub const FISHEYE: Kernel = Kernel(56);
+    pub const MAGNIFY: Kernel = Kernel(57);
+    pub const RIPPLE: Kernel = Kernel(58);
+    pub const WAVES: Kernel = Kernel(59);
+    pub const POLAR: Kernel = Kernel(60);
+    pub const PLANE: Kernel = Kernel(61);
+    pub const KALEIDO: Kernel = Kernel(62);
+    pub const FACETS: Kernel = Kernel(63);
+    pub const TILES: Kernel = Kernel(64);
+    pub const STRIPS: Kernel = Kernel(65);
+    pub const ENDLESS: Kernel = Kernel(66);
+    pub const ECHOES: Kernel = Kernel(67);
+    pub const DROPS: Kernel = Kernel(68);
+    pub const GLASS: Kernel = Kernel(69);
+    pub const RAINBOW: Kernel = Kernel(70);
+    pub const STRETCH_EDGES: Kernel = Kernel(71);
+    pub const PRISM: Kernel = Kernel(72);
+    pub const CROP: Kernel = Kernel(73);
+    pub const REFIT: Kernel = Kernel(74);
+    pub const LENS_D: Kernel = Kernel(75);
+    pub const CHROMAKEY: Kernel = Kernel(76);
+    pub const DESPILL: Kernel = Kernel(77);
+    pub const KEYER: Kernel = Kernel(78);
+    pub const MATTE: Kernel = Kernel(79);
+    pub const SUPPRESS: Kernel = Kernel(80);
+    pub const GLOW: Kernel = Kernel(81);
+    pub const GLOW_TWO: Kernel = Kernel(82);
+    pub const GLOW_RAINBOW: Kernel = Kernel(83);
+    pub const GLOW_RINGS: Kernel = Kernel(84);
+    pub const GLOW_DARK: Kernel = Kernel(85);
+    pub const GLOW_SMOKE: Kernel = Kernel(86);
+    pub const HALATION: Kernel = Kernel(87);
+    pub const GLOW_TUBE: Kernel = Kernel(88);
+    pub const LIGHT_FADE: Kernel = Kernel(89);
+    pub const NEON: Kernel = Kernel(90);
+    pub const POINTS: Kernel = Kernel(91);
+    pub const STAR: Kernel = Kernel(92);
+    pub const RAYS: Kernel = Kernel(93);
+    pub const FIND_LIGHT: Kernel = Kernel(94);
+    pub const FLARE: Kernel = Kernel(95);
+    pub const SPOT: Kernel = Kernel(96);
+    pub const RELIGHT: Kernel = Kernel(97);
+    pub const SHADOW: Kernel = Kernel(98);
+    pub const LEAK: Kernel = Kernel(99);
+    pub const BOKEH: Kernel = Kernel(100);
+    pub const FLASHES: Kernel = Kernel(101);
+    pub const RIM: Kernel = Kernel(102);
+    pub const CLOUDS: Kernel = Kernel(103);
+    pub const CLOUDS_COLOR: Kernel = Kernel(104);
+    pub const NEBULA: Kernel = Kernel(105);
+    pub const CLOUD_SKY: Kernel = Kernel(106);
+    pub const CLOUDS_HUE: Kernel = Kernel(107);
+    pub const CLOUD_STORM: Kernel = Kernel(108);
+    pub const AURORA: Kernel = Kernel(109);
+    pub const CAUSTICS: Kernel = Kernel(110);
+    pub const GRID: Kernel = Kernel(111);
+    pub const GRUNGE: Kernel = Kernel(112);
+    pub const DUST: Kernel = Kernel(113);
+    pub const GRADIENT: Kernel = Kernel(114);
+    pub const MOON: Kernel = Kernel(115);
+    pub const STARS: Kernel = Kernel(116);
+    pub const SHAPE: Kernel = Kernel(117);
+    pub const SPARKLES: Kernel = Kernel(118);
+    pub const CELLS: Kernel = Kernel(119);
+    pub const SPIRAL: Kernel = Kernel(120);
+    pub const FLUX: Kernel = Kernel(121);
+    pub const SILK: Kernel = Kernel(122);
+    pub const CONTOURS: Kernel = Kernel(123);
+    pub const FIBERS: Kernel = Kernel(124);
+    pub const MOIRE: Kernel = Kernel(125);
+    pub const NERVES: Kernel = Kernel(126);
+    pub const RELIEF: Kernel = Kernel(127);
+    pub const PAINT: Kernel = Kernel(128);
+    pub const PLASMA: Kernel = Kernel(129);
+    pub const VEINS: Kernel = Kernel(130);
+    pub const SPOTS: Kernel = Kernel(131);
+    pub const TILING: Kernel = Kernel(132);
+    pub const WEAVE: Kernel = Kernel(133);
+    pub const BEAM: Kernel = Kernel(134);
+    pub const MUZZLE: Kernel = Kernel(135);
+    pub const BOLT: Kernel = Kernel(136);
+    pub const BOLT_LIGHT: Kernel = Kernel(137);
+    pub const ARC_EDGES: Kernel = Kernel(138);
+    pub const FALL: Kernel = Kernel(139);
+    pub const CHECKER: Kernel = Kernel(140);
+    pub const BARS: Kernel = Kernel(141);
+    pub const OIL: Kernel = Kernel(142);
+    pub const IMPASTO: Kernel = Kernel(143);
+    pub const CARTOON: Kernel = Kernel(144);
+    pub const OUTLINE: Kernel = Kernel(145);
+    pub const INK: Kernel = Kernel(146);
+    pub const HATCH: Kernel = Kernel(147);
+    pub const HALFTONE: Kernel = Kernel(148);
+    pub const MOSAIC: Kernel = Kernel(149);
+    pub const SCATTER: Kernel = Kernel(150);
+    pub const GLITCH: Kernel = Kernel(151);
+    pub const DCT_ROWS: Kernel = Kernel(152);
+    pub const DCT_COLUMNS: Kernel = Kernel(153);
+    pub const IDCT_COLUMNS: Kernel = Kernel(154);
+    pub const IDCT_ROWS: Kernel = Kernel(155);
+    pub const MOSH: Kernel = Kernel(156);
+    pub const SORT: Kernel = Kernel(157);
+    pub const TAPE: Kernel = Kernel(158);
+    pub const AERIAL: Kernel = Kernel(159);
+    pub const TUBE: Kernel = Kernel(160);
+    pub const FILM: Kernel = Kernel(161);
+    pub const GRAIN: Kernel = Kernel(162);
+    pub const VIGNETTE: Kernel = Kernel(163);
+    pub const EMBOSS: Kernel = Kernel(164);
+    pub const BAND: Kernel = Kernel(165);
+    pub const PSYCHE: Kernel = Kernel(166);
+    pub const ZEBRA_LIGHT: Kernel = Kernel(167);
+    pub const PENCIL: Kernel = Kernel(168);
+    pub const WASH: Kernel = Kernel(169);
+    pub const LAMPS: Kernel = Kernel(170);
+    pub const MISPRINT: Kernel = Kernel(171);
+    pub const FRAMES: Kernel = Kernel(172);
+    pub const TRAIL: Kernel = Kernel(173);
+    pub const DRIFT: Kernel = Kernel(174);
+    pub const RGB_TIME: Kernel = Kernel(175);
+    pub const SLIT: Kernel = Kernel(176);
+    pub const MOTION: Kernel = Kernel(177);
+    pub const COMB: Kernel = Kernel(178);
+    pub const FLICKER: Kernel = Kernel(179);
+    pub const MEAN: Kernel = Kernel(180);
+    pub const MEAN3: Kernel = Kernel(181);
+    pub const STEADY: Kernel = Kernel(182);
+    pub const CALM: Kernel = Kernel(183);
+    pub const REPAIR: Kernel = Kernel(184);
+    pub const WIPE_LINE: Kernel = Kernel(185);
+    pub const WIPE_SHAPE: Kernel = Kernel(186);
+    pub const WIPE_CLOCK: Kernel = Kernel(187);
+    pub const WIPE_BARS: Kernel = Kernel(188);
+    pub const WIPE_TILES: Kernel = Kernel(189);
+    pub const WIPE_DOTS: Kernel = Kernel(190);
+    pub const WIPE_RINGS: Kernel = Kernel(191);
+    pub const WIPE_NOISE: Kernel = Kernel(192);
+    pub const WIPE_CELLS: Kernel = Kernel(193);
+    pub const WIPE_WAVES: Kernel = Kernel(194);
+    pub const WIPE_LUMA: Kernel = Kernel(195);
+    pub const SWAP: Kernel = Kernel(196);
+    pub const SLIDE: Kernel = Kernel(197);
+    pub const CARD: Kernel = Kernel(198);
+    pub const STRIP_SLIDE: Kernel = Kernel(199);
+    pub const FLIP_TILES: Kernel = Kernel(200);
+    pub const BURN: Kernel = Kernel(201);
+    pub const WATER: Kernel = Kernel(202);
+    pub const DOORS: Kernel = Kernel(203);
 }
 
 /// What the kernels share.
@@ -1319,6 +1350,18 @@ mod basic {
         return e9;
     }
 
+    pub fn k_shuffle(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e8 = c.p.i[0];
+        let e12 = picked(c, (e8 & 7i32), e4, e3.0[3]);
+        let e18 = picked(c, (e8.wrapping_shr(3u32) & 7i32), e4, e3.0[3]);
+        let e24 = picked(c, (e8.wrapping_shr(6u32) & 7i32), e4, e3.0[3]);
+        let e30 = picked(c, (e8.wrapping_shr(9u32) & 7i32), e4, e3.0[3]);
+        let e32 = back(c, Vn([e12, e18, e24]), e30);
+        return e32;
+    }
+
     pub fn k_sum3(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
         let e3 = at0(c, a0.0[0], a0.0[1]);
         let e5 = pf(c, 0u32);
@@ -1388,6 +1431,26 @@ mod basic {
         let e183 = v1.0[2];
         let e187 = v1.0[3];
         return ((((((((e55 * Vn([e57; 4])) + (e61 * Vn([e63; 4]))) + (e70 * Vn([e72; 4]))) + (e79 * Vn([e81; 4]))) * Vn([e176; 4])) + (((((e86 * Vn([e88; 4])) + (e90 * Vn([e92; 4]))) + (e97 * Vn([e99; 4]))) + (e104 * Vn([e106; 4]))) * Vn([e179; 4]))) + (((((e113 * Vn([e115; 4])) + (e119 * Vn([e121; 4]))) + (e128 * Vn([e130; 4]))) + (e137 * Vn([e139; 4]))) * Vn([e183; 4]))) + (((((e146 * Vn([e148; 4])) + (e152 * Vn([e154; 4]))) + (e161 * Vn([e163; 4]))) + (e170 * Vn([e172; 4]))) * Vn([e187; 4])));
+    }
+
+    #[inline]
+    pub fn picked(c: &C<'_>, a0: i32, a1: Vn<f32, 3>, a2: f32) -> f32 {
+        if (a0 == 0i32) {
+            return a1.0[0];
+        }
+        if (a0 == 1i32) {
+            return a1.0[1];
+        }
+        if (a0 == 2i32) {
+            return a1.0[2];
+        }
+        if (a0 == 3i32) {
+            return a2;
+        }
+        if (a0 == 4i32) {
+            return 0.0f32;
+        }
+        return 1.0f32;
     }
 
     #[inline]
@@ -2006,6 +2069,42 @@ mod color {
     use super::shared::*;
     use super::*;
     #[inline]
+    pub fn correct_group(c: &C<'_>, a0: Vn<f32, 3>, a1: u32) -> Vn<f32, 3> {
+        let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e2 = pf(c, a1);
+        let e3 = saturate3(c, a0, e2);
+        v0 = e3;
+        let e7 = pf(c, a1.wrapping_add(1u32));
+        if (e7 != 1.0f32) {
+            let e10 = v0;
+            let e18 = pf(c, a1.wrapping_add(1u32));
+            let e19 = pw3(c, (e10.zip(Vn([0.0f32; 3]), f32::max) * Vn([5.5555f32; 3])), e18);
+            v0 = (e19 * Vn([0.18f32; 3]));
+        }
+        let e24 = pf(c, a1.wrapping_add(2u32));
+        if (e24 != 1.0f32) {
+            let e27 = v0;
+            let e33 = pf(c, a1.wrapping_add(2u32));
+            let e34 = pw3(c, e27.zip(Vn([0.0f32; 3]), f32::max), e33);
+            v0 = e34;
+        }
+        let e35 = v0;
+        let e38 = pf(c, a1.wrapping_add(3u32));
+        let e42 = pf(c, a1.wrapping_add(4u32));
+        v0 = ((e35 * Vn([e38; 3])) + Vn([e42; 3]));
+        let e45 = v0;
+        return e45;
+    }
+
+    #[inline]
+    pub fn dither2(c: &C<'_>, a0: i32, a1: i32) -> f32 {
+        if (a1 == 0i32) {
+            return (if (a0 == 1i32) { 2.0f32 } else { 0.0f32 });
+        }
+        return (if (a0 == 1i32) { 1.0f32 } else { 3.0f32 });
+    }
+
+    #[inline]
     pub fn fwd(c: &C<'_>, a0: f32) -> f32 {
         return f32::max(f32::min(a0, (0.5f32 - a0)), 0.0f32);
     }
@@ -2027,6 +2126,74 @@ mod color {
         let e38 = contrast3(c, e35, e37);
         let e40 = back(c, e38, e3.0[3]);
         return e40;
+    }
+
+    pub fn k_ccorrect(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.25f32;
+        let mut v1: bool = false;
+        let mut v2: bool = false;
+        let mut v3: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e8 = c.p.i[0];
+        if (e8 == 1i32) {
+            let e11 = luma(c, e4);
+            let e14 = clampf(e11, 0.0f32, 1.0f32);
+            let e17 = pf(c, 20u32);
+            let e20 = ss(c, 0.0f32, f32::max(e17, 0.001f32), e14);
+            let e22 = (1.0f32 - e20);
+            let e24 = pf(c, 21u32);
+            let e26 = ss(c, e24, 1.0f32, e14);
+            let e32 = clampf(((1.0f32 - e22) - e26), 0.0f32, 1.0f32);
+            if (e22 >= e32) {
+                v1 = (e22 >= e26);
+            } else {
+                v1 = false;
+            }
+            let e46 = v1;
+            if e46 {
+                v0 = 0.0f32;
+            } else {
+                if (e26 >= e32) {
+                    v2 = (e26 >= e22);
+                } else {
+                    v2 = false;
+                }
+                let e53 = v2;
+                if e53 {
+                    v0 = 1.0f32;
+                }
+            }
+            let e55 = v0;
+            let e56 = v0;
+            let e59 = back(c, Vn([e55, (((e22 * 0.0f32) + (e32 * 0.25f32)) + e26), e56]), e3.0[3]);
+            return e59;
+        }
+        let e60 = luma(c, e4);
+        let e63 = clampf(e60, 0.0f32, 1.0f32);
+        let e66 = pf(c, 20u32);
+        let e69 = ss(c, 0.0f32, f32::max(e66, 0.001f32), e63);
+        let e71 = (1.0f32 - e69);
+        let e73 = pf(c, 21u32);
+        let e75 = ss(c, e73, 1.0f32, e63);
+        let e83 = correct_group(c, e4, 5u32);
+        let e86 = correct_group(c, e4, 10u32);
+        let e90 = correct_group(c, e4, 15u32);
+        let e94 = correct_group(c, (((e83 * Vn([e71; 3])) + (e86 * Vn([clampf(((1.0f32 - e71) - e75), 0.0f32, 1.0f32); 3]))) + (e90 * Vn([e75; 3]))), 0u32);
+        v3 = e94;
+        let e99 = c.p.i[1];
+        if (e99 == 1i32) {
+            let e102 = v3;
+            v3 = e102.zip(Vn([0.0f32; 3]), f32::max);
+        }
+        let e109 = c.p.i[2];
+        if (e109 == 1i32) {
+            let e112 = v3;
+            v3 = e112.zip(Vn([1.0f32; 3]), f32::min);
+        }
+        let e116 = v3;
+        let e118 = back(c, e116, e3.0[3]);
+        return e118;
     }
 
     pub fn k_false_color(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -2143,6 +2310,50 @@ mod color {
         return e29;
     }
 
+    pub fn k_grade(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v1: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e6 = pf(c, 0u32);
+        let e8 = pf(c, 1u32);
+        let e15 = c.p.i[0];
+        if (e15 == 1i32) {
+            v1 = e4;
+            let e20 = pf(c, 2u32);
+            if (e20 != 1.0f32) {
+                let e23 = v1;
+                let e25 = pf(c, 2u32);
+                let e30 = pw3(c, e23, (1.0f32 / f32::max(e25, 0.0001f32)));
+                v1 = e30;
+            }
+            let e31 = v1;
+            v0 = ((e31 - Vn([e8; 3])) / Vn([(if (f32::abs(e6) < 1e-6f32) { 1.0f32 } else { e6 }); 3]));
+        } else {
+            v0 = ((e4 * Vn([e6; 3])) + Vn([e8; 3]));
+            let e46 = pf(c, 2u32);
+            if (e46 != 1.0f32) {
+                let e49 = v0;
+                let e51 = pf(c, 2u32);
+                let e52 = pw3(c, e49, e51);
+                v0 = e52;
+            }
+        }
+        let e56 = c.p.i[1];
+        if (e56 == 1i32) {
+            let e59 = v0;
+            v0 = e59.zip(Vn([0.0f32; 3]), f32::max);
+        }
+        let e66 = c.p.i[2];
+        if (e66 == 1i32) {
+            let e69 = v0;
+            v0 = e69.zip(Vn([1.0f32; 3]), f32::min);
+        }
+        let e73 = v0;
+        let e75 = back(c, e73, e3.0[3]);
+        return e75;
+    }
+
     pub fn k_hue(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
         let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
         let e3 = at0(c, a0.0[0], a0.0[1]);
@@ -2217,6 +2428,46 @@ mod color {
         let e84 = v1;
         let e90 = back(c, (Vn([e82; 3]) + (e46 * Vn([f32::max(e84, 0.0f32); 3]))), e3.0[3]);
         return e90;
+    }
+
+    pub fn k_logconv(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        v0 = e4;
+        let e9 = c.p.i[0];
+        if (e9 <= 1i32) {
+            let e13 = pf3(c, 0u32);
+            let e15 = pf3(c, 3u32);
+            let e17 = pf3(c, 6u32);
+            let e20 = e17.zip(Vn([0.001f32; 3]), f32::max);
+            let e32 = ((((e13 - e15) * Vn([0.002f32; 3])) / e20) * Vn([2.3025851f32; 3])).zip3(Vn([-88.0f32; 3]), Vn([88.0f32; 3]), clampf).map(f32::exp);
+            let e41 = (Vn([1.0f32; 3]) / (Vn([1.0f32; 3]) - e32).zip(Vn([1e-6f32; 3]), f32::max));
+            let e45 = c.p.i[0];
+            if (e45 == 0i32) {
+                v0 = (e41 * ((((((e4 * Vn([1023.0f32; 3])) - e15) * Vn([0.002f32; 3])) / e20) * Vn([2.3025851f32; 3])).zip3(Vn([-88.0f32; 3]), Vn([88.0f32; 3]), clampf).map(f32::exp) - e32));
+            } else {
+                v0 = (((((((e4 / e41) + e32).zip(Vn([1e-10f32; 3]), f32::max).map(f32::ln) / Vn([2.3025851f32; 3])) * e20) / Vn([0.002f32; 3])) + e15) / Vn([1023.0f32; 3]));
+            }
+        } else {
+            let e82 = pf(c, 9u32);
+            let e84 = f32::max(e82, 1e-6f32);
+            let e86 = pf(c, 10u32);
+            let e88 = f32::max(e86, 1e-6f32);
+            let e90 = pf(c, 11u32);
+            let e92 = f32::max(e90, 0.001f32);
+            let e94 = pf(c, 12u32);
+            let e96 = f32::max(e94, 1e-6f32);
+            let e100 = c.p.i[0];
+            if (e100 == 2i32) {
+                v0 = (Vn([e84; 3]) * (((((e4 * Vn([1023.0f32; 3])) - Vn([e88; 3])) * Vn([e96; 3])) / Vn([e92; 3])) * Vn([2.3025851f32; 3])).zip3(Vn([-88.0f32; 3]), Vn([88.0f32; 3]), clampf).map(f32::exp));
+            } else {
+                v0 = ((Vn([e88; 3]) + ((((e4.zip(Vn([1e-10f32; 3]), f32::max) / Vn([e84; 3])).map(f32::ln) / Vn([2.3025851f32; 3])) * Vn([e92; 3])) / Vn([e96; 3]))) / Vn([1023.0f32; 3]));
+            }
+        }
+        let e137 = v0;
+        let e139 = back(c, e137, e3.0[3]);
+        return e139;
     }
 
     pub fn k_matrix(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -2399,6 +2650,32 @@ mod color {
         let e84 = mix3(c, e4, e81, e83);
         let e86 = back(c, e84, e3.0[3]);
         return e86;
+    }
+
+    pub fn k_quantize(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e8 = c.p.i[0];
+        let e11 = (i32_max(e8, 2i32) as f32);
+        let e12 = full_pixel(c, a0);
+        let e18 = c.p.i[1];
+        if (e18 == 1i32) {
+            let e27 = dither2(c, imod(e12.0[0], 2i32), imod(e12.0[1], 2i32));
+            let e40 = dither2(c, imod(e12.0[0].wrapping_shr(1u32), 2i32), imod(e12.0[1].wrapping_shr(1u32), 2i32));
+            let e52 = dither2(c, imod(e12.0[0].wrapping_shr(2u32), 2i32), imod(e12.0[1].wrapping_shr(2u32), 2i32));
+            v0 = (((((e27 * 4.0f32) + e40) + (e52 / 4.0f32)) / 64.0f32) - 0.5f32);
+        } else {
+            let e63 = c.p.i[1];
+            if (e63 == 2i32) {
+                let e70 = c.p.seed;
+                let e71 = rnd(c, e12.0[0], e12.0[1], e70);
+                v0 = (e71 - 0.5f32);
+            }
+        }
+        let e77 = v0;
+        let e95 = back(c, ((((e4 * Vn([(e11 - 1.0f32); 3])) + Vn([e77; 3])) + Vn([0.5f32; 3])).map(f32::floor).zip3(Vn([0.0f32; 3]), Vn([(e11 - 1.0f32); 3]), clampf) / Vn([(e11 - 1.0f32); 3])), e3.0[3]);
+        return e95;
     }
 
     pub fn k_solarize(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -2595,6 +2872,29 @@ mod distort {
         let e11 = pic0(c, a1, a3);
         let e13 = pic0(c, (a1 - e8), a3);
         return Vn([e10.0[0], e11.0[1], e13.0[2], f32::max(f32::max(e10.0[3], e11.0[3]), e13.0[3])]);
+    }
+
+    pub fn k_crop(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let e1 = pos(c, a0);
+        let e3 = pf2(c, 0u32);
+        let e5 = pf2(c, 2u32);
+        let e7 = pf(c, 4u32);
+        let e9 = f32::max(e7, 0.0f32);
+        let e13 = c.p.i[0];
+        if (e13 == 1i32) {
+            let e19 = c.p.shape;
+            let e28 = pic0(c, (e3 + (Vn([(e1.0[0] / e19), e1.0[1]]) * (e5 * Vn([2.0f32; 2])))), 0i32);
+            return e28;
+        }
+        let e40 = ss(c, e5.0[0], (e5.0[0] + e9), f32::abs((e1.0[0] - e3.0[0])));
+        let e46 = ss(c, e5.0[1], (e5.0[1] + e9), f32::abs((e1.0[1] - e3.0[1])));
+        let e52 = clampf(((1.0f32 - e40) * (1.0f32 - e46)), 0.0f32, 1.0f32);
+        let e55 = at0(c, a0.0[0], a0.0[1]);
+        let e59 = c.p.i[1];
+        if (e59 == 1i32) {
+            return ((e55 * Vn([e52; 4])) + Vn([0.0f32, 0.0f32, 0.0f32, (1.0f32 - e52)]));
+        }
+        return (e55 * Vn([e52; 4]));
     }
 
     pub fn k_displace(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -3066,6 +3366,64 @@ mod distort {
         return e80;
     }
 
+    pub fn k_lens_d(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: f32 = 0.0f32;
+        let mut v2: i32 = 0i32;
+        let e1 = pos(c, a0);
+        let e3 = pf2(c, 0u32);
+        let e5 = pf(c, 2u32);
+        let e7 = pf(c, 3u32);
+        let e9 = pf(c, 4u32);
+        let e12 = f32::max(f32::abs(e9), 0.0001f32);
+        let e14 = pf(c, 5u32);
+        let e19 = c.p.shape;
+        let e22 = c.p.shape;
+        let e28 = (0.5f32 * f32::sqrt(((e19 * e22) + 1.0f32)));
+        v0 = ((e1.0[0] - e3.0[0]) / e28);
+        v1 = ((e1.0[1] - e3.0[1]) / e28);
+        let e42 = c.p.i[0];
+        if (e42 == 0i32) {
+            let e45 = v0;
+            let e46 = v0;
+            let e49 = v1;
+            let e51 = v1;
+            let e53 = ((e45 * e46) + (((e12 * e12) * e49) * e51));
+            let e59 = ((1.0f32 + (e5 * e53)) + ((e7 * e53) * e53));
+            let e60 = v0;
+            v0 = (e60 * e59);
+            let e62 = v1;
+            v1 = (e62 * e59);
+        } else {
+            'l0: loop {
+                'b0: {
+                    let e66 = v2;
+                    if (e66 < 5i32) {
+                    } else {
+                        break 'l0;
+                    }
+                    let e69 = v0;
+                    let e70 = v0;
+                    let e73 = v1;
+                    let e75 = v1;
+                    let e77 = ((e69 * e70) + (((e12 * e12) * e73) * e75));
+                    let e83 = ((1.0f32 + (e5 * e77)) + ((e7 * e77) * e77));
+                    let e84 = v0;
+                    v0 = (e84 / f32::max(e83, 1e-6f32));
+                    let e88 = v1;
+                    v1 = (e88 / f32::max(e83, 1e-6f32));
+                }
+                let e93 = v2;
+                v2 = e93.wrapping_add(1i32);
+            }
+        }
+        let e95 = v0;
+        let e96 = v1;
+        let e105 = c.p.i[1];
+        let e106 = pic0(c, (e3 + ((Vn([e95, e96]) * Vn([e28; 2])) / Vn([f32::max(e14, 0.0001f32); 2]))), e105);
+        return e106;
+    }
+
     pub fn k_magnify(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
         let mut v0: f32 = 0.0f32;
         let mut v1: Vn<f32, 4> = Vn([0.0f32; 4]);
@@ -3332,6 +3690,15 @@ mod distort {
         let e121 = (e119 / e120);
         let e122 = v2;
         return Vn([e121.0[0], e121.0[1], e121.0[2], (e122 / (e18 as f32))]);
+    }
+
+    pub fn k_refit(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let e1 = uv_of(c, a0);
+        let e3 = pf(c, 0u32);
+        let e7 = pf(c, 1u32);
+        let e21 = c.p.i[0];
+        let e22 = pic0_uv(c, (((e1 - Vn([0.5f32; 2])) / Vn([f32::max(e3, 1e-5f32), f32::max(e7, 1e-5f32)])) + Vn([0.5f32; 2])), e21);
+        return e22;
     }
 
     pub fn k_rgb_shift(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -3699,6 +4066,431 @@ mod distort {
             return e47;
         }
         return f32::sin((a0 * 6.2831855f32));
+    }
+
+}
+
+mod keying {
+    use super::shared::*;
+    use super::*;
+    #[inline]
+    pub fn from_ypbpr(c: &C<'_>, a0: Vn<f32, 3>, a1: Vn<f32, 3>) -> Vn<f32, 3> {
+        let e10 = (a0.0[0] + ((2.0f32 * (1.0f32 - a1.0[0])) * a0.0[2]));
+        let e19 = (a0.0[0] + ((2.0f32 * (1.0f32 - a1.0[2])) * a0.0[1]));
+        return Vn([e10, (((a0.0[0] - (a1.0[0] * e10)) - (a1.0[2] * e19)) / f32::max(a1.0[1], 0.0001f32)), e19]);
+    }
+
+    pub fn k_chromakey(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e12 = c.p.i[0];
+        if (e12 == 2i32) {
+            let e20 = ypbpr_key(c, e4, Vn([0.2627f32, 0.678f32, 0.0593f32]), e3.0[3]);
+            return e20;
+        }
+        let e24 = c.p.i[0];
+        if (e24 == 1i32) {
+            let e32 = ypbpr_key(c, e4, Vn([0.2126f32, 0.7152f32, 0.0722f32]), e3.0[3]);
+            return e32;
+        }
+        let e34 = ypbpr_key(c, e4, Vn([0.299f32, 0.587f32, 0.114f32]), e3.0[3]);
+        return e34;
+    }
+
+    pub fn k_despill(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e6 = pf(c, 0u32);
+        let e9 = clampf(e6, 0.0f32, 1.0f32);
+        let e11 = pf(c, 1u32);
+        let e16 = (1.0f32 - clampf(e11, 0.0f32, 1.0f32));
+        let e22 = c.p.i[0];
+        if (e22 == 1i32) {
+            v0 = f32::max((e4.0[2] - (((e4.0[0] * e9) + (e4.0[1] * (1.0f32 - e9))) * e16)), 0.0f32);
+        } else {
+            v0 = f32::max((e4.0[1] - (((e4.0[0] * e9) + (e4.0[2] * (1.0f32 - e9))) * e16)), 0.0f32);
+        }
+        let e49 = v0;
+        let e51 = pf(c, 2u32);
+        let e53 = v0;
+        let e55 = pf(c, 3u32);
+        let e57 = v0;
+        let e59 = pf(c, 4u32);
+        let e63 = v0;
+        let e65 = pf(c, 5u32);
+        v1 = ((e4 + Vn([(e49 * e51), (e53 * e55), (e57 * e59)])) + Vn([(e63 * e65); 3]));
+        let e73 = c.p.i[2];
+        if (e73 == 1i32) {
+            let e76 = v1;
+            v1 = e76.zip(Vn([0.0f32; 3]), f32::max);
+        }
+        let e83 = c.p.i[1];
+        if (e83 == 1i32) {
+            let e86 = v0;
+            let e90 = back(c, e4, clampf(e86, 0.0f32, 1.0f32));
+            return e90;
+        }
+        let e91 = v1;
+        let e93 = back(c, e91, e3.0[3]);
+        return e93;
+    }
+
+    pub fn k_keyer(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: f32 = 0.0f32;
+        let mut v2: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v3: bool = false;
+        let mut v4: bool = false;
+        let mut v5: bool = false;
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e6 = pf3(c, 0u32);
+        let e11 = ((e6.0[0] + e6.0[1]) + e6.0[2]);
+        let e16 = (e6 / Vn([f32::max(e6.length(), 1e-6f32); 3]));
+        let e22 = c.p.i[0];
+        if (e22 == 1i32) {
+            v0 = (e4.dot(e6) / f32::max(e11, 1e-6f32));
+        } else {
+            let e32 = c.p.i[0];
+            if (e32 == 2i32) {
+                let e35 = e4.dot(e16);
+                v0 = f32::max(((e4.dot(e6) / f32::max(e11, 1e-6f32)) - f32::sqrt(f32::max((e4.dot(e4) - (e35 * e35)), 0.0f32))), 0.0f32);
+            } else {
+                let e52 = c.p.i[0];
+                if (e52 == 3i32) {
+                    let e59 = f32::max(f32::max(e4.0[0], e4.0[1]), e4.0[2]);
+                    v0 = ((e59 - f32::min(f32::min(e4.0[0], e4.0[1]), e4.0[2])) / f32::max(e59, 1e-6f32));
+                } else {
+                    let e72 = c.p.i[0];
+                    if (e72 == 4i32) {
+                        v0 = f32::min(f32::min(e4.0[0], e4.0[1]), e4.0[2]);
+                    } else {
+                        let e83 = c.p.i[0];
+                        if (e83 == 5i32) {
+                            v0 = f32::max(f32::max(e4.0[0], e4.0[1]), e4.0[2]);
+                        } else {
+                            let e94 = c.p.i[0];
+                            if (e94 == 6i32) {
+                                v0 = clampf((1.0f32 - (e4.0[0] - f32::max(e4.0[1], e4.0[2]))), 0.0f32, 1.0f32);
+                            } else {
+                                let e110 = c.p.i[0];
+                                if (e110 == 7i32) {
+                                    v0 = clampf((1.0f32 - (e4.0[1] - f32::max(e4.0[0], e4.0[2]))), 0.0f32, 1.0f32);
+                                } else {
+                                    let e126 = c.p.i[0];
+                                    if (e126 == 8i32) {
+                                        v0 = clampf((1.0f32 - (e4.0[2] - f32::max(e4.0[0], e4.0[1]))), 0.0f32, 1.0f32);
+                                    } else {
+                                        let e139 = luma(c, e4);
+                                        v0 = clampf(e139, 0.0f32, 1.0f32);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let e143 = v0;
+        v0 = clampf(e143, 0.0f32, 1.0f32);
+        let e148 = pf(c, 3u32);
+        let e151 = clampf(e148, 0.0f32, 1.0f32);
+        let e153 = pf(c, 4u32);
+        let e155 = f32::max(e153, 0.0f32);
+        let e157 = pf(c, 5u32);
+        let e159 = f32::max(e157, 0.0001f32);
+        let e160 = (e151 - e155);
+        let e161 = (e151 + e155);
+        let e163 = v0;
+        let e164 = ss(c, (e160 - e159), e160, e163);
+        let e168 = v0;
+        let e169 = ss(c, e161, (e161 + e159), e168);
+        v1 = clampf(f32::max((1.0f32 - e164), e169), 0.0f32, 1.0f32);
+        let e175 = v1;
+        let e176 = v1;
+        let e182 = c.p.i[1];
+        v1 = (if (e182 == 1i32) { (1.0f32 - e176) } else { e175 });
+        v2 = e4;
+        let e188 = pf(c, 6u32);
+        if (e188 > 0.0f32) {
+            let e196 = c.p.i[0];
+            if (!(e196 == 2i32)) {
+                let e205 = c.p.i[0];
+                v4 = (e205 == 1i32);
+            } else {
+                v4 = true;
+            }
+            let e209 = v4;
+            v3 = e209;
+        } else {
+            v3 = false;
+        }
+        let e211 = v3;
+        if e211 {
+            v5 = (e6.length() > 1e-6f32);
+        } else {
+            v5 = false;
+        }
+        let e218 = v5;
+        if e218 {
+            let e219 = e4.dot(e16);
+            let e227 = pf(c, 7u32);
+            let e240 = pf(c, 6u32);
+            v2 = (e4 - (e16 * Vn([(f32::max((e219 - (f32::sqrt(f32::max((e4.dot(e4) - (e219 * e219)), 0.0f32)) * f32::tan(((90.0f32 - (e227 * 0.5f32)) * 0.01745329f32)))), 0.0f32) * clampf(e240, 0.0f32, 1.0f32)); 3]))).zip(Vn([0.0f32; 3]), f32::max);
+        }
+        let e250 = v2;
+        let e251 = v1;
+        let e252 = back(c, e250, e251);
+        return e252;
+    }
+
+    pub fn k_matte(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: bool = false;
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = e3.0[3];
+        let e6 = pf(c, 0u32);
+        v0 = e4;
+        if (e4 > 1e-6f32) {
+            v1 = (e4 < 0.999999f32);
+        } else {
+            v1 = false;
+        }
+        let e18 = v1;
+        if e18 {
+            v0 = (0.5f32 + ((e4 - 0.5f32) * clampf(e6, 0.0f32, 1.0f32)));
+        }
+        let e24 = Vn([e3.0[0], e3.0[1], e3.0[2]]);
+        let e25 = v0;
+        return Vn([e24.0[0], e24.0[1], e24.0[2], e25]);
+    }
+
+    pub fn k_suppress(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v1: bool = false;
+        let mut v2: bool = false;
+        let mut v3: bool = false;
+        let mut v4: bool = false;
+        let mut v5: bool = false;
+        let mut v6: bool = false;
+        let mut v7: f32 = 0.0f32;
+        let e3 = at0(c, a0.0[0], a0.0[1]);
+        let e4 = straight(c, e3);
+        let e9 = f32::max(f32::max(e4.0[0], e4.0[1]), e4.0[2]);
+        v0 = e4;
+        let e12 = pf(c, 5u32);
+        let e18 = pf(c, 5u32);
+        let e23 = f32::min((e12 * (e4.0[1] - e4.0[2])), (e18 * (e4.0[0] - e4.0[2])));
+        if (e4.0[1] > e4.0[2]) {
+            v1 = (e4.0[0] > e4.0[2]);
+        } else {
+            v1 = false;
+        }
+        let e33 = v1;
+        if e33 {
+            let e36 = v0.0[1];
+            v0.0[1] = (e36 - f32::max(e23, 0.0f32));
+            let e42 = v0.0[0];
+            v0.0[0] = (e42 - f32::max(e23, 0.0f32));
+        }
+        let e47 = pf(c, 4u32);
+        let e53 = pf(c, 4u32);
+        let e58 = f32::min((e47 * (e4.0[2] - e4.0[1])), (e53 * (e4.0[0] - e4.0[1])));
+        if (e4.0[2] > e4.0[1]) {
+            v2 = (e4.0[0] > e4.0[1]);
+        } else {
+            v2 = false;
+        }
+        let e68 = v2;
+        if e68 {
+            let e71 = v0.0[2];
+            v0.0[2] = (e71 - f32::max(e58, 0.0f32));
+            let e77 = v0.0[0];
+            v0.0[0] = (e77 - f32::max(e58, 0.0f32));
+        }
+        let e82 = pf(c, 3u32);
+        let e88 = pf(c, 3u32);
+        let e93 = f32::min((e82 * (e4.0[1] - e4.0[0])), (e88 * (e4.0[2] - e4.0[0])));
+        if (e4.0[1] > e4.0[0]) {
+            v3 = (e4.0[2] > e4.0[0]);
+        } else {
+            v3 = false;
+        }
+        let e103 = v3;
+        if e103 {
+            let e106 = v0.0[1];
+            v0.0[1] = (e106 - f32::max(e93, 0.0f32));
+            let e112 = v0.0[2];
+            v0.0[2] = (e112 - f32::max(e93, 0.0f32));
+        }
+        let e117 = v0.0[0];
+        let e119 = v0.0[1];
+        if (e117 > e119) {
+            let e124 = v0.0[0];
+            let e126 = v0.0[2];
+            v4 = (e124 > e126);
+        } else {
+            v4 = false;
+        }
+        let e129 = v4;
+        if e129 {
+            let e132 = v0.0[0];
+            let e134 = v0.0[0];
+            let e136 = v0.0[1];
+            let e138 = v0.0[2];
+            let e142 = pf(c, 0u32);
+            v0.0[0] = (e132 - ((e134 - f32::max(e136, e138)) * e142));
+        }
+        let e146 = v0.0[1];
+        let e148 = v0.0[2];
+        if (e146 > e148) {
+            let e153 = v0.0[1];
+            let e155 = v0.0[0];
+            v5 = (e153 > e155);
+        } else {
+            v5 = false;
+        }
+        let e158 = v5;
+        if e158 {
+            let e161 = v0.0[1];
+            let e163 = v0.0[1];
+            let e165 = v0.0[2];
+            let e167 = v0.0[0];
+            let e171 = pf(c, 1u32);
+            v0.0[1] = (e161 - ((e163 - f32::max(e165, e167)) * e171));
+        }
+        let e175 = v0.0[2];
+        let e177 = v0.0[0];
+        if (e175 > e177) {
+            let e182 = v0.0[2];
+            let e184 = v0.0[1];
+            v6 = (e182 > e184);
+        } else {
+            v6 = false;
+        }
+        let e187 = v6;
+        if e187 {
+            let e190 = v0.0[2];
+            let e192 = v0.0[2];
+            let e194 = v0.0[0];
+            let e196 = v0.0[1];
+            let e200 = pf(c, 2u32);
+            v0.0[2] = (e190 - ((e192 - f32::max(e194, e196)) * e200));
+        }
+        let e203 = v0;
+        v0 = e203.zip(Vn([0.0f32; 3]), f32::max);
+        if (e9 > 1e-6f32) {
+            let e212 = v0.0[0];
+            let e214 = v0.0[1];
+            let e217 = v0.0[2];
+            v7 = clampf(((e9 - f32::max(f32::max(e212, e214), e217)) / e9), 0.0f32, 1.0f32);
+        }
+        let e227 = c.p.i[0];
+        if (e227 == 1i32) {
+            let e230 = luma(c, e4);
+            let e231 = v0;
+            let e232 = luma(c, e231);
+            let e234 = v0;
+            v0 = (e234 + Vn([(e230 - e232); 3]));
+        }
+        let e240 = c.p.i[1];
+        if (e240 == 1i32) {
+            let e243 = v7;
+            let e244 = back(c, e4, e243);
+            return e244;
+        }
+        let e248 = c.p.i[1];
+        if (e248 == 2i32) {
+            let e251 = v0;
+            let e252 = v7;
+            let e253 = back(c, e251, e252);
+            return e253;
+        }
+        let e254 = v0;
+        let e256 = back(c, e254, e3.0[3]);
+        return e256;
+    }
+
+    #[inline]
+    pub fn ypbpr(c: &C<'_>, a0: Vn<f32, 3>, a1: Vn<f32, 3>) -> Vn<f32, 3> {
+        let e2 = a0.dot(a1);
+        return Vn([e2, ((0.5f32 * (a0.0[2] - e2)) / f32::max((1.0f32 - a1.0[2]), 0.0001f32)), ((0.5f32 * (a0.0[0] - e2)) / f32::max((1.0f32 - a1.0[0]), 0.0001f32))]);
+    }
+
+    #[inline]
+    pub fn ypbpr_key(c: &C<'_>, a0: Vn<f32, 3>, a1: Vn<f32, 3>, a2: f32) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: bool = false;
+        let mut v2: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v3: f32 = 0.0f32;
+        let mut v4: bool = false;
+        let e4 = pf3(c, 0u32);
+        let e6 = pf(c, 3u32);
+        let e10 = pf(c, 4u32);
+        let e14 = pf(c, 5u32);
+        let e17 = clampf(e14, 0.0f32, 0.999f32);
+        let e19 = pf(c, 6u32);
+        let e21 = f32::max(e19, 0.0001f32);
+        let e22 = ypbpr(c, e4, a1);
+        let e23 = ypbpr(c, a0, a1);
+        let e29 = f32::max((Vn([e22.0[1], e22.0[2]]).length() * 2.0f32), 1e-6f32);
+        let e38 = Vn([((e22.0[1] * 2.0f32) / e29), ((e22.0[2] * 2.0f32) / e29)]);
+        let e41 = (e23.0[1] * 2.0f32);
+        let e44 = (e23.0[2] * 2.0f32);
+        let e49 = ((e38.0[0] * e41) + (e38.0[1] * e44));
+        let e55 = (((-e38.0[1]) * e41) + (e38.0[0] * e44));
+        let e60 = f32::max(f32::tan(((e6 * 0.01745329f32) * 0.5f32)), 1e-5f32);
+        if (e49 > 0.0f32) {
+            v1 = ((f32::abs(e55) / e49) <= e60);
+        } else {
+            v1 = false;
+        }
+        let e76 = v1;
+        if e76 {
+            v0 = (e49 - (f32::abs(e55) / e60));
+        }
+        let e80 = v0;
+        v0 = clampf(e80, 0.0f32, 1.0f32);
+        v2 = a0;
+        if ((e49 - (f32::abs(e55) / f32::max(f32::tan(((e10 * 0.01745329f32) * 0.5f32)), 1e-5f32))) > 0.0f32) {
+            v2 = Vn([f32::max(e23.0[0], 0.0f32); 3]);
+        } else {
+            let e94 = v0;
+            let e103 = v0;
+            let e115 = v0;
+            let e119 = from_ypbpr(c, Vn([(e23.0[0] - ((e22.0[0] / e29) * e115)), clampf((e41 - ((e94 * e38.0[0]) * 0.5f32)), -0.5f32, 0.5f32), clampf((e44 - ((e103 * e38.0[1]) * 0.5f32)), -0.5f32, 0.5f32)]), a1);
+            v2 = e119;
+        }
+        if (!((e21 * e29) <= 0.0001f32)) {
+            v4 = (e17 >= 0.999f32);
+        } else {
+            v4 = true;
+        }
+        let e131 = v4;
+        if e131 {
+            let e132 = v0;
+            v3 = (if (e132 > 0.0f32) { 1.0f32 } else { 0.0f32 });
+        } else {
+            let e138 = v0;
+            v3 = clampf((((e138 / (e21 * e29)) - e17) / (1.0f32 - e17)), 0.0f32, 1.0f32);
+        }
+        let e148 = v3;
+        let e153 = clampf((1.0f32 - e148), 0.0f32, 1.0f32);
+        let e157 = c.p.i[1];
+        if (e157 == 1i32) {
+            let e162 = back(c, Vn([e153; 3]), 1.0f32);
+            return e162;
+        }
+        let e166 = c.p.i[1];
+        if (e166 == 2i32) {
+            let e169 = back(c, a0, e153);
+            return e169;
+        }
+        let e170 = v2;
+        let e174 = back(c, e170.zip(Vn([0.0f32; 3]), f32::max), e153);
+        return e174;
     }
 
 }
@@ -4523,6 +5315,36 @@ mod make {
     use super::shared::*;
     use super::*;
     #[inline]
+    pub fn bars_main(c: &C<'_>, a0: i32, a1: f32) -> Vn<f32, 3> {
+        let mut v0: Vn<f32, 3> = Vn([1.0f32; 3]);
+        if (a0 == 1i32) {
+            v0 = Vn([1.0f32, 1.0f32, 0.0f32]);
+        } else {
+            if (a0 == 2i32) {
+                v0 = Vn([0.0f32, 1.0f32, 1.0f32]);
+            } else {
+                if (a0 == 3i32) {
+                    v0 = Vn([0.0f32, 1.0f32, 0.0f32]);
+                } else {
+                    if (a0 == 4i32) {
+                        v0 = Vn([1.0f32, 0.0f32, 1.0f32]);
+                    } else {
+                        if (a0 == 5i32) {
+                            v0 = Vn([1.0f32, 0.0f32, 0.0f32]);
+                        } else {
+                            if (a0 == 6i32) {
+                                v0 = Vn([0.0f32, 0.0f32, 1.0f32]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let e41 = v0;
+        return (e41 * Vn([a1; 3]));
+    }
+
+    #[inline]
     pub fn dyed(c: &C<'_>, a0: f32) -> Vn<f32, 4> {
         let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
         let e4 = pf(c, 5u32);
@@ -4682,6 +5504,122 @@ mod make {
         let e196 = v0;
         let e197 = glowing(c, e196);
         return e197;
+    }
+
+    pub fn k_bars(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v1: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let mut v2: bool = false;
+        let mut v3: bool = false;
+        let mut v4: bool = false;
+        let mut v5: bool = false;
+        let e1 = uv_of(c, a0);
+        let e3 = pf(c, 0u32);
+        let e6 = clampf(e3, 0.0f32, 1.0f32);
+        let e11 = (f32::floor((e1.0[0] * 7.0f32)) as i32);
+        let e15 = c.p.i[0];
+        if (e15 == 1i32) {
+            if (e1.0[1] < 0.75f32) {
+                let e21 = bars_main(c, e11, e6);
+                let e23 = back(c, e21, 1.0f32);
+                return e23;
+            }
+            if (e1.0[1] < 0.875f32) {
+                let e33 = imod((f32::floor((e1.0[0] * 7.0f32)) as i32), 7i32);
+                if (e33 == 0i32) {
+                    v0 = Vn([0.0f32, 0.0f32, 1.0f32]);
+                } else {
+                    if (e33 == 2i32) {
+                        v0 = Vn([1.0f32, 0.0f32, 1.0f32]);
+                    } else {
+                        if (e33 == 4i32) {
+                            v0 = Vn([0.0f32, 1.0f32, 1.0f32]);
+                        } else {
+                            if (e33 == 6i32) {
+                                v0 = Vn([0.75f32; 3]);
+                            }
+                        }
+                    }
+                }
+                let e59 = v0;
+                let e62 = back(c, (e59 * Vn([e6; 3])), 1.0f32);
+                return e62;
+            }
+            let e67 = back(c, Vn([(0.05f32 * e6); 3]), 1.0f32);
+            return e67;
+        }
+        if (e1.0[1] < 0.67f32) {
+            let e71 = bars_main(c, e11, e6);
+            let e73 = back(c, e71, 1.0f32);
+            return e73;
+        }
+        if (e1.0[1] < 0.75f32) {
+            if (!(e11 == 0i32)) {
+                v2 = (e11 == 6i32);
+            } else {
+                v2 = true;
+            }
+            let e88 = v2;
+            if e88 {
+                v1 = Vn([0.0f32, 0.0f32, 1.0f32]);
+            } else {
+                if (e11 == 2i32) {
+                    v1 = Vn([1.0f32, 0.0f32, 1.0f32]);
+                } else {
+                    if (e11 == 4i32) {
+                        v1 = Vn([0.0f32, 1.0f32, 1.0f32]);
+                    }
+                }
+            }
+            let e105 = v1;
+            let e108 = back(c, (e105 * Vn([e6; 3])), 1.0f32);
+            return e108;
+        }
+        let e113 = (f32::floor((e1.0[0] * 4.0f32)) as i32);
+        if (e113 == 0i32) {
+            let e121 = back(c, Vn([0.0f32, 0.0048f32, 0.048f32]), 1.0f32);
+            return e121;
+        }
+        if (e113 == 1i32) {
+            let e128 = back(c, Vn([(0.9911f32 * e6); 3]), 1.0f32);
+            return e128;
+        }
+        if (e113 == 2i32) {
+            let e136 = back(c, Vn([0.0168f32, 0.0f32, 0.1144f32]), 1.0f32);
+            return e136;
+        }
+        if (e1.0[0] > 0.82f32) {
+            v3 = (e1.0[0] < 0.86f32);
+        } else {
+            v3 = false;
+        }
+        let e146 = v3;
+        if e146 {
+            let e150 = back(c, Vn([0.0f32; 3]), 1.0f32);
+            return e150;
+        }
+        if (e1.0[0] >= 0.86f32) {
+            v4 = (e1.0[0] < 0.9f32);
+        } else {
+            v4 = false;
+        }
+        let e160 = v4;
+        if e160 {
+            let e164 = back(c, Vn([0.0035f32; 3]), 1.0f32);
+            return e164;
+        }
+        if (e1.0[0] >= 0.9f32) {
+            v5 = (e1.0[0] < 0.94f32);
+        } else {
+            v5 = false;
+        }
+        let e174 = v5;
+        if e174 {
+            let e178 = back(c, Vn([0.0065f32; 3]), 1.0f32);
+            return e178;
+        }
+        let e182 = back(c, Vn([0.0f32; 3]), 1.0f32);
+        return e182;
     }
 
     pub fn k_beam(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
@@ -4910,6 +5848,100 @@ mod make {
         let e101 = v0;
         let e102 = dyed(c, e101);
         return e102;
+    }
+
+    pub fn k_checker(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {
+        let mut v0: f32 = 0.0f32;
+        let mut v1: f32 = 0.0f32;
+        let mut v2: bool = false;
+        let mut v3: bool = false;
+        let mut v4: bool = false;
+        let mut v5: bool = false;
+        let mut v6: Vn<f32, 3> = Vn([0.0f32; 3]);
+        let e1 = pos(c, a0);
+        let e3 = pf(c, 0u32);
+        let e5 = f32::max(e3, 0.004f32);
+        let e7 = pf(c, 1u32);
+        let e9 = f32::max(e7, 0.004f32);
+        v0 = (e1.0[0] / e5);
+        v1 = (e1.0[1] / e9);
+        let e19 = c.p.i[0];
+        if (e19 == 1i32) {
+            let e25 = c.p.shape;
+            v0 = ((e1.0[0] + (0.5f32 * e25)) / e5);
+            v1 = ((e1.0[1] + 0.5f32) / e9);
+        }
+        let e35 = pf(c, 23u32);
+        let e37 = f32::max(e35, 0.0f32);
+        let e41 = c.p.i[1];
+        if (e41 == 1i32) {
+            v2 = (e37 > 0.0f32);
+        } else {
+            v2 = false;
+        }
+        let e49 = v2;
+        if e49 {
+            if (!(f32::abs(e1.0[0]) < (e37 * 0.5f32))) {
+                v4 = (f32::abs(e1.0[1]) < (e37 * 0.5f32));
+            } else {
+                v4 = true;
+            }
+            let e66 = v4;
+            v3 = e66;
+        } else {
+            v3 = false;
+        }
+        let e68 = v3;
+        if e68 {
+            let e70 = pf3(c, 20u32);
+            let e72 = back(c, e70, 1.0f32);
+            return e72;
+        }
+        let e74 = pf(c, 19u32);
+        let e76 = f32::max(e74, 0.0f32);
+        if (e76 > 0.0f32) {
+            let e79 = v0;
+            let e80 = fr(c, e79);
+            let e81 = v0;
+            let e82 = fr(c, e81);
+            let e87 = v1;
+            let e88 = fr(c, e87);
+            let e89 = v1;
+            let e90 = fr(c, e89);
+            if (!((f32::min(e80, (1.0f32 - e82)) * e5) < (e76 * 0.5f32))) {
+                v5 = ((f32::min(e88, (1.0f32 - e90)) * e9) < (e76 * 0.5f32));
+            } else {
+                v5 = true;
+            }
+            let e105 = v5;
+            if e105 {
+                let e107 = pf3(c, 16u32);
+                let e109 = back(c, e107, 1.0f32);
+                return e109;
+            }
+        }
+        let e110 = v0;
+        let e112 = (f32::floor(e110) as i32);
+        let e113 = v1;
+        let e117 = pf3(c, 4u32);
+        v6 = e117;
+        if (imod((f32::floor(e113) as i32), 2i32) == 0i32) {
+            if (imod(e112, 2i32) != 0i32) {
+                let e128 = pf3(c, 7u32);
+                v6 = e128;
+            }
+        } else {
+            if (imod(e112, 2i32) != 0i32) {
+                let e134 = pf3(c, 13u32);
+                v6 = e134;
+            } else {
+                let e136 = pf3(c, 10u32);
+                v6 = e136;
+            }
+        }
+        let e137 = v6;
+        let e139 = back(c, e137, 1.0f32);
+        return e139;
     }
 
     pub fn k_cloud_sky(c: &C<'_>, a0: Vn<i32, 2>) -> Vn<f32, 4> {

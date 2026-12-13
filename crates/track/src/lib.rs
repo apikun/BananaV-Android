@@ -9,6 +9,7 @@
 //! squares on the features that agree with it.
 
 pub mod flow;
+pub mod pm;
 
 /// A grey picture: luma, rows from the top.
 #[derive(Clone, Debug, PartialEq)]

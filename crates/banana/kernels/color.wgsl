@@ -304,3 +304,162 @@ fn k_fuse(p: vec2<i32>) -> vec4<f32> {
     let m = mix3(s, o * (l / max(luma(o), 0.02)), pf(6u));
     return lit(back(m, c.w), at1(p.x, p.y).xyz * pf(7u), 1);
 }
+
+// The grade: the picture's black and white points carried to a lift and a
+// gain, then multiplied, shifted and powered. f0: how much each channel is
+// multiplied by, f1: what it is shifted by, f2: the gamma (the power, one
+// over the setting); i.x: the way taken back, i.y: black held at nothing,
+// i.z: white held at all.
+fn k_grade(p: vec2<i32>) -> vec4<f32> {
+    let c = at0(p.x, p.y);
+    let s = straight(c);
+    let a = pf(0u);
+    let b = pf(1u);
+    var o = vec3<f32>(0.0);
+    if P.i.x == 1 {
+        // The way back: the power undone first, then the line.
+        var g = s;
+        if pf(2u) != 1.0 {
+            g = pw3(g, 1.0 / max(pf(2u), 1e-4));
+        }
+        o = (g - vec3<f32>(b)) / vec3<f32>(select(a, 1.0, abs(a) < 1e-6));
+    } else {
+        o = s * vec3<f32>(a) + vec3<f32>(b);
+        if pf(2u) != 1.0 {
+            o = pw3(o, pf(2u));
+        }
+    }
+    if P.i.y == 1 {
+        o = max(o, vec3<f32>(0.0));
+    }
+    if P.i.z == 1 {
+        o = min(o, vec3<f32>(1.0));
+    }
+    return back(o, c.w);
+}
+
+// One group's work, the five of it in a row: its saturation, its contrast
+// about middle gray, its gamma, its gain and its offset, the five at
+// f0..f4 from `at`.
+fn correct_group(c: vec3<f32>, at: u32) -> vec3<f32> {
+    var o = saturate3(c, pf(at));
+    if pf(at + 1u) != 1.0 {
+        o = pw3(max(o, vec3<f32>(0.0)) * 5.5555, pf(at + 1u)) * 0.18;
+    }
+    if pf(at + 2u) != 1.0 {
+        o = pw3(max(o, vec3<f32>(0.0)), pf(at + 2u));
+    }
+    o = o * pf(at + 3u) + vec3<f32>(pf(at + 4u));
+    return o;
+}
+
+// The color correct: the light's range cut in shadows, midtones and
+// highlights, each corrected on its own, the master over all. f0-4: the
+// master's five, f5-9: the shadows', f10-14: the midtones', f15-19: the
+// highlights', f20: where the shadows end, f21: where the highlights
+// begin; i.x: the ranges drawn, i.y: black held, i.z: white held.
+fn k_ccorrect(p: vec2<i32>) -> vec4<f32> {
+    let c = at0(p.x, p.y);
+    let s = straight(c);
+    if P.i.x == 1 {
+        let l = clamp(luma(s), 0.0, 1.0);
+        let sh = 1.0 - ss(0.0, max(pf(20u), 0.001), l);
+        let hi = ss(pf(21u), 1.0, l);
+        let mid = clamp(1.0 - sh - hi, 0.0, 1.0);
+        let g = sh * 0.0 + mid * 0.25 + hi;
+        var rb = 0.25;
+        if sh >= mid && sh >= hi {
+            rb = 0.0;
+        } else if hi >= mid && hi >= sh {
+            rb = 1.0;
+        }
+        return back(vec3<f32>(rb, g, rb), c.w);
+    }
+    let l = clamp(luma(s), 0.0, 1.0);
+    let sh = 1.0 - ss(0.0, max(pf(20u), 0.001), l);
+    let hi = ss(pf(21u), 1.0, l);
+    let mid = clamp(1.0 - sh - hi, 0.0, 1.0);
+    let zones = correct_group(s, 5u) * sh + correct_group(s, 10u) * mid
+        + correct_group(s, 15u) * hi;
+    let o = correct_group(zones, 0u);
+    var out = o;
+    if P.i.y == 1 {
+        out = max(out, vec3<f32>(0.0));
+    }
+    if P.i.z == 1 {
+        out = min(out, vec3<f32>(1.0));
+    }
+    return back(out, c.w);
+}
+
+// Cineon log and linear, and Josh Pines' printing densities, one either
+// way. i.x: the way (0 log to linear, 1 linear to log, 2 printing to
+// linear, 3 linear to printing); f0-2: the black, f3-5: the white, f6-8:
+// the film gamma, f9: the linear reference, f10: the log reference, f11:
+// the negative gamma, f12: the density.
+const LOG10: f32 = 2.30258509;
+
+fn k_logconv(p: vec2<i32>) -> vec4<f32> {
+    let c = at0(p.x, p.y);
+    let s = straight(c);
+    var o = s;
+    if P.i.x <= 1 {
+        let black = pf3(0u);
+        let white = pf3(3u);
+        let g = max(pf3(6u), vec3<f32>(0.001));
+        let e = clamp((black - white) * 0.002 / g * LOG10, vec3<f32>(-88.0), vec3<f32>(88.0));
+        let off = exp(e);
+        let gain = 1.0 / max(1.0 - off, vec3<f32>(1e-6));
+        if P.i.x == 0 {
+            let p = clamp((s * 1023.0 - white) * 0.002 / g * LOG10, vec3<f32>(-88.0), vec3<f32>(88.0));
+            o = gain * (exp(p) - off);
+        } else {
+            let lin = max(s / gain + off, vec3<f32>(1e-10));
+            o = (log(lin) / LOG10 * g / 0.002 + white) / 1023.0;
+        }
+    } else {
+        let lr = max(pf(9u), 1e-6);
+        let lg = max(pf(10u), 1e-6);
+        let ng = max(pf(11u), 0.001);
+        let den = max(pf(12u), 1e-6);
+        if P.i.x == 2 {
+            let p = clamp((s * 1023.0 - vec3<f32>(lg)) * den / ng * LOG10, vec3<f32>(-88.0), vec3<f32>(88.0));
+            o = vec3<f32>(lr) * exp(p);
+        } else {
+            let lin = max(s, vec3<f32>(1e-10));
+            o = (vec3<f32>(lg) + log(lin / vec3<f32>(lr)) / LOG10 * ng / den) / 1023.0;
+        }
+    }
+    return back(o, c.w);
+}
+
+// A level's worth of a 2 by 2 checker of dither, the bits stepped through:
+// 0, 2, 3, 1 by the quadrant.
+fn dither2(x: i32, y: i32) -> f32 {
+    if y == 0 {
+        return select(0.0, 2.0, x == 1);
+    }
+    return select(3.0, 1.0, x == 1);
+}
+
+// The quantize: colors stepped to so many levels each way, with nothing, a
+// checker's or a scatter's bit of noise so the steps do not band.
+// i.x: how many levels, i.y: the dither (0 none, 1 the checker, 2 scatter).
+fn k_quantize(p: vec2<i32>) -> vec4<f32> {
+    let c = at0(p.x, p.y);
+    let s = straight(c);
+    let levels = f32(max(P.i.x, 2));
+    let full = full_pixel(p);
+    var d = 0.0;
+    if P.i.y == 1 {
+        let b = dither2(full.x % 2, full.y % 2) * 4.0
+            + dither2((full.x >> 1) % 2, (full.y >> 1) % 2)
+            + dither2((full.x >> 2) % 2, (full.y >> 2) % 2) / 4.0;
+        d = b / 64.0 - 0.5;
+    } else if P.i.y == 2 {
+        d = rnd(full.x, full.y, P.seed) - 0.5;
+    }
+    let t = s * (levels - 1.0) + vec3<f32>(d);
+    let o = clamp(floor(t + vec3<f32>(0.5)), vec3<f32>(0.0), vec3<f32>(levels - 1.0)) / (levels - 1.0);
+    return back(o, c.w);
+}

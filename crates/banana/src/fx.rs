@@ -12,6 +12,7 @@ use crate::graph::{Data, Graph, Kernel, Params, Pass, ROWS, Slot};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Group {
     Color,
+    Keying,
     Blur,
     Distort,
     Light,
@@ -28,6 +29,7 @@ impl Group {
     pub fn name(self) -> &'static str {
         match self {
             Group::Color => "Color",
+            Group::Keying => "Keying",
             Group::Blur => "Blur & Sharpen",
             Group::Distort => "Distort",
             Group::Light => "Light",
@@ -358,6 +360,21 @@ impl Fx {
             Shape::Toggle,
             [f64::from(u8::from(default)), 0.0, 0.0],
         )
+    }
+
+    /// A button the host answers: `spec` says what it asks for (the mask's
+    /// and the tracker's keyframing).
+    pub fn button(mut self, name: &'static str, label: &'static str, spec: &'static str) -> Fx {
+        self.params.push(Param {
+            name,
+            label,
+            hint: "",
+            shape: Shape::Button(spec),
+            default: [0.0; 3],
+            still: false,
+            hidden: false,
+        });
+        self
     }
 
     pub fn point(self, name: &'static str, label: &'static str, default: [f64; 2]) -> Fx {

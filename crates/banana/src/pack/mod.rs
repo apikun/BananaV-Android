@@ -7,6 +7,7 @@ mod distort;
 mod generate;
 mod light;
 mod motion;
+mod openfx;
 mod stylize;
 mod time;
 mod wipes;
@@ -30,6 +31,7 @@ pub fn all() -> &'static [Fx] {
         v.extend(dissolves::list());
         v.extend(wipes::list());
         v.extend(motion::list());
+        v.extend(openfx::list());
         v
     })
 }

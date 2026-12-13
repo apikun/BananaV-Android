@@ -1,3 +1,58 @@
+## 0.4.25 — 2026-12-13
+
+### New
+
+- **The OpenFX misc set, ported** — twenty-two effects worked out in
+  BananaV's own ways from the openfx-misc plug-ins, with factory presets
+  each, spread over the folders they belong in:
+
+  - **Motion tracking**: the **Tracker** effect follows up to four points
+    by the box of pixels about them — the pattern tracker of the PM set,
+    matched by least squares, least difference or the pattern's own
+    correlation, at half a pixel — and lays what it found on the picture
+    as a **Stabilize**, a **Match Move** or a **Corner Pin**. Press Track
+    and the points are followed from the cursor on (forward, backward or
+    both ways), keyframed, with their anchors set where they started; the
+    tracked point drags on the preview like any handle. This is beside
+    the Motion Tracking window's region tracker, not instead of it: the
+    window follows a whole region's features, the Tracker holds single
+    points.
+  - **Color**: **Color Correct** (saturation, contrast, gamma, gain and
+    offset for the whole picture and again for the shadows, the
+    midtones and the highlights), **Grade** (the black and white points
+    carried to a lift and a gain, reversed to undo itself), **Exposure**
+    (in stops), **White Balance** (a temperature and a tint, Bradford's
+    adaptation), **Log2Lin** and **PLogLin** (film log either way),
+    **Quantize (OpenFX)** (levels with a checker's or a scatter's
+    dither).
+  - **Keying** (a folder of its own): **Chroma Keyer** (the key color's
+    own axis in Y'PbPr, acceptance and suppression angles, the screen's
+    color taken back off what stays), **Keyer** (by light, color,
+    screen, saturation, least or greatest, with a despill of its own),
+    **Despill**, **Color Suppress** (a color of the six taken out, its
+    amount as the matte), **Matte Monitor** (a keyer's matte made
+    readable).
+  - **Distort**: **Crop** (a rectangle that covers or pulls to the
+    frame), **Reformat** (letterbox, fill or stretch to 16:9, 9:16,
+    1:1, 4:3, 2.39:1 or a custom ratio), **Mirror**, **Lens Distortion**
+    (a wide lens bent or straightened back).
+  - **Generate**: **Constant (OpenFX)**, **Checkerboard (OpenFX)** (four
+    colors, lines, the middle marked), **Color Bars (OpenFX)** (SMPTE's
+    or EBU's card).
+  - **Time**: **Retime** (faster or slower, the frames between blended
+    or the nearest taken).
+  - **Shuffle** (each channel taken from any channel) in Stylize.
+
+  The set's own duplicates of what BananaV already has — the corner
+  pin, the transform, the frame blend, the time offset, the slit scan,
+  the deinterlace, the color matrix, the dissolve — stay as they are;
+  what was ported is what the editor did not have. What cannot work on
+  this host was left out: the effects that need a second picture (the
+  merges, the copy rectangle, the stereo pair), the ones the host's own
+  tools do already (the roto, the curves, the OCIO transform), and the
+  host plumbing. They ride `BananaV.ofx` for other OpenFX hosts like
+  the rest of the pack.
+
 ## 0.4.24 — 2026-12-13
 
 ### New

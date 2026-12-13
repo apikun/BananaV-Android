@@ -75,7 +75,7 @@ pub use live::LiveRoute;
 pub use loudness::LoudnessProgress;
 pub use metronome::{Click, Clicks};
 pub use motion_analysis::{AnalysisKind, AnalysisProgress, FeatureTracks, MotionSetup};
-pub use motion_tracking::{TrackDirection, TrackRequest, TrackingProgress};
+pub use motion_tracking::{PointTrackRequest, TrackDirection, TrackRequest, TrackingProgress};
 pub use nonrealtime::{NrtFormat, NrtProgress, trim_sound};
 pub use playback::{AudioStatus, PlayOptions};
 pub use prerender::{PrerenderFormat, PrerenderOptions, PrerenderProgress};

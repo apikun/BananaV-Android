@@ -39,12 +39,37 @@ pub struct TrackRequest {
     pub precision: bv_track::Precision,
 }
 
+/// What to track when points are followed (the Tracker effect's way): the
+/// points themselves, each matched by its box of pixels.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PointTrackRequest {
+    pub clip: ClipId,
+    /// From the event's start: the frame tracking starts on.
+    pub from: Tick,
+    pub direction: TrackDirection,
+    /// The points, 0–1 of the frame from its top left.
+    pub points: Vec<bv_track::Point>,
+    /// Half the pattern's width, and half the search's, in the tracking
+    /// picture's pixels.
+    pub pattern: f32,
+    pub search: f32,
+    /// 0 least squares, 1 least difference, 2 the pattern's correlation.
+    pub metric: usize,
+    /// The pattern taken again from each frame it finds.
+    pub recenter: bool,
+    pub precision: bv_track::Precision,
+}
+
 /// How tracking goes.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TrackingProgress {
     /// The regions found since last asked: when (from the event's start)
     /// and their corners (0–1 of the frame).
     pub keys: Vec<(Tick, bv_track::Quad)>,
+    /// The points found since last asked, in the order of the request:
+    /// when (from the event's start) and where each had gone (0–1 of the
+    /// frame).
+    pub point_keys: Vec<(Tick, Vec<bv_track::Point>)>,
     /// The last frame's motion vectors (0–1 of the frame).
     pub vectors: Vec<(bv_track::Point, bv_track::Point)>,
     /// How much of it is done (0–1).
@@ -123,6 +148,38 @@ impl crate::Engine {
             self.tracking = None;
         }
         Some(out)
+    }
+
+    /// Starts following points as `req` says (a tracking going on stops
+    /// first). False when the event is not there.
+    pub fn start_point_tracking(&mut self, req: PointTrackRequest) -> bool {
+        self.cancel_tracking();
+        let Some(start) = self.project.clip(req.clip).map(|c| c.start) else {
+            return false;
+        };
+        let Some(duration) = self.project.clip(req.clip).map(|c| c.duration) else {
+            return false;
+        };
+        let Some(project) = picture_of(&self.project, req.clip) else {
+            return false;
+        };
+        let shared = Arc::new(Mutex::new((TrackingProgress::default(), false)));
+        let accel = self.accel.clone();
+        let out = shared.clone();
+        let repaint = self.repaint.clone();
+        std::thread::Builder::new()
+            .name("point-tracking".into())
+            .spawn(move || {
+                run_points(&project, start, duration, req, accel, &out);
+                if let Ok(mut s) = out.lock() {
+                    s.0.finished = true;
+                    s.0.done = 1.0;
+                }
+                repaint();
+            })
+            .ok();
+        self.tracking = Some(Tracking { shared });
+        true
     }
 
     /// Stops tracking (what was found stays found).
@@ -233,6 +290,105 @@ fn run(
             if req.one_frame {
                 break;
             }
+        }
+    }
+}
+
+/// Follows points on this thread, handing out where each went.
+fn run_points(
+    project: &Project,
+    start: Tick,
+    duration: Tick,
+    req: PointTrackRequest,
+    accel: Arc<crate::accel::Accel>,
+    out: &Mutex<(TrackingProgress, bool)>,
+) {
+    let rate = project.settings.frame_rate;
+    let (pw, ph) = (
+        project.settings.width.max(1),
+        project.settings.height.max(1),
+    );
+    let w = req.precision.width().min(pw);
+    let h = ((w as u64 * ph as u64) / pw as u64).max(2) as u32;
+    let mut painter = Painter::new(accel, Purpose::File);
+    let mut pool = VideoPool::new();
+    let mut draw = |local: Tick| {
+        let img = painter.linear(
+            project,
+            start + local,
+            (w, h),
+            &mut pool,
+            [0.0, 0.0, 0.0, 1.0],
+        );
+        bv_track::Gray::from_rgba(img.width as usize, img.height as usize, &img.data)
+    };
+    let first = rate.frame_at(start);
+    let last = rate.frame_at(start + duration - Tick(1)).max(first);
+    let at = |n: i64| rate.frame_start(n) - start;
+    let from = rate.frame_at(start + req.from).clamp(first, last);
+    let legs: Vec<i64> = match req.direction {
+        TrackDirection::Forward => vec![1],
+        TrackDirection::Backward => vec![-1],
+        TrackDirection::Both => vec![1, -1],
+    };
+    let total: i64 = legs
+        .iter()
+        .map(|&d| if d > 0 { last - from } else { from - first })
+        .sum::<i64>()
+        .max(1);
+    let scale = |p: bv_track::Point| [p[0] * w as f32, p[1] * h as f32];
+    let unit = |p: bv_track::Point| [p[0] / w as f32, p[1] / h as f32];
+    let options = bv_track::pm::Options {
+        pattern: req.pattern.max(2.0).round() as i32,
+        search: req.search.max(2.0).round() as i32,
+        metric: bv_track::pm::Metric::of_index(req.metric),
+        recenter: req.recenter,
+    };
+    let mut done = 0i64;
+    for (leg, dir) in legs.into_iter().enumerate() {
+        // Where each point was, in the tracking picture's pixels, and its
+        // own follower (the pattern taken up where it starts).
+        let mut points: Vec<bv_track::Point> = req.points.iter().map(|p| scale(*p)).collect();
+        let first_picture = draw(at(from));
+        let mut trackers: Vec<Option<bv_track::pm::Tracker>> = points
+            .iter()
+            .map(|p| bv_track::pm::Tracker::new(&first_picture, *p, options))
+            .collect();
+        // Where they started counts as a key too, the once.
+        if leg == 0
+            && let Ok(mut s) = out.lock()
+        {
+            s.0.point_keys
+                .push((at(from), points.iter().map(|p| unit(*p)).collect()));
+        }
+        let mut frame = from;
+        loop {
+            let next_frame = frame + dir;
+            if next_frame < first || next_frame > last {
+                break;
+            }
+            if out.lock().map_or(true, |s| s.1) {
+                return;
+            }
+            let next = draw(at(next_frame));
+            let old = points.clone();
+            for (n, tracker) in trackers.iter_mut().enumerate() {
+                if let Some((p, _)) = tracker.as_mut().and_then(|t| t.step(&next, points[n])) {
+                    points[n] = p;
+                }
+            }
+            done += 1;
+            if let Ok(mut s) = out.lock() {
+                s.0.point_keys
+                    .push((at(next_frame), points.iter().map(|p| unit(*p)).collect()));
+                s.0.vectors = points
+                    .iter()
+                    .zip(&old)
+                    .map(|(p, q)| (unit(*q), unit(*p)))
+                    .collect();
+                s.0.done = (done as f32 / total as f32).min(1.0);
+            }
+            frame = next_frame;
         }
     }
 }

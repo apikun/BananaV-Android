@@ -86,6 +86,7 @@ mod otio_ui;
 mod pancrop;
 mod pancrop_keys;
 mod pancrop_mask;
+mod point_tracking;
 mod preferences;
 mod prerender_ui;
 mod presets;
