@@ -189,8 +189,12 @@ pub(super) fn mp4(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outpu
         Mp4File::reserve_for(frames, packets),
     )
     .map_err(|e| e.to_string())?;
-    if let Some(h) = video.sequence_header() {
-        writer.add_parameter_sets(&h);
+    // The encoder's parameter sets, when they are here at the opening (a
+    // phone's encoder gives them only once its first frame is encoded,
+    // long after this opening — `put_video` asks again until they are).
+    let header = video.sequence_header();
+    if let Some(h) = &header {
+        writer.add_parameter_sets(h);
     }
     writer.set_metadata(metadata(project, s));
     writer.set_chapters(markers(project, s));
@@ -209,10 +213,7 @@ pub(super) fn mp4(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outpu
         audio_samples: 0,
         path: s.path.clone(),
         interleaved: Vec::new(),
-        // Whether the encoder's parameter sets are in the file yet: a
-        // phone's encoder gives them only once its first frame is encoded,
-        // long after this opening — `put_video` asks again until they are.
-        params: video.sequence_header().is_some(),
+        params: header.is_some(),
     }))
 }
 
