@@ -6,7 +6,6 @@
 //! played. Without external sound coming in, it gives what File › Render
 //! gives, taking as long as the project lasts.
 
-use std::fs::File;
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -97,7 +96,8 @@ impl Engine {
             _ => 16,
         });
         let channels = s.channels.channel_count() as u16;
-        let file = File::create(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let file = bv_platform::open_render_output(path)
+            .map_err(|e| format!("{}: {e}", path.display()))?;
         let w = WavWriter::new(
             BufWriter::with_capacity(1 << 20, file),
             rate.0,

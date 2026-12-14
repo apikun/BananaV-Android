@@ -362,6 +362,47 @@ pub fn shared_documents() -> Option<std::path::PathBuf> {
     documents.is_dir().then_some(documents)
 }
 
+/// Whether `path` is inside the phone's app-only storage (`/data/…`),
+/// where the phone's own file manager does not go: a project or a render
+/// saved there looks lost — nothing shows where the user looks for it.
+/// The interface asks again for such a save with the folder chooser, and
+/// keeps the render's folder out of them.
+pub fn phone_hides(path: &std::path::Path) -> bool {
+    cfg!(target_os = "android") && path.starts_with("/data")
+}
+
+/// The opener the app's own layer sets on the phone: the media store
+/// holds the shared storage's files, and only it can hand their
+/// descriptors out. `Some(file)` when it took the file, `None` when the
+/// path is not its kind (the app's own folders) and the filesystem's
+/// own open is the way.
+pub type OutputOpener = fn(&std::path::Path) -> std::io::Result<Option<std::fs::File>>;
+
+static OUTPUT_OPENER: std::sync::Mutex<Option<OutputOpener>> = std::sync::Mutex::new(None);
+
+/// The app's own layer sets the phone's opener (the media store's), so
+/// a render's streamed write lands in the shared storage's folders the
+/// filesystem may not touch. Called once as the program starts.
+pub fn set_output_opener(open: OutputOpener) {
+    *OUTPUT_OPENER.lock().unwrap() = Some(open);
+}
+
+/// A render's output file: `path` opened for writing. On the phone the
+/// set opener takes the shared storage's folders — its descriptor
+/// streams like any file, and the file grows where the user looks for
+/// it. The filesystem's own open takes the rest: the app's own folders
+/// on the phone, the computer's everywhere.
+pub fn open_render_output(path: &std::path::Path) -> std::io::Result<std::fs::File> {
+    let open = OUTPUT_OPENER.lock().unwrap().as_ref().copied();
+    if let Some(open) = open {
+        return match open(path)? {
+            Some(file) => Ok(file),
+            None => std::fs::File::create(path),
+        };
+    }
+    std::fs::File::create(path)
+}
+
 /// `path` (a file or a folder) moved to the Recycle Bin — on Linux the
 /// desktop's trash, as freedesktop.org's Trash specification says — from
 /// where it can be put back. Never deleted for good: on Windows, when it

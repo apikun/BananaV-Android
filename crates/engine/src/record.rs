@@ -240,7 +240,7 @@ impl Recorder {
                     time_reference: SampleRate(rate).sample_at(t.start).max(0) as u64,
                     ..bv_wav::Bext::default()
                 });
-                let (writer, error) = match File::create(&t.path)
+                let (writer, error) = match bv_platform::open_render_output(&t.path)
                     .map_err(|e| e.to_string())
                     .and_then(|f| {
                         bv_wav::WavWriter::with_metadata(

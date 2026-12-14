@@ -1,3 +1,27 @@
+## 0.4.26 — 2026-12-14
+
+### Fixed
+
+- **The phone kept the work where no one could see it** — a project
+  opened from another app (or picked from the phone's files) lives in
+  the app's own storage, and both the saves and the renders followed it
+  there: nothing showed in the files' app, and the work read as lost.
+  The plain Save now asks where to keep the project instead (Documents
+  and the like), the place remembered, so the saves after it go
+  straight; the render's folder comes out as Documents too, past the
+  app's own folders. What waited for the save — an exit, an open, a new
+  project — carries on once it is saved.
+- **A save the phone refused** — the shared storage with no access
+  given, a folder of the user's own the media store will not take
+  generic files into, a file at the storage's root, the memory card's:
+  whatever the refusal, Save is asked again as "Save As" now, with the
+  reason told, so it lands where the phone takes files. A save at the
+  chooser starts in Documents, then Download, before the storage's root.
+- **A render into the phone's shared folders** — the media store takes
+  the file now, its descriptor streamed through like any filesystem's:
+  the render lands in Documents and grows there while it goes, with no
+  all-files permission asked of the phone.
+
 ## 0.4.25 — 2026-12-13
 
 ### New

@@ -227,6 +227,131 @@ fn write_one<'local>(
     Ok(())
 }
 
+/// The render's output on the phone: a file of the shared storage's
+/// folders the media store holds — its entry opened for writing (the
+/// file before it, rewritten from the top; one the store has not, made
+/// in place) and the descriptor streamed through like any file. `None`
+/// when the path is not the media store's to take (the app's own
+/// folders): the filesystem's own open is the way there.
+///
+/// The entry is shown as it fills (`is_pending` cleared at once): a
+/// render writes for minutes, and the file growing where the user
+/// looks for it says the work is going. One that died half-way leaves
+/// a cut file behind, as the filesystem's own render would.
+pub(crate) fn open_shared(path: &Path) -> io::Result<Option<std::fs::File>> {
+    if !takes_over(path) {
+        return Ok(None);
+    }
+    let Some(app) = crate::android_app() else {
+        return Err(not_written("the activity is not here"));
+    };
+    let vm_raw = app.vm_as_ptr();
+    let activity_raw = app.activity_as_ptr();
+    if vm_raw.is_null() || activity_raw.is_null() {
+        return Err(not_written("the activity is not here"));
+    }
+    // SAFETY: the virtual machine and the activity are the system's own,
+    // alive for as long as the program is.
+    let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
+    let opened = vm.attach_current_thread(|env| {
+        let outcome = open_one(env, activity_raw, path);
+        // An exception a failed call left would refuse every later JNI
+        // call on this thread — the editor runs on it.
+        if outcome.is_err() {
+            env.exception_clear();
+        }
+        Ok::<io::Result<Option<std::fs::File>>, jni::errors::Error>(outcome)
+    });
+    match opened {
+        Ok(r) => r,
+        Err(e) => Err(jni_io(e)),
+    }
+}
+
+/// The whole of [`open_shared`], the body of it (every failing call
+/// here leaves its exception for the caller to clear).
+fn open_one<'local>(
+    env: &mut jni::Env<'local>,
+    activity_raw: *mut c_void,
+    path: &Path,
+) -> io::Result<Option<std::fs::File>> {
+    // A leftover exception would refuse these calls.
+    env.exception_clear();
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .filter(|n| !n.is_empty())
+        .ok_or_else(|| not_written("no file name"))?;
+    let folder = path
+        .parent()
+        .and_then(|p| p.strip_prefix(ROOT).ok())
+        .map(|p| {
+            let mut s = p.to_string_lossy().into_owned();
+            s.push('/');
+            s
+        })
+        .filter(|s| s != "/")
+        .ok_or_else(|| not_written("outside the shared storage's folders"))?;
+    // SAFETY: the activity instance the window library keeps.
+    let activity = unsafe { jni::objects::JObject::from_raw(env, activity_raw.cast()) };
+    let resolver = env
+        .call_method(
+            &activity,
+            jni_str!("getContentResolver"),
+            jni_sig!("()Landroid/content/ContentResolver;"),
+            &[],
+        )
+        .map_err(jni_io)?
+        .l()
+        .map_err(jni_io)?;
+    let files = uri(env, "content://media/external/file")?;
+    // The file the folder and name already name, when the store has it
+    // and it is ours: rewritten from the top. One that another app made
+    // is not ours to write — the open below is refused, and a new entry
+    // is made instead (the store names it `name (1)` itself).
+    if let Some(found) = entry(env, &resolver, &files, &folder, &name)?
+        && let Ok(out) = open_output(env, &resolver, &found)
+    {
+        return Ok(Some(out));
+    }
+    env.exception_clear();
+    let made = insert(env, &resolver, &files, &folder, &name)?;
+    // The entry shown at once, the file growing in it as the render
+    // writes (`is_pending` would hide it until the writing ends).
+    let zero = boxed_int(env, 0)?;
+    let values = env
+        .new_object(
+            jni_str!("android/content/ContentValues"),
+            jni_sig!("()V"),
+            &[],
+        )
+        .map_err(jni_io)?;
+    let pending = key(env, "is_pending")?;
+    env.call_method(
+        &values,
+        jni_str!("put"),
+        jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
+        &[jni::JValue::from(&pending), jni::JValue::Object(&zero)],
+    )
+    .map_err(jni_io)?;
+    let null = jni::objects::JObject::null();
+    let made_obj = uri(env, &made)?;
+    env.call_method(
+        &resolver,
+        jni_str!("update"),
+        jni_sig!("(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I"),
+        &[
+            jni::JValue::from(&made_obj),
+            jni::JValue::from(&values),
+            jni::JValue::from(&null),
+            jni::JValue::from(&null),
+        ],
+    )
+    .map_err(jni_io)?;
+    let out = open_output(env, &resolver, &made)?;
+    Ok(Some(out))
+}
+
 /// The media store's entry for `folder`'s file `name`, when there is one:
 /// its content address as the code asked it (`content://…/file/123`).
 fn entry<'local>(

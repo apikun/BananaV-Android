@@ -131,7 +131,8 @@ fn id3(project: &Project) -> Vec<u8> {
 pub(super) fn open(project: &Project, s: &RenderSettings) -> Result<Box<dyn Output>, String> {
     let a = s.audio.ok_or("no audio settings")?;
     let create = || -> Result<Buffered, String> {
-        let file = File::create(&s.path).map_err(|e| format!("{}: {e}", s.path.display()))?;
+        let file = bv_platform::open_render_output(&s.path)
+            .map_err(|e| format!("{}: {e}", s.path.display()))?;
         Ok(BufWriter::with_capacity(1 << 20, file))
     };
     let format = if a.float {

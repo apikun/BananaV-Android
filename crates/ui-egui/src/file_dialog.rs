@@ -1072,8 +1072,16 @@ impl FilePick {
             .filter(|p| p.is_dir())
             .or_else(|| match kind {
                 // A save starts in the phone's Documents folder: the
-                // folder the user looks in for what the program made.
-                Kind::Save => bv_platform::shared_documents().or_else(start_dir),
+                // folder the user looks in for what the program made,
+                // and one the media store takes. Download next; the
+                // storage's root last — a file there has no folder to
+                // live in, and the phone's write refuses it.
+                Kind::Save => bv_platform::shared_documents()
+                    .or_else(|| {
+                        let download = PathBuf::from("/storage/emulated/0/Download");
+                        download.is_dir().then_some(download)
+                    })
+                    .or_else(start_dir),
                 _ => start_dir(),
             })
             .unwrap_or_else(|| PathBuf::from("/"));

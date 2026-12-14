@@ -2694,6 +2694,23 @@ impl BananaApp {
         // The file asked for (Save As, or a project never saved): with File
         // › Copy Media with Project on, its media are copied next to it.
         let asked = save_as || self.project_path.is_none();
+        // The phone: a project living in the app's own storage saves
+        // where no file manager looks (nothing shows in the user's
+        // files' app, and the save reads as lost). The chooser asks
+        // where to keep it instead — Documents and the like — and the
+        // place is remembered, so the saves after it go straight.
+        #[cfg(target_os = "android")]
+        if !save_as
+            && self
+                .project_path
+                .as_ref()
+                .is_some_and(|p| bv_platform::phone_hides(p))
+        {
+            self.notify(tr(
+                "The project saves into the app's own storage, which your files' app does not show; choose where to keep it.",
+            ));
+            return self.save(true);
+        }
         let path = match (&self.project_path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
@@ -2753,6 +2770,25 @@ impl BananaApp {
                 true
             }
             Err(e) => {
+                // The phone, saving where it was saved before: the folder
+                // may be one the phone refuses — the filesystem cannot
+                // write the shared storage without the access given, and
+                // the media store takes generic files only in Documents,
+                // Download and the like (a folder of the user's own at
+                // the storage's top, a file at the root, the card's).
+                // Whatever the refusal, the save is asked again as "Save
+                // As", so it lands where the phone takes files, with the
+                // name it had; the answer carries on what waited for it.
+                #[cfg(target_os = "android")]
+                if !asked {
+                    self.report_error(trf!(
+                        "Could not save to {} ({}); choose where to save",
+                        path.display(),
+                        e
+                    ));
+                    self.save(true);
+                    return false;
+                }
                 self.report_save_error(&path, &e);
                 false
             }
@@ -2773,6 +2809,15 @@ impl BananaApp {
     /// was performed now (on the phone it happens when the save answers).
     pub(crate) fn save_then_perform(&mut self, pending: Pending) -> bool {
         if let Some(p) = self.project_path.clone() {
+            // The phone: the project lives in the app's own storage —
+            // the chooser asks where to keep it, and what waited for
+            // the save performs when it answers (or is cancelled).
+            #[cfg(target_os = "android")]
+            if bv_platform::phone_hides(&p) {
+                self.save_then = Some(pending);
+                self.save(true);
+                return false;
+            }
             let saved = self.save_to(p, false);
             if saved {
                 self.perform(pending);

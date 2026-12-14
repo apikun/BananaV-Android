@@ -221,7 +221,7 @@ fn render(src: &Sound<'_>, tick: &mut dyn FnMut(f64) -> bool) -> Result<(), Stri
     let channels = reader.channels().max(1);
     let at = |t: Tick| (t.as_seconds_f64() * f64::from(rate)).round() as i64;
     let (a, b) = (at(src.from), at(src.to));
-    let file = std::fs::File::create(src.path).map_err(|e| e.to_string())?;
+    let file = bv_platform::open_render_output(src.path).map_err(|e| e.to_string())?;
     let mut w = bv_wav::WavWriter::new(
         std::io::BufWriter::new(file),
         rate,

@@ -303,11 +303,16 @@ impl RenderDialog {
             .render
             .recent_folders
             .first()
+            // The phone: a folder of the app's own storage (`/data/…`)
+            // no file manager shows — the render's file would look lost.
+            .filter(|f| !bv_platform::phone_hides(std::path::Path::new(f)))
             .cloned()
             .or_else(|| {
                 app.project_path
                     .as_ref()
-                    .and_then(|p| p.parent().map(|d| d.display().to_string()))
+                    .and_then(|p| p.parent())
+                    .filter(|d| !bv_platform::phone_hides(d))
+                    .map(|d| d.display().to_string())
             })
             // On the phone the render goes to the shared Documents folder,
             // where the user looks for it — not an app folder of its own.

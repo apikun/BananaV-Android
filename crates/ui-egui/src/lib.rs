@@ -143,6 +143,10 @@ static ANDROID_APP: std::sync::OnceLock<winit::platform::android::activity::Andr
 /// way, before it runs.
 #[cfg(target_os = "android")]
 pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
+    // The render's output of the shared storage's folders the media
+    // store takes: its descriptor streams like any file (the engine's
+    // writers ask the platform for the file, this is the phone's way).
+    bv_platform::set_output_opener(crate::android_store::open_shared);
     let _ = ANDROID_APP.set(app);
 }
 

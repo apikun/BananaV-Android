@@ -155,7 +155,8 @@ pub(super) fn mp4(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outpu
     let packets = s.audio.map_or(0, |a| {
         (s.range.duration.as_seconds_f64() * a.sample_rate as f64 / 1024.0).ceil() as u64 + 4
     });
-    let file = File::create(&s.path).map_err(|e| format!("{}: {e}", s.path.display()))?;
+    let file = bv_platform::open_render_output(&s.path)
+        .map_err(|e| format!("{}: {e}", s.path.display()))?;
     let mut writer = Writer::new(
         Counted {
             inner: BufWriter::with_capacity(1 << 20, file),
@@ -475,7 +476,8 @@ pub(super) fn prores(project: &Project, s: &RenderSettings) -> Result<Box<dyn Ou
     let bits = s
         .audio
         .map_or(16, |a| if a.bit_depth > 16 { 24 } else { 16 });
-    let file = File::create(&s.path).map_err(|e| format!("{}: {e}", s.path.display()))?;
+    let file = bv_platform::open_render_output(&s.path)
+        .map_err(|e| format!("{}: {e}", s.path.display()))?;
     let frames = (s.range.duration.as_seconds_f64() * v.frame_rate.as_f64()).ceil() as u64 + 1;
     let mut writer = Writer::new(
         Counted {

@@ -50,7 +50,7 @@ pub(super) fn open(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outp
         .filter(|m| m.time > s.range.start && m.time < s.range.end())
         .map(|m| v.frame_rate.frame_at(m.time - s.range.start).max(0) as u64)
         .collect();
-    let file = File::create(folder.join("VTS_01_1.VOB"))
+    let file = bv_platform::open_render_output(&folder.join("VTS_01_1.VOB"))
         .map_err(|e| format!("{}: {e}", folder.display()))?;
     let rate = s.audio.map_or(48_000, |a| a.sample_rate);
     let mut vob = VobWriter::new(BufWriter::with_capacity(1 << 20, file), ntsc, rate);

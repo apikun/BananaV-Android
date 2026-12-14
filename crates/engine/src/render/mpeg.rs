@@ -131,7 +131,8 @@ pub(super) fn open(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outp
     } else {
         Vec::new()
     };
-    let file = File::create(&s.path).map_err(|e| format!("{}: {e}", s.path.display()))?;
+    let file = bv_platform::open_render_output(&s.path)
+        .map_err(|e| format!("{}: {e}", s.path.display()))?;
     let audio_bits = match &sound {
         Sound::Mpeg(_) => s.audio.map_or(0, |a| a.bitrate),
         Sound::Pcm => s
