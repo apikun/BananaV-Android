@@ -329,6 +329,10 @@ pub struct RenderProgress {
     /// Frames passed into the file as their media had them (smart
     /// rendering).
     pub passed: u64,
+    /// The program's own memory (resident set) now, in bytes, when the OS
+    /// tells (0 elsewhere): a render whose memory climbs, on a device
+    /// whose system ends programs for it, is seen here as it happens.
+    pub memory_bytes: u64,
 }
 
 impl RenderProgress {
@@ -428,7 +432,10 @@ fn render_painters(on_card: bool, heavy: bool, smart: bool) -> usize {
     {
         return n.clamp(1, 8);
     }
-    if on_card && heavy && !smart { 2 } else { 1 }
+    // A phone's memory is the whole device's, shared with everything else
+    // running: each painter has caches of its own, so one draws.
+    let two = cfg!(not(target_os = "android")) && on_card && heavy && !smart;
+    if two { 2 } else { 1 }
 }
 
 /// The painters the tests ask a render for (0: none asked).
@@ -504,6 +511,10 @@ impl RenderJob {
                         Some((target, temp)) => swapped(result, &target, &temp, &cancel),
                         None => result,
                     };
+                    // The flows worked out on the way (optical-flow
+                    // resampling) served their frames; the next job starts
+                    // with the room they held.
+                    bv_render::clear_flows();
                     let mut p = progress.locked();
                     p.finished = true;
                     p.elapsed_secs = started.elapsed().as_secs_f64();
@@ -1102,6 +1113,7 @@ fn run(
             0.0
         };
         p.encoder = encoder.clone();
+        p.memory_bytes = bv_platform::Usage::new().memory().unwrap_or(0);
         drop(p);
         // The interface hears of it a few times a second, and when the
         // stage changes.

@@ -27,6 +27,7 @@ use bv_timeline::{OutputRotation, Project, RenderQuality};
 pub use bv_color::convert::set_threads;
 pub use bv_media::VideoPool;
 pub use bv_timeline::scene::{Rect, fit_rect, fit_rect_par};
+pub use flow::clear_flows;
 pub use layer::place_par;
 pub use layer::{place, place_box, place_with};
 

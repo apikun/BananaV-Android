@@ -20,6 +20,7 @@ bv-banana.workspace = true
 bv-lut.workspace = true
 bv-ocio.workspace = true
 bv-cuda.workspace = true
+bv-platform.workspace = true
 wgpu = "30"
 pollster = "1"
 bytemuck = "1"

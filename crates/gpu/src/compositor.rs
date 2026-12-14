@@ -40,8 +40,13 @@ fn entered(scene: &FrameScene<'_>, c: [f32; 4]) -> [f32; 4] {
 }
 
 /// Bytes of free buffers kept for the next frames (the card's memory is
-/// shared with the screen and the decoders).
-const KEEP_FREE: u64 = 384 << 20;
+/// shared with the screen and the decoders): 384 MB on machines with room,
+/// a sixteenth of the machine's memory on small ones (a phone's system
+/// ends a program whose memory climbs — and a phone's card shares the
+/// phone's memory).
+fn keep_free() -> u64 {
+    bv_platform::cache_budget(384 << 20)
+}
 
 /// How a finished frame comes back.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -486,7 +491,8 @@ impl Compositor {
         self.free.append(&mut self.used);
         // The oldest go first.
         let mut kept: u64 = self.free.iter().map(|b| b.size()).sum();
-        while kept > KEEP_FREE && !self.free.is_empty() {
+        let room = keep_free();
+        while kept > room && !self.free.is_empty() {
             kept -= self.free.remove(0).size();
         }
         self.past.end_frame();

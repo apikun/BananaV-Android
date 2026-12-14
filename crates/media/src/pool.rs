@@ -167,9 +167,17 @@ fn tracing() -> bool {
 
 /// Readers of one media at most (more overlapping events of it share them).
 const PER_MEDIA: usize = 6;
-/// Readers kept open in all.
+/// Readers kept open in all: 16 on machines with room, 6 on a phone (each
+/// reader is a thread and a decoder's worth of memory, and the phone's
+/// memory is the whole device's).
+#[cfg(target_os = "android")]
+const MAX_READERS: usize = 6;
+#[cfg(not(target_os = "android"))]
 const MAX_READERS: usize = 16;
 /// Frames a reader may go unused before it is closed.
+#[cfg(target_os = "android")]
+const IDLE_FRAMES: u64 = 90;
+#[cfg(not(target_os = "android"))]
 const IDLE_FRAMES: u64 = 600;
 /// Pictures a reader decodes ahead of the last one asked for.
 const AHEAD: usize = 2;

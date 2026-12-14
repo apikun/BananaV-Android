@@ -242,6 +242,25 @@ impl VideoEncoder {
         self.csd.clone().filter(|b| !b.is_empty())
     }
 
+    /// The stream's parameter sets out of the encoder's output format
+    /// ("csd-0", and "csd-1" where an encoder splits them). Some never
+    /// send them as a codec-config buffer — the phone's own among them —
+    /// and some repeat them in the format alone, so this is asked again
+    /// after every pull until they are in.
+    fn take_csd(&mut self) {
+        if self.csd.is_some() {
+            return;
+        }
+        let f = self.codec.output_format();
+        let mut csd = f.buffer("csd-0").unwrap_or_default().to_vec();
+        if let Some(more) = f.buffer("csd-1") {
+            csd.extend_from_slice(more);
+        }
+        if !csd.is_empty() {
+            self.csd = Some(csd);
+        }
+    }
+
     /// Encodes a 4:2:0 frame shown at `time` for `duration` (100 ns units);
     /// returns the packets that are ready.
     pub fn encode(&mut self, f: &VideoFrame, time: i64, duration: i64) -> Result<Vec<Packet>> {
@@ -295,6 +314,7 @@ impl VideoEncoder {
                 }
             }
             self.pull(&mut out, 0, 0)?;
+            self.take_csd();
             if sent {
                 return Ok(out);
             }
@@ -332,6 +352,7 @@ impl VideoEncoder {
                 break;
             }
         }
+        self.take_csd();
         Ok(out)
     }
 
@@ -371,10 +392,13 @@ impl VideoEncoder {
                 Ok(end)
             }
             Ok(DequeuedOutputBufferInfoResult::TryAgainLater) => Ok(false),
-            // The output format changed (the parameter sets also come as a
-            // format's "csd-0"): the buffers follow, and the next packets
-            // tell everything.
-            Ok(_) => Ok(false),
+            // The output format changed: the parameter sets often come
+            // only here, as the format's "csd-0", never as a buffer —
+            // read them before the buffers that follow.
+            Ok(_) => {
+                self.take_csd();
+                Ok(false)
+            }
             Err(e) => Err(Error::Android(format!(
                 "the encoder stopped answering: {e:?}"
             ))),

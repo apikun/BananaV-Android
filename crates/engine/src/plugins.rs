@@ -232,7 +232,11 @@ struct Past {
 
 impl Past {
     /// At most this many bytes and this long: a media's file may change.
-    const BYTES: usize = 384 << 20;
+    /// 384 MB on machines with room, a sixteenth of the machine's memory on
+    /// small ones (a phone's system ends a program whose memory climbs).
+    fn bytes() -> usize {
+        bv_platform::cache_budget(384 << 20) as usize
+    }
     const LASTS: Duration = Duration::from_secs(10);
 
     fn get(&mut self, key: u64) -> Option<Arc<ImageRgbaF32>> {
@@ -258,12 +262,13 @@ impl Past {
         let size = |p: &ImageRgbaF32| p.data.len() * size_of::<[f32; 4]>();
         let mut bytes: usize =
             size(picture) + self.pictures.iter().map(|p| size(&p.1)).sum::<usize>();
-        while bytes > Self::BYTES
+        let room = Self::bytes();
+        while bytes > room
             && let Some(oldest) = (0..self.pictures.len()).min_by_key(|&i| self.pictures[i].3)
         {
             bytes -= size(&self.pictures.swap_remove(oldest).1);
         }
-        if bytes <= Self::BYTES {
+        if bytes <= room {
             self.pictures.push((key, Arc::clone(picture), now, now));
         }
     }

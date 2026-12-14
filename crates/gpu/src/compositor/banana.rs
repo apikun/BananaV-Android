@@ -66,12 +66,20 @@ struct Kept {
 
 impl Past {
     /// At most this many bytes of the card's memory (13 pictures of 1080p),
-    /// and this long: a media's file may change.
-    const BYTES: u64 = 448 << 20;
+    /// and this long: a media's file may change. 448 MB on machines with
+    /// room, a sixteenth of the machine's memory on small ones (a phone's
+    /// system ends a program whose memory climbs, and a phone's card
+    /// shares the phone's memory).
+    fn bytes() -> u64 {
+        bv_platform::cache_budget(448 << 20)
+    }
     const LASTS: Duration = Duration::from_secs(10);
 
-    /// At most this many bytes of decoded pictures (80 of 1080p).
-    const DECODED: usize = 256 << 20;
+    /// At most this many bytes of decoded pictures (80 of 1080p), the same
+    /// rule as [`Self::bytes`].
+    fn decoded_bytes() -> usize {
+        bv_platform::cache_budget(256 << 20) as usize
+    }
 
     fn read(&mut self, reader: u64, media: Tick) -> Option<Arc<VideoFrame>> {
         let d = self
@@ -90,12 +98,12 @@ impl Past {
                 .sum::<usize>()
         };
         let mut bytes = size(frame) + self.decoded.iter().map(|d| size(&d.frame)).sum::<usize>();
-        while bytes > Self::DECODED
+        while bytes > self.decoded_bytes()
             && let Some(i) = (0..self.decoded.len()).min_by_key(|&i| self.decoded[i].used)
         {
             bytes -= size(&self.decoded.swap_remove(i).frame);
         }
-        if bytes <= Self::DECODED {
+        if bytes <= self.decoded_bytes() {
             let now = Instant::now();
             self.decoded.push(Decoded {
                 reader,
@@ -109,7 +117,7 @@ impl Past {
 
     /// How many pictures of `bytes` there is room for.
     fn room(bytes: u64) -> u64 {
-        Self::BYTES / bytes.max(1)
+        Self::bytes() / bytes.max(1)
     }
 
     fn get(&mut self, key: u64, at: Tick, (w, h): (u32, u32)) -> Option<Img> {
@@ -140,7 +148,7 @@ impl Past {
         // Those too old, and the same one; then the ones used longest ago.
         loop {
             let kept: u64 = self.kept.iter().map(|k| k.img.buf.size()).sum();
-            let over = kept + size > Self::BYTES;
+            let over = kept + size > Self::bytes();
             let gone = (0..self.kept.len())
                 .filter(|&i| {
                     let k = &self.kept[i];

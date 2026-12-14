@@ -318,6 +318,14 @@ pub fn total_memory() -> Option<u64> {
     imp::total_memory()
 }
 
+/// A cache's ceiling: `default` bytes on machines with room, a sixteenth
+/// of the machine's memory on small ones (a phone with a few GB, whose
+/// system ends a program whose memory climbs), so the picture, sound and
+/// graphics-card caches of a render stay well inside a device like that.
+pub fn cache_budget(default: u64) -> u64 {
+    total_memory().map_or(default, |t| default.min(t / 16))
+}
+
 pub fn free_space(path: &std::path::Path) -> Option<u64> {
     let dir = path.ancestors().find(|p| p.is_dir())?;
     imp::free_space(dir)

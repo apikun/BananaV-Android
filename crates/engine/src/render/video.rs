@@ -60,6 +60,10 @@ pub(super) struct Mp4Out {
     interleaved: Vec<f32>,
     /// The project's video levels formats: its studio RGB kept.
     video_levels: bool,
+    /// Whether the encoder's parameter sets are in the file yet (a phone's
+    /// encoder gives them only after its first frame; `put_video` asks
+    /// again until they are).
+    params: bool,
 }
 
 /// AAC takes these rates; others are mixed at 48 kHz.
@@ -205,12 +209,22 @@ pub(super) fn mp4(project: &Project, s: &RenderSettings) -> Result<Box<dyn Outpu
         audio_samples: 0,
         path: s.path.clone(),
         interleaved: Vec::new(),
+        // Whether the encoder's parameter sets are in the file yet: a
+        // phone's encoder gives them only once its first frame is encoded,
+        // long after this opening — `put_video` asks again until they are.
+        params: video.sequence_header().is_some(),
     }))
 }
 
 impl Mp4Out {
     fn put_video(&mut self, packets: Vec<Packet>) -> Result<(), String> {
         let w = self.writer.as_mut().ok_or("closed")?;
+        if !self.params
+            && let Some(h) = self.video.sequence_header()
+        {
+            w.add_parameter_sets(&h);
+            self.params = true;
+        }
         let (num, den) = (self.rate.num as i64, self.rate.den as i64);
         for p in packets {
             // 100 ns → frame → track ticks (timescale = rate.num).

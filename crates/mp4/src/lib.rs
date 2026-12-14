@@ -491,6 +491,19 @@ impl<W: Write + Seek> Writer<W> {
 
     /// Writes the movie header and returns the output.
     pub fn finish(mut self) -> io::Result<W> {
+        // A video whose decoder's parameters never came (no SPS/PPS seen,
+        // in the stream or out of the encoder) plays as sound alone: an
+        // H.264/HEVC file like that is worth nothing, and says so instead.
+        if let Some((track, _)) = &self.video {
+            if matches!(track.format, VideoFormat::H264 | VideoFormat::Hevc)
+                && (self.sps.is_empty() || self.pps.is_empty())
+            {
+                return Err(io::Error::other(
+                    "the encoder gave no stream header (SPS/PPS): \
+                     the video would come out as sound alone",
+                ));
+            }
+        }
         let end = self.pos;
         self.out.seek(SeekFrom::Start(self.mdat_header + 8))?;
         self.out
@@ -1258,11 +1271,65 @@ mod tests {
             0,
         )
         .unwrap();
-        w.write_video(&[0, 0, 1, 0x65, 7], 0, None, 1, true)
-            .unwrap();
+        w.write_video(
+            &[
+                0, 0, 0, 1, 0x67, 100, 0, 30, 0, 0, 0, 1, 0x68, 0xCE, 0, 0, 0, 1, 0x65, 7,
+            ],
+            0,
+            None,
+            1,
+            true,
+        )
+        .unwrap();
         let data = w.finish().unwrap().into_inner();
         let kinds: Vec<[u8; 4]> = top(&data).iter().map(|b| b.0).collect();
         assert_eq!(kinds, vec![*b"ftyp", *b"mdat", *b"moov"]);
+    }
+
+    #[test]
+    fn a_video_without_its_headers_is_refused() {
+        let mut w = Writer::new(
+            Cursor::new(Vec::new()),
+            Container::Mp4,
+            Some(track()),
+            None,
+            0,
+        )
+        .unwrap();
+        // Every frame, no SPS/PPS in them, none announced: no player could
+        // decode a picture of the file (sound alone).
+        w.write_video(&[0, 0, 0, 1, 0x65, 7], 0, None, 1, true)
+            .unwrap();
+        assert!(w.finish().is_err());
+    }
+
+    #[test]
+    fn parameter_sets_may_arrive_after_the_first_frames() {
+        let mut w = Writer::new(
+            Cursor::new(Vec::new()),
+            Container::Mp4,
+            Some(track()),
+            None,
+            0,
+        )
+        .unwrap();
+        // A phone's encoder announces its parameter sets only once its
+        // first frames are out — the file takes them whenever they come.
+        w.write_video(&[0, 0, 0, 1, 0x65, 7], 0, None, 1, true)
+            .unwrap();
+        w.add_parameter_sets(&[0, 0, 0, 1, 0x67, 0x42, 0xC0, 0x1E, 0x00]);
+        w.add_parameter_sets(&[0, 0, 0, 1, 0x68, 0xCE, 0]);
+        let data = w.finish().unwrap().into_inner();
+        let avcc = data.windows(4).position(|b| b == b"avcC").expect("avcC");
+        let size = u32::from_be_bytes(data[avcc - 4..avcc].try_into().unwrap()) as usize;
+        // The record: version, the SPS's profile, compatibility and level,
+        // 4-byte lengths, one SPS (its bytes), one PPS (its bytes); the
+        // units' trailing zero bytes are shed.
+        assert_eq!(size, 8 + 17);
+        assert_eq!(data[avcc + 4], 1);
+        assert_eq!(data[avcc + 5], 0x42);
+        assert_eq!(data[avcc + 9] & 0x1f, 1); // one SPS
+        assert_eq!(data[avcc + 16], 1); // one PPS
     }
 
     #[test]

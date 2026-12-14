@@ -15,11 +15,29 @@ type Key = (u64, Tick, u32, u32);
 /// A flow and its scale ([`pictures_flow`]'s).
 type Scaled = Arc<(Flow, [f32; 2])>;
 
+/// A flow, and its bytes (`dx` and `dy`, four each a number).
+type Sized = (Key, Scaled, u64);
+
 /// The last flows worked out.
-static FLOWS: Mutex<Vec<(Key, Scaled)>> = Mutex::new(Vec::new());
+static FLOWS: Mutex<Vec<Sized>> = Mutex::new(Vec::new());
 
 /// How many flows are kept (a few events resampled at once).
 const KEPT: usize = 8;
+
+/// At most this many bytes of flows: 192 MB on machines with room, a
+/// sixteenth of the machine's memory on small ones (a phone's system ends
+/// a program whose memory climbs).
+const BYTES: u64 = 192 << 20;
+
+fn room() -> u64 {
+    bv_platform::cache_budget(BYTES)
+}
+
+/// The bytes of a flow worked out for pictures `w` × `h`.
+fn bytes_of(flow: &Scaled) -> u64 {
+    let f = &flow.0;
+    (f.dx.len() + f.dy.len()) as u64 * size_of::<f32>() as u64
+}
 
 /// The picture `t` of the way from `a` to `b` (an owner's frames around
 /// the instant shown, `b` the one at `next`) along their flow.
@@ -41,12 +59,24 @@ pub(crate) fn frame_between(
         let made = Arc::new(pictures_flow(w, h, &a.data, &b.data, FlowQuality::Medium));
         if let Ok(mut f) = FLOWS.lock() {
             f.retain(|(k, _)| *k != key);
-            f.push((key, Arc::clone(&made)));
-            if f.len() > KEPT {
-                f.remove(0);
+            f.push((key, Arc::clone(&made), bytes_of(&made)));
+            // The oldest go first, until the room fits both their count
+            // and their bytes (a render works through thousands of pairs).
+            let room = room();
+            let mut bytes = f.iter().map(|(.., b)| *b).sum::<u64>();
+            while (f.len() > KEPT || bytes > room) && !f.is_empty() {
+                bytes -= f.remove(0).2;
             }
         }
         made
     });
     between(w, h, &a.data, &b.data, &flow, t)
+}
+
+/// Every flow worked out so far, let go: the flows of a finished job are
+/// of no use to the next one.
+pub fn clear_flows() {
+    if let Ok(mut f) = FLOWS.lock() {
+        f.clear();
+    }
 }
