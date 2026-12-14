@@ -494,15 +494,14 @@ impl<W: Write + Seek> Writer<W> {
         // A video whose decoder's parameters never came (no SPS/PPS seen,
         // in the stream or out of the encoder) plays as sound alone: an
         // H.264/HEVC file like that is worth nothing, and says so instead.
-        if let Some((track, _)) = &self.video {
-            if matches!(track.format, VideoFormat::H264 | VideoFormat::Hevc)
-                && (self.sps.is_empty() || self.pps.is_empty())
-            {
-                return Err(io::Error::other(
-                    "the encoder gave no stream header (SPS/PPS): \
-                     the video would come out as sound alone",
-                ));
-            }
+        if let Some((track, _)) = &self.video
+            && matches!(track.format, VideoFormat::H264 | VideoFormat::Hevc)
+            && (self.sps.is_empty() || self.pps.is_empty())
+        {
+            return Err(io::Error::other(
+                "the encoder gave no stream header (SPS/PPS): \
+                 the video would come out as sound alone",
+            ));
         }
         let end = self.pos;
         self.out.seek(SeekFrom::Start(self.mdat_header + 8))?;
