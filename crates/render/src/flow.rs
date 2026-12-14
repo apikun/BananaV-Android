@@ -52,13 +52,13 @@ pub(crate) fn frame_between(
     let key = (owner, next, a.width, a.height);
     let kept = FLOWS.lock().ok().and_then(|f| {
         f.iter()
-            .find(|(k, _)| *k == key)
-            .map(|(_, f)| Arc::clone(f))
+            .find(|(k, ..)| *k == key)
+            .map(|(_, f, _)| Arc::clone(f))
     });
     let flow = kept.unwrap_or_else(|| {
         let made = Arc::new(pictures_flow(w, h, &a.data, &b.data, FlowQuality::Medium));
         if let Ok(mut f) = FLOWS.lock() {
-            f.retain(|(k, _)| *k != key);
+            f.retain(|(k, ..)| *k != key);
             f.push((key, Arc::clone(&made), bytes_of(&made)));
             // The oldest go first, until the room fits both their count
             // and their bytes (a render works through thousands of pairs).
