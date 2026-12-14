@@ -98,12 +98,12 @@ impl Past {
                 .sum::<usize>()
         };
         let mut bytes = size(frame) + self.decoded.iter().map(|d| size(&d.frame)).sum::<usize>();
-        while bytes > self.decoded_bytes()
+        while bytes > Self::decoded_bytes()
             && let Some(i) = (0..self.decoded.len()).min_by_key(|&i| self.decoded[i].used)
         {
             bytes -= size(&self.decoded.swap_remove(i).frame);
         }
-        if bytes <= self.decoded_bytes() {
+        if bytes <= Self::decoded_bytes() {
             let now = Instant::now();
             self.decoded.push(Decoded {
                 reader,
