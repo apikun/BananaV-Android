@@ -3230,11 +3230,11 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Could not save the shortcuts: {}",
         "Não foi possível salvar os atalhos: {}",
     ),
-    ("Could not save: {}", "Não foi possível salvar: {}"),
     (
         "Could not save to {} ({}); choose where to save",
         "Não foi possível salvar em {} ({}); escolha onde salvar",
     ),
+    ("Could not save: {}", "Não foi possível salvar: {}"),
     (
         "Could not start recording: {}",
         "Não foi possível começar a gravar: {}",
@@ -13763,12 +13763,12 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ),
     ("The project is saved as {}.", "O projeto é salvo como {}."),
     (
-        "The project saves into the app's own storage, which your files' app does not show; choose where to keep it.",
-        "O projeto é salvo no armazenamento próprio do app, que o app de arquivos não mostra; escolha onde guardá-lo.",
-    ),
-    (
         "The project needs {} sectors on the disc; the disc has {}.",
         "O projeto precisa de {} setores no disco; o disco tem {}.",
+    ),
+    (
+        "The project saves into the app's own storage, which your files' app does not show; choose where to keep it.",
+        "O projeto é salvo no armazenamento próprio do app, que o app de arquivos não mostra; escolha onde guardá-lo.",
     ),
     (
         "The project this file was rendered from is not there: {}",
