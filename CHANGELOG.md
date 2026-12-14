@@ -53,6 +53,27 @@
   host plumbing. They ride `BananaV.ofx` for other OpenFX hosts like
   the rest of the pack.
 
+### Fixed
+
+- **A render that ended with the app gone, part way through** — on a
+  phone whose memory is small (a Samsung A06 5G among them), the
+  system's memory killer ended the program during a render, with no
+  error: the render's caches were of desktop sizes, and they filled as
+  it went. The pictures of other times that effects read, the card's
+  free buffers, the optical flows of resampling and the media's
+  readers are now a sixteenth of the machine's memory at most on
+  small devices, a render draws with one painter there, and the render
+  window's Performance section tells the memory the program holds, so
+  a render that climbs is seen as it happens.
+- **A render whose file had sound alone** — on some phones (MediaTek's
+  encoders among them), the encoder announces the video stream's
+  parameter sets (SPS/PPS) only in its output format, after its first
+  frames, and never repeats them in the stream: the file's H.264 track
+  carried pictures no player could decode. The file now takes the
+  parameter sets whenever they come, and refuses to write a video
+  track that would come out as sound alone rather than write a dead
+  one.
+
 ## 0.4.24 — 2026-12-13
 
 ### New
