@@ -1,0 +1,23 @@
+[package]
+name = "bv-chimera"
+description = "CHIMERA's physical-modelling voice engine, vendored (MIT) — see LICENSE and README.md"
+version = "0.2.3"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[package.metadata.bananav]
+layer = 1
+
+[dependencies]
+# Pinned as upstream pins it: the math's tables move with the libm version.
+libm = "=0.2.16"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+smallvec = "1"
+
+# Upstream's source is kept as it ships, and its own CI's lints differ from
+# BananaV's: the vendored code is read, not linted.
+[lints.clippy]
+all = "allow"

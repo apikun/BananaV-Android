@@ -93,6 +93,9 @@ pub fn description(k: EffectKind) -> &'static str {
         EffectKind::ExpressChorus => {
             tr("A quick chorus: one to three modulated copies of the sound.")
         }
+        EffectKind::ChimeraVoice => tr(
+            "CHIMERA's simulated airway sings the sound: its pitch leads the voice's, its level breathes for it. Dev mode's.",
+        ),
         EffectKind::ExpressFlangeWahWah => tr("A quick flange or wah-wah."),
         EffectKind::ExpressDynamics => tr("A quick compressor, up to a limiter."),
         EffectKind::ExpressStutter => tr("Switches the sound on and off in a fast rhythm."),

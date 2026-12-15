@@ -26,6 +26,7 @@ bv-core = { path = "crates/core" }
 bv-apple = { path = "crates/apple" }
 bv-cuda = { path = "crates/cuda" }
 bv-bitstream = { path = "crates/bitstream" }
+bv-chimera = { path = "crates/chimera-voice" }
 bv-ac3 = { path = "crates/ac3" }
 bv-deflate = { path = "crates/deflate" }
 bv-zip = { path = "crates/zip" }

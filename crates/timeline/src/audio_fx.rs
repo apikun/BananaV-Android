@@ -33,6 +33,7 @@ pub fn presets(k: crate::EffectKind) -> Option<&'static [Preset]> {
         K::ExpressEqualization => express_equalization::PRESETS,
         K::ExpressNoiseGate => express_noise_gate::PRESETS,
         K::ExpressChorus => express_chorus::PRESETS,
+        K::ChimeraVoice => chimera_voice::PRESETS,
         K::ExpressFlangeWahWah => express_flange_wah_wah::PRESETS,
         K::ExpressDynamics => express_dynamics::PRESETS,
         K::ExpressStutter => express_stutter::PRESETS,
@@ -1523,6 +1524,85 @@ pub mod express_chorus {
         ("Fast medium chorus", &[2.0, 5.0, 0.05, 0.5]),
         ("Fast heavy chorus", &[3.0, 4.0, 0.07, 0.75]),
         ("Guitar", &[3.0, 4.0, 0.01, 1.0]),
+    ];
+}
+
+/// Chimera Voice: CHIMERA's physical-modelling voice, vendored under its
+/// MIT license (`crates/chimera-voice`), singing whatever's pitched into
+/// it: the sound's f0 leads the voice's, the sound's level breathes it.
+/// BananaV's own effect, dev mode's secret, not VEGAS's.
+pub mod chimera_voice {
+    use super::*;
+
+    pub const VOICE: usize = 0;
+    pub const SHIFT: usize = 1;
+    pub const GLIDE: usize = 2;
+    pub const BRIGHTNESS: usize = 3;
+    pub const BREATHINESS: usize = 4;
+    pub const TENSION: usize = 5;
+    pub const VIBRATO: usize = 6;
+    pub const PRESSURE: usize = 7;
+    pub const SENSITIVITY: usize = 8;
+    pub const THRESHOLD: usize = 9;
+    pub const MIX: usize = 10;
+
+    pub const PARAMS: &[ParamSpec] = &[
+        ParamSpec::choice("Voice", 0.0, &["Adult male", "Adult female", "Child"], 0.0),
+        ParamSpec::num("Pitch shift", 0.25, 4.0, 1.0)
+            .decimals(2)
+            .log(),
+        ParamSpec::num("Follow glide", 0.01, 0.5, 0.06)
+            .unit("s")
+            .decimals(2),
+        ParamSpec::num("Brightness", 0.0, 1.0, 0.25)
+            .show(Show::Percent)
+            .decimals(0),
+        ParamSpec::num("Breathiness", 0.0, 1.0, 0.15)
+            .show(Show::Percent)
+            .decimals(0),
+        ParamSpec::num("Tension", 0.0, 1.0, 0.5)
+            .show(Show::Percent)
+            .decimals(0),
+        ParamSpec::num("Vibrato depth", 0.0, 1.0, 0.0)
+            .show(Show::Percent)
+            .decimals(0),
+        ParamSpec::num("Breath pressure", 3.0, 14.0, 7.2).decimals(1),
+        ParamSpec::num("Sensitivity", 0.1, 1.0, 0.8)
+            .show(Show::Percent)
+            .decimals(0),
+        ParamSpec::num("Open threshold", 0.0, 0.5, 0.03)
+            .show(Show::Percent)
+            .decimals(1),
+        ParamSpec::num("Chimera / Original", 0.0, 1.0, 1.0)
+            .show(Show::Percent)
+            .decimals(1),
+    ];
+
+    pub const PRESETS: &[Preset] = &[
+        (
+            "Default all parameters",
+            &[0.0, 1.0, 0.06, 0.25, 0.15, 0.5, 0.0, 7.2, 0.8, 0.03, 1.0],
+        ),
+        (
+            "Robot lead",
+            &[0.0, 2.0, 0.02, 0.8, 0.05, 0.7, 0.15, 9.0, 0.9, 0.03, 1.0],
+        ),
+        (
+            "Choir child",
+            &[2.0, 1.5, 0.08, 0.3, 0.3, 0.45, 0.1, 7.0, 0.8, 0.03, 1.0],
+        ),
+        (
+            "Baritone",
+            &[0.0, 0.5, 0.1, 0.12, 0.1, 0.6, 0.0, 8.0, 0.8, 0.04, 1.0],
+        ),
+        (
+            "Airy alto",
+            &[1.0, 1.25, 0.06, 0.4, 0.45, 0.4, 0.08, 7.2, 0.75, 0.03, 1.0],
+        ),
+        (
+            "Gentle duet",
+            &[0.0, 1.0, 0.06, 0.25, 0.2, 0.5, 0.05, 7.2, 0.8, 0.03, 0.4],
+        ),
     ];
 }
 

@@ -2955,8 +2955,9 @@ fn insert_fx(ui: &mut egui::Ui, app: &mut BananaApp, target: FxTarget, width: f3
     let add = ui
         .add_sized(vec2(width - 2.0, FX_ROW - 1.0), egui::Button::new("+"))
         .on_hover_text(tr("Add a plug-in"));
+    let dev = app.settings.prefs.dev_mode;
     egui::Popup::menu(&add).show(|ui| {
-        add_menu(ui, |kind| {
+        add_menu(ui, dev, |kind| {
             let mut c = chain.clone();
             c.push(Effect::new(kind));
             let n = c.len() - 1;
@@ -2967,7 +2968,8 @@ fn insert_fx(ui: &mut egui::Ui, app: &mut BananaApp, target: FxTarget, width: f3
 }
 
 /// BananaV's audio plug-ins by type (EQ, Dynamics, Reverbs…): one picked.
-fn add_menu(ui: &mut egui::Ui, mut pick: impl FnMut(EffectKind)) {
+/// Dev mode's Chimera Voice only shows when `dev` is on.
+fn add_menu(ui: &mut egui::Ui, dev: bool, mut pick: impl FnMut(EffectKind)) {
     let mut categories: Vec<&'static str> = Vec::new();
     for k in EffectKind::AUDIO {
         if !categories.contains(&k.category()) {
@@ -2976,7 +2978,10 @@ fn add_menu(ui: &mut egui::Ui, mut pick: impl FnMut(EffectKind)) {
     }
     for c in categories {
         ui.menu_button(tr(c), |ui| {
-            for k in EffectKind::AUDIO.into_iter().filter(|k| k.category() == c) {
+            for k in EffectKind::AUDIO
+                .into_iter()
+                .filter(|k| k.category() == c && (dev || *k != EffectKind::ChimeraVoice))
+            {
                 if ui.button(tr(k.name())).clicked() {
                     pick(k);
                     ui.close();
@@ -3058,7 +3063,8 @@ fn effect_menu(
     });
     ui.separator();
     // Another plug-in in its place.
-    add_menu(ui, |kind| {
+    let dev = app.settings.prefs.dev_mode;
+    add_menu(ui, dev, |kind| {
         let mut c = chain.to_vec();
         c[i] = Effect::new(kind);
         app.modify(|p| target.set_chain(p, c));

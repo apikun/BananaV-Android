@@ -343,6 +343,12 @@ pub struct PreferencesDialog {
     mackie_ui: crate::mackie_config::MackieUi,
     advanced_sync: bool,
     display: DisplayPage,
+    /// Dev mode's secret: how many times the version line has been tapped
+    /// (three shows the word's field), whether the field shows, and the
+    /// word typed so far.
+    dev_taps: u32,
+    dev_ask: bool,
+    dev_password: String,
 }
 
 /// The audio devices of this computer.
@@ -604,6 +610,9 @@ impl PreferencesDialog {
             mackie_ui: Default::default(),
             advanced_sync: false,
             display: DisplayPage::default(),
+            dev_taps: 0,
+            dev_ask: false,
+            dev_password: String::new(),
         }
     }
 
@@ -815,6 +824,56 @@ impl PreferencesDialog {
             d.prefs.recent_list = defaults.recent_list;
             d.prefs.recent_count = defaults.recent_count;
             d.prefs.temp_folder = defaults.temp_folder;
+        }
+        // Dev mode's secret: when it is on, the row to turn it off shows;
+        // when it is off, the version line, tapped three times, asks for
+        // the word, and the right word ("6767") unlocks it. The unlock is
+        // kept whatever this window's buttons do next, for the draft
+        // would drop it on Cancel.
+        ui.add_space(8.0);
+        ui.separator();
+        if self.draft.prefs.dev_mode {
+            crate::widgets::checkbox(
+                ui,
+                &mut self.draft.prefs.dev_mode,
+                tr("Dev mode (Chimera Voice in the Mixing Console)"),
+            );
+        } else {
+            let version = RichText::new(format!("BananaV {}", env!("CARGO_PKG_VERSION"))).weak();
+            if ui.add(egui::Button::new(version).small()).clicked() {
+                self.dev_taps += 1;
+                if self.dev_taps >= 3 {
+                    self.dev_ask = true;
+                    self.dev_taps = 0;
+                }
+            }
+            if self.dev_ask {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.label(tr("The word:"));
+                    let word = ui
+                        .add(
+                            egui::TextEdit::singleline(&mut self.dev_password)
+                                .password(true)
+                                .desired_width(120.0),
+                        )
+                        .lost_focus();
+                    if ui.button(tr("Unlock")).clicked() || word {
+                        if self.dev_password == "6767" {
+                            self.draft.prefs.dev_mode = true;
+                            app.settings.prefs.dev_mode = true;
+                            let _ = app.settings.save();
+                            app.notify(tr(
+                                "Dev mode on — the Chimera Voice is waiting in the Mixing Console's Synthesis group.",
+                            ));
+                            self.dev_password.clear();
+                            self.dev_ask = false;
+                        } else {
+                            self.dev_password.clear();
+                        }
+                    }
+                });
+            }
         }
     }
 

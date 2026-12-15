@@ -1,3 +1,27 @@
+## 0.4.27 — 2026-12-15
+
+### New
+
+- **Dev mode, and the voice it keeps** — the General page of Options ›
+  Preferences holds a secret now, which asks not to be found: the
+  version line at its bottom, tapped three times, asks for a word, and
+  the word is "6767". The word turns dev mode on (a row appears to turn
+  it off again), and the Mixing Console's plug-in list grows a Synthesis
+  group that holds the **Chimera Voice**: the sound that sings back.
+  Its engine is CHIMERA's (Jameson Hodge's physical-modelling voice,
+  vendored under its MIT license in `crates/chimera-voice`), a simulated
+  airway — lungs, vocal folds, a branched tract, lips, nose — with no
+  samples in it: whatever plays through the effect, the engine's YIN
+  reads its pitch and its level, the folds sing the one and the breath
+  gate gives the other, so a hum in, a voice out. Its sliders are the
+  voice's build (adult male, adult female, child), the pitch shift, the
+  glide, brightness, breathiness, tension, vibrato, the breath's
+  pressure, the gate's sensitivity and threshold, and the mix, with
+  presets of its own (Robot lead, Choir child, Baritone, Airy alto,
+  Gentle duet); at mix zero the sound passes untouched, where nothing
+  pitched plays the voice rests, and where the simulation ever blows up
+  the effect silences the block and rebuilds the voice whole.
+
 ## 0.4.26 — 2026-12-14
 
 ### Fixed

@@ -12,6 +12,7 @@ use bv_timeline::{Effect, EffectKind, Tempo, audio_fx};
 
 use express::Mixed;
 
+mod chimera;
 mod delays;
 mod dither;
 mod dynamics;
@@ -57,6 +58,7 @@ pub(crate) fn make(e: &Effect, rate: u32, channels: usize) -> Option<Box<dyn Own
         EffectKind::ResonantFilter => Box::new(filters::ResonantFilter::new(rate)),
         EffectKind::ParametricEq => Box::new(fir::ParametricEq::new(rate)),
         EffectKind::Chorus => Box::new(modulation::Chorus::new(rate)),
+        EffectKind::ChimeraVoice => Box::new(chimera::ChimeraVoice::new(rate, &e.params)),
         EffectKind::FlangeWahWah => Box::new(modulation::FlangeWahWah::new(rate)),
         EffectKind::ReverbFx => Box::new(reverb::ReverbFx::new(rate)),
         EffectKind::TrackCompressor => Box::new(dynamics::TrackCompressor::new(rate)),

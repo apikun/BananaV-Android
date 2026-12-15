@@ -687,6 +687,10 @@ pub struct Prefs {
     pub open_last_project: bool,
     /// General (BananaV's own): "Check for updates when BananaV starts".
     pub check_updates: bool,
+    /// General (BananaV's own): dev mode, the secret the version line in
+    /// Preferences unlocks with a word. It shows the Mixing Console's
+    /// hidden Chimera Voice plug-in, and nothing else so far.
+    pub dev_mode: bool,
     /// General: "Confirm media file deletion when still in use".
     pub confirm_media_removal: bool,
     /// General: "Save active prerenders on project close".
@@ -1062,6 +1066,7 @@ impl Default for Prefs {
         Prefs {
             open_last_project: true,
             check_updates: true,
+            dev_mode: false,
             confirm_media_removal: true,
             keep_prerenders: true,
             release_media_inactive: true,

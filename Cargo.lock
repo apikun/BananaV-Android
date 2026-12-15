@@ -596,6 +596,16 @@ name = "bv-bridge"
 version = "0.4.14"
 
 [[package]]
+name = "bv-chimera"
+version = "0.2.3"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+ "smallvec",
+]
+
+[[package]]
 name = "bv-color"
 version = "0.4.14"
 dependencies = [
@@ -692,6 +702,7 @@ dependencies = [
  "bv-lut",
  "bv-media",
  "bv-ocio",
+ "bv-platform",
  "bv-render",
  "bv-timeline",
  "bytemuck",
@@ -753,6 +764,7 @@ dependencies = [
 name = "bv-mixer"
 version = "0.4.14"
 dependencies = [
+ "bv-chimera",
  "bv-core",
  "bv-media",
  "bv-timeline",
@@ -861,6 +873,7 @@ dependencies = [
  "bv-core",
  "bv-media",
  "bv-ocio",
+ "bv-platform",
  "bv-timeline",
  "bv-track",
 ]

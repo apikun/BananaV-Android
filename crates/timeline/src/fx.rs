@@ -430,6 +430,11 @@ pub enum EffectKind {
     GapperSnipper,
     /// VEGAS's Vibrato ([`crate::audio_fx::vibrato`]).
     Vibrato,
+    /// The vendored CHIMERA voice engine sung by the sound itself
+    /// ([`crate::audio_fx::chimera_voice`]). BananaV's own: dev mode's
+    /// secret, shown in the Mixing Console only when it is unlocked in
+    /// Options › Preferences.
+    ChimeraVoice,
     /// A plug-in's effect (OpenFX): what it is lives in [`Effect::plugin`].
     Plugin,
     /// A VST 3 plug-in's audio effect: what it is lives in [`Effect::vst`].
@@ -437,7 +442,7 @@ pub enum EffectKind {
 }
 
 impl EffectKind {
-    pub const AUDIO: [EffectKind; 51] = [
+    pub const AUDIO: [EffectKind; 52] = [
         EffectKind::Volume,
         EffectKind::Pan,
         EffectKind::SmoothEnhance,
@@ -489,6 +494,7 @@ impl EffectKind {
         EffectKind::GapperSnipper,
         EffectKind::Vibrato,
         EffectKind::ModernEq,
+        EffectKind::ChimeraVoice,
     ];
 
     /// Whether it changes the sound's length (or needs all of it at once):
@@ -541,6 +547,7 @@ impl EffectKind {
             | EffectKind::ExpressEqualization
             | EffectKind::ExpressNoiseGate
             | EffectKind::ExpressChorus
+            | EffectKind::ChimeraVoice
             | EffectKind::ExpressFlangeWahWah
             | EffectKind::ExpressDynamics
             | EffectKind::ExpressStutter
@@ -643,6 +650,7 @@ impl EffectKind {
             EffectKind::ExpressEqualization => "Express Equalization",
             EffectKind::ExpressNoiseGate => "Express Noise Gate",
             EffectKind::ExpressChorus => "Express Chorus",
+            EffectKind::ChimeraVoice => "Chimera Voice",
             EffectKind::ExpressFlangeWahWah => "Express Flange/Wah-Wah",
             EffectKind::ExpressDynamics => "Express Dynamics",
             EffectKind::ExpressStutter => "Express Stutter",
@@ -711,6 +719,7 @@ impl EffectKind {
             EffectKind::ExpressEqualization => "Equalization",
             EffectKind::ExpressNoiseGate => "Dynamics",
             EffectKind::ExpressChorus => "Modulation",
+            EffectKind::ChimeraVoice => "Synthesis",
             EffectKind::ExpressFlangeWahWah => "Modulation",
             EffectKind::ExpressDynamics => "Dynamics",
             EffectKind::ExpressStutter => "Modulation",
@@ -907,6 +916,7 @@ impl EffectKind {
             EffectKind::ExpressEqualization => crate::audio_fx::express_equalization::PARAMS,
             EffectKind::ExpressNoiseGate => crate::audio_fx::express_noise_gate::PARAMS,
             EffectKind::ExpressChorus => crate::audio_fx::express_chorus::PARAMS,
+            EffectKind::ChimeraVoice => crate::audio_fx::chimera_voice::PARAMS,
             EffectKind::ExpressFlangeWahWah => crate::audio_fx::express_flange_wah_wah::PARAMS,
             EffectKind::ExpressDynamics => crate::audio_fx::express_dynamics::PARAMS,
             EffectKind::ExpressStutter => crate::audio_fx::express_stutter::PARAMS,
