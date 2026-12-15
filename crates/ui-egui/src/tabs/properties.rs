@@ -436,7 +436,8 @@ fn effects_chain(ui: &mut egui::Ui, c: &mut Clip, app: &mut BananaApp, audio: bo
         }
     });
     let id = c.id;
-    chain_editor(ui, &mut c.effects, audio, "props", |ui, i, e| {
+    let dev = app.settings.prefs.dev_mode;
+    chain_editor(ui, &mut c.effects, audio, dev, "props", |ui, i, e| {
         plugin_settings(ui, app, id, i, e)
     });
 }
@@ -585,11 +586,13 @@ fn plugin_settings(ui: &mut egui::Ui, app: &mut BananaApp, clip: ClipId, i: usiz
 
 /// Editor de uma cadeia de efeitos: adicionar, ligar/desligar, reordenar,
 /// remover e ajustar parâmetros. `audio` escolhe o catálogo; `plugin`
-/// draws a plug-in effect's settings (its place in the chain).
+/// draws a plug-in effect's settings (its place in the chain). Dev mode's
+/// Chimera Voice only shows when `dev` is on.
 pub(crate) fn chain_editor(
     ui: &mut egui::Ui,
     effects: &mut Vec<Effect>,
     audio: bool,
+    dev: bool,
     salt: &str,
     mut plugin: impl FnMut(&mut egui::Ui, usize, &mut Effect),
 ) {
@@ -601,7 +604,10 @@ pub(crate) fn chain_editor(
         };
         for cat in crate::fx_window::categories(list) {
             ui.label(RichText::new(tr(cat)).small().color(theme::text_dim()));
-            for &k in list.iter().filter(|k| k.category() == cat) {
+            for &k in list
+                .iter()
+                .filter(|k| k.category() == cat && (dev || **k != EffectKind::ChimeraVoice))
+            {
                 if ui.button(tr(k.name())).clicked() {
                     effects.push(Effect::new(k));
                     ui.close();

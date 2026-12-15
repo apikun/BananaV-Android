@@ -333,14 +333,14 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
             egui::CollapsingHeader::new(RichText::new(tr("Audio FX")).strong())
                 .default_open(true)
                 .show(ui, |ui| {
+                    let dev = app.settings.prefs.dev_mode;
                     for cat in categories(&EffectKind::AUDIO) {
                         egui::CollapsingHeader::new(tr(cat))
                             .id_salt(("plugins-a", cat))
                             .show(ui, |ui| {
-                                for k in EffectKind::AUDIO
-                                    .into_iter()
-                                    .filter(|k| k.category() == cat)
-                                {
+                                for k in EffectKind::AUDIO.into_iter().filter(|k| {
+                                    k.category() == cat && (dev || *k != EffectKind::ChimeraVoice)
+                                }) {
                                     effect_row(ui, app, k);
                                 }
                             });

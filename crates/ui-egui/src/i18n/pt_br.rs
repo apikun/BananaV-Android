@@ -2513,6 +2513,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Chest Punch", "Soco no peito"),
     ("Children's Book", "Livro infantil"),
     (
+        "CHIMERA's simulated airway sings the sound: its pitch leads the voice's, its level breathes for it. Dev mode's.",
+        "A via aérea simulada da CHIMERA canta o som: o tom do som conduz o da voz, e o nível do som, a respiração dela. Do modo dev.",
+    ),
+    (
         "Choose a color: it goes to the cursor.",
         "Escolha uma cor: ela vai para o cursor.",
     ),
@@ -3746,6 +3750,14 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     (
         "Determines how strongly an adjustment to one mesh point affects all other points.  Hold Shift to limit the effect to only directly neighboring points.",
         "Determina quanto um ajuste em um ponto da malha afeta todos os outros pontos. Segure Shift para limitar o efeito apenas aos pontos vizinhos diretos.",
+    ),
+    (
+        "Dev mode (Chimera Voice in the Mixing Console)",
+        "Modo dev (Voz Chimera no Console de mixagem)",
+    ),
+    (
+        "Dev mode on — the Chimera Voice is waiting in the Mixing Console's Synthesis group.",
+        "Modo dev ligado — a Voz Chimera espera no grupo Síntese do Console de mixagem.",
     ),
     ("Device", "Dispositivo"),
     ("Device connected", "Dispositivo conectado"),
@@ -12269,6 +12281,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Synth Bass Compression", "Compressão de baixo synth"),
     ("Synth Pad Liquid", "Pad de synth líquido"),
     ("Synth Pad Mover", "Pad de synth em movimento"),
+    ("Synthesis", "Síntese"),
     ("Synthwave Floor", "Piso synthwave"),
     ("System", "Sistema"),
     ("Tag", "Tag"),
@@ -14238,6 +14251,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "The whole rainbow a lens pulls out of edges: round a place or along a line.",
         "O arco-íris inteiro que uma lente tira dos contornos: em volta de um lugar ou ao longo de uma linha.",
     ),
+    ("The word:", "A palavra:"),
     (
         "The world as eyes with fewer colors see it.",
         "O mundo como o veem olhos com menos cores.",
@@ -15121,6 +15135,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Unknown option: {}", "Opção desconhecida: {}"),
     ("Unknown tool: {}", "Ferramenta desconhecida: {}"),
     ("Unlink", "Desvincular"),
+    ("Unlock", "Desbloquear"),
     ("Unpacking {}", "Desempacotando {}"),
     ("Unpin", "Desafixar"),
     ("Unresolve Note", "Reabrir nota"),
