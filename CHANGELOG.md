@@ -1,3 +1,17 @@
+## 0.4.29 — 2026-12-16
+
+### Fixed
+
+- **The render found no file at the place the store had just given** —
+  some phones drop a media-store entry when its pending state is
+  cleared, so the render died at once with "No item at
+  content://media/…" after the store had made the row. The render's
+  entry carries no pending state now: it comes public as it is made,
+  the file shows as it fills, and where the store still refuses, the
+  row it dropped is taken away and the file's own open answers. The
+  saves keep their pending state (a save whole or not there), and where
+  the entry drops anyway, the file's own open writes it instead.
+
 ## 0.4.28 — 2026-12-16
 
 ### Fixed

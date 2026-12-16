@@ -10,6 +10,9 @@
 //! app made, which it keeps to its maker — answers to the file's own open
 //! when the access is granted (see [`open_direct`]), and a refusal keeps
 //! the reason the system's exception names it by (see [`exception_text`]).
+//! The render's entry carries no pending state (some phones drop an
+//! entry when its pending state is cleared); the save's keeps it, and
+//! drops it for the file's own open when the store drops the entry.
 //!
 //! The safe file's own story (written beside, put in place in one step)
 //! has no folder to write a `.part` beside in: the media store's pending
@@ -225,7 +228,7 @@ fn write_one<'local>(
         return write_out(out, bytes);
     }
     env.exception_clear();
-    let made = match insert(env, &resolver, &files, &folder, &name) {
+    let made = match insert(env, &resolver, &files, &folder, &name, true) {
         Ok(made) => made,
         Err(refused) => {
             // The folder the store's insert refused — often a folder
@@ -280,13 +283,13 @@ fn write_one<'local>(
         .map_err(jni_io)?;
         Ok(())
     })();
-    if written.is_err() {
-        // An entry asked for and not finished: taken away, so the user is
-        // not left with a file that holds half of nothing.
+    if let Err(e) = written {
+        // An entry asked for and not finished: taken away, so the user
+        // is not left with a file that holds half of nothing.
+        let why = exception_text(env);
         env.exception_clear();
         let null = jni::objects::JObject::null();
-        let made_obj = uri(env, &made);
-        if let Ok(made_obj) = made_obj {
+        if let Ok(made_obj) = uri(env, &made) {
             let _ = env.call_method(
                 &resolver,
                 jni_str!("delete"),
@@ -299,7 +302,15 @@ fn write_one<'local>(
             );
             env.exception_clear();
         }
-        return written;
+        // The store's entry dropped where the writing went (some phones
+        // drop an entry when its pending state is cleared): the file's
+        // own open writes it instead, where the access is granted. Its
+        // failure is the honest one.
+        let refused = match why {
+            Some(why) => io::Error::other(format!("{e}: {why}")),
+            None => e,
+        };
+        return write_out(open_direct(path, &refused)?, bytes);
     }
     Ok(())
 }
@@ -311,10 +322,12 @@ fn write_one<'local>(
 /// when the path is not the media store's to take (the app's own
 /// folders): the filesystem's own open is the way there.
 ///
-/// The entry is shown as it fills (`is_pending` cleared at once): a
-/// render writes for minutes, and the file growing where the user
-/// looks for it says the work is going. One that died half-way leaves
-/// a cut file behind, as the filesystem's own render would.
+/// The entry is public as it is made (no pending state: some phones
+/// drop an entry when its pending state is cleared, and the render
+/// found no file at the row the store had just given): the file grows
+/// where the user looks for it and says the work is going. One that
+/// died half-way leaves a cut file behind, as the filesystem's own
+/// render would.
 pub(crate) fn open_shared(path: &Path) -> io::Result<Option<std::fs::File>> {
     if !takes_over(path) {
         return Ok(None);
@@ -402,7 +415,7 @@ fn open_one<'local>(
         return Ok(Some(out));
     }
     env.exception_clear();
-    let made = match insert(env, &resolver, &files, &folder, &name) {
+    let made = match insert(env, &resolver, &files, &folder, &name, false) {
         Ok(made) => made,
         Err(refused) => {
             // The folder the store's insert refused — often a folder
@@ -420,39 +433,37 @@ fn open_one<'local>(
             return open_direct(path, &refused).map(Some);
         }
     };
-    // The entry shown at once, the file growing in it as the render
-    // writes (`is_pending` would hide it until the writing ends).
-    let zero = boxed_int(env, 0)?;
-    let values = env
-        .new_object(
-            jni_str!("android/content/ContentValues"),
-            jni_sig!("()V"),
-            &[],
-        )
-        .map_err(jni_io)?;
-    let pending = key(env, "is_pending")?;
-    env.call_method(
-        &values,
-        jni_str!("put"),
-        jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
-        &[jni::JValue::from(&pending), jni::JValue::Object(&zero)],
-    )
-    .map_err(jni_io)?;
-    let null = jni::objects::JObject::null();
-    let made_obj = uri(env, &made)?;
-    env.call_method(
-        &resolver,
-        jni_str!("update"),
-        jni_sig!("(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I"),
-        &[
-            jni::JValue::from(&made_obj),
-            jni::JValue::from(&values),
-            jni::JValue::from(&null),
-            jni::JValue::from(&null),
-        ],
-    )
-    .map_err(jni_io)?;
-    let out = open_output(env, &resolver, &made)?;
+    // The entry is public as it is made (no pending state to clear):
+    // the file shows as it fills, and the row the store gave survives
+    // to be opened. One the store made and then would not open — some
+    // phones drop the row — is taken away, and the file's own open
+    // answers where the access is granted.
+    let out = match open_output(env, &resolver, &made) {
+        Ok(out) => out,
+        Err(opened) => {
+            let why = exception_text(env);
+            env.exception_clear();
+            let opened = match why {
+                Some(why) => io::Error::other(format!("{opened}: {why}")),
+                None => opened,
+            };
+            let null = jni::objects::JObject::null();
+            if let Ok(made_obj) = uri(env, &made) {
+                let _ = env.call_method(
+                    &resolver,
+                    jni_str!("delete"),
+                    jni_sig!("(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I"),
+                    &[
+                        jni::JValue::from(&made_obj),
+                        jni::JValue::from(&null),
+                        jni::JValue::from(&null),
+                    ],
+                );
+                env.exception_clear();
+            }
+            return open_direct(path, &opened).map(Some);
+        }
+    };
     Ok(Some(out))
 }
 
@@ -535,6 +546,7 @@ fn insert<'local>(
     files: &jni::objects::JObject<'local>,
     folder: &str,
     name: &str,
+    pending: bool,
 ) -> io::Result<String> {
     let values = env
         .new_object(
@@ -543,7 +555,6 @@ fn insert<'local>(
             &[],
         )
         .map_err(jni_io)?;
-    let one = boxed_int(env, 1)?;
     let name_j = env.new_string(name).map_err(jni_io)?;
     let folder_j = env.new_string(folder).map_err(jni_io)?;
     let mime_j = env.new_string(mime_of(name)).map_err(jni_io)?;
@@ -561,14 +572,21 @@ fn insert<'local>(
         )
         .map_err(jni_io)?;
     }
-    let pending = key(env, "is_pending")?;
-    env.call_method(
-        &values,
-        jni_str!("put"),
-        jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
-        &[jni::JValue::from(&pending), jni::JValue::Object(&one)],
-    )
-    .map_err(jni_io)?;
+    // The save's entry asks for the pending state (invisible to every
+    // other app until the writing ends); the render's entry comes
+    // public as it is made — the file shows as it fills, and some
+    // phones drop an entry when its pending state is cleared.
+    if pending {
+        let one = boxed_int(env, 1)?;
+        let pending_key = key(env, "is_pending")?;
+        env.call_method(
+            &values,
+            jni_str!("put"),
+            jni_sig!("(Ljava/lang/String;Ljava/lang/Integer;)V"),
+            &[jni::JValue::from(&pending_key), jni::JValue::Object(&one)],
+        )
+        .map_err(jni_io)?;
+    }
     let made = env
         .call_method(
             resolver,
