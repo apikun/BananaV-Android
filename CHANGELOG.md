@@ -5,7 +5,7 @@
 - **Dev mode, and the voice it keeps** — the General page of Options ›
   Preferences holds a secret now, which asks not to be found: the
   version line at its bottom, tapped three times, asks for a word, and
-  the word is "6767". The word turns dev mode on (a row appears to turn
+  the word is not written here. The word turns dev mode on (a row appears to turn
   it off again), and the Mixing Console's plug-in list grows a Synthesis
   group that holds the **Chimera Voice**: the sound that sings back.
   Its engine is CHIMERA's (Jameson Hodge's physical-modelling voice,

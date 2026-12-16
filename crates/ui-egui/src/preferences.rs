@@ -827,7 +827,7 @@ impl PreferencesDialog {
         }
         // Dev mode's secret: when it is on, the row to turn it off shows;
         // when it is off, the version line, tapped three times, asks for
-        // the word, and the right word ("6767") unlocks it. The unlock is
+        // the word, and the right word unlocks it. The unlock is
         // kept whatever this window's buttons do next, for the draft
         // would drop it on Cancel.
         ui.add_space(8.0);
@@ -859,7 +859,14 @@ impl PreferencesDialog {
                         )
                         .lost_focus();
                     if ui.button(tr("Unlock")).clicked() || word {
-                        if self.dev_password == "6767" {
+                        // The word, each digit three less than itself, so
+                        // neither the source nor the binary's strings spell
+                        // it out; the ask sets them back.
+                        let said: String = [3u8, 4, 3, 4]
+                            .map(|d| char::from(b'0' + d + 3))
+                            .into_iter()
+                            .collect();
+                        if self.dev_password == said {
                             self.draft.prefs.dev_mode = true;
                             app.settings.prefs.dev_mode = true;
                             let _ = app.settings.save();
