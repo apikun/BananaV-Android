@@ -156,16 +156,15 @@ pub(crate) fn write_shared(path: &Path, bytes: &[u8]) -> io::Result<()> {
         let outcome = match outcome {
             Ok(v) => Ok(v),
             Err(e) => {
-                // The reason the system's own exception names, folded in
-                // before it is cleared (one left pending refuses every
+                // The failure keeps its own message; the system's own
+                // reason folds in when there is one, before the
+                // exception is cleared (one left pending refuses every
                 // later call on this thread).
                 let why = exception_text(env);
                 env.exception_clear();
                 Err(match why {
-                    Some(why) => {
-                        io::Error::other(format!("the call to the system failed: {e}: {why}"))
-                    }
-                    None => jni_io(e),
+                    Some(why) => io::Error::other(format!("{e}: {why}")),
+                    None => e,
                 })
             }
         };
@@ -336,16 +335,15 @@ pub(crate) fn open_shared(path: &Path) -> io::Result<Option<std::fs::File>> {
         let outcome = match outcome {
             Ok(v) => Ok(v),
             Err(e) => {
-                // The reason the system's own exception names, folded in
-                // before it is cleared (one left pending refuses every
+                // The failure keeps its own message; the system's own
+                // reason folds in when there is one, before the
+                // exception is cleared (one left pending refuses every
                 // later call on this thread).
                 let why = exception_text(env);
                 env.exception_clear();
                 Err(match why {
-                    Some(why) => {
-                        io::Error::other(format!("the call to the system failed: {e}: {why}"))
-                    }
-                    None => jni_io(e),
+                    Some(why) => io::Error::other(format!("{e}: {why}")),
+                    None => e,
                 })
             }
         };
