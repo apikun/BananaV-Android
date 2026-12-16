@@ -1,11 +1,15 @@
 //! Android: files written into the phone's shared storage — Documents,
 //! Download, Movies and the rest — through the media store, the one door
-//! the system leaves open. `std::fs` cannot write there since Android 11:
-//! the project save was refused ("Permission denied") with no word of why,
-//! and the file showed up nowhere. A path outside the app's own folders is
-//! written as the media store's entry of the same place and name: the file
-//! lands where the dialog pointed, in the phone's own file manager, next
-//! to what the other apps made.
+//! the system leaves open. `std::fs` cannot write there since Android 11
+//! while the storage's access is not given: the project save was refused
+//! ("Permission denied") with no word of why, and the file showed up
+//! nowhere. A path outside the app's own folders is written as the media
+//! store's entry of the same place and name: the file lands where the
+//! dialog pointed, in the phone's own file manager, next to what the
+//! other apps made. A folder the store refuses its entry in — one another
+//! app made, which it keeps to its maker — answers to the file's own open
+//! when the access is granted (see [`open_direct`]), and a refusal keeps
+//! the reason the system's exception names it by (see [`exception_text`]).
 //!
 //! The safe file's own story (written beside, put in place in one step)
 //! has no folder to write a `.part` beside in: the media store's pending
@@ -83,6 +87,52 @@ fn jni_io(e: jni::errors::Error) -> io::Error {
     io::Error::other(format!("the call to the system failed: {e}"))
 }
 
+/// What the system's own exception says, when one is up: its text
+/// (`Throwable.toString`), so a refusal carries the reason and not just
+/// the fact — an entry the store refused because the folder is another
+/// app's reads of the owner, and the user is told. Best effort: its own
+/// failures leave nothing to say. The exception is cleared, for one left
+/// pending refuses every later call on this thread.
+fn exception_text(env: &mut jni::Env<'_>) -> Option<String> {
+    let thrown = env.exception_occurred()?;
+    env.exception_clear();
+    let thrown: &jni::objects::JObject<'_> = &thrown;
+    let text = env
+        .call_method(
+            thrown,
+            jni_str!("toString"),
+            jni_sig!("()Ljava/lang/String;"),
+            &[],
+        )
+        .ok()?
+        .l()
+        .ok()?;
+    let text = env.cast_local::<jni::objects::JString<'_>>(text).ok()?;
+    let text = text.to_string();
+    let text = text.trim();
+    if text.is_empty() || text == "null" {
+        None
+    } else {
+        Some(text.to_string())
+    }
+}
+
+/// The store's refusal, answered by the file's own open: the storage's
+/// access granted (Settings › Apps › BananaV › Permissions), `std::fs`
+/// writes the shared storage as any file — a folder another app made
+/// included, where the store's insert keeps out. Its failure is the
+/// honest one, the refusal and the open's both told.
+fn open_direct(path: &Path, refused: &io::Error) -> io::Result<std::fs::File> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(path)
+        .map_err(|direct| {
+            io::Error::other(format!("{refused} (the file's own open failed: {direct})"))
+        })
+}
+
 fn not_written(why: &str) -> io::Error {
     io::Error::new(io::ErrorKind::PermissionDenied, format!("{why}"))
 }
@@ -103,11 +153,22 @@ pub(crate) fn write_shared(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
     let written = vm.attach_current_thread(|env| {
         let outcome = write_one(env, activity_raw, path, bytes);
-        // An exception a failed call left would refuse every later JNI
-        // call on this thread — the editor runs on it.
-        if outcome.is_err() {
-            env.exception_clear();
-        }
+        let outcome = match outcome {
+            Ok(v) => Ok(v),
+            Err(e) => {
+                // The reason the system's own exception names, folded in
+                // before it is cleared (one left pending refuses every
+                // later call on this thread).
+                let why = exception_text(env);
+                env.exception_clear();
+                Err(match why {
+                    Some(why) => {
+                        io::Error::other(format!("the call to the system failed: {e}: {why}"))
+                    }
+                    None => jni_io(e),
+                })
+            }
+        };
         Ok::<io::Result<()>, jni::errors::Error>(outcome)
     });
     match written {
@@ -165,7 +226,24 @@ fn write_one<'local>(
         return write_out(out, bytes);
     }
     env.exception_clear();
-    let made = insert(env, &resolver, &files, &folder, &name)?;
+    let made = match insert(env, &resolver, &files, &folder, &name) {
+        Ok(made) => made,
+        Err(refused) => {
+            // The folder the store's insert refused — often a folder
+            // another app made, which the store keeps to its maker — is
+            // not lost when the storage's access is granted: the file's
+            // own open writes there like any file. Its failure is the
+            // honest one, the refusal (the system's own reason with it)
+            // and the open's both told.
+            let why = exception_text(env);
+            env.exception_clear();
+            let refused = match why {
+                Some(why) => io::Error::other(format!("{refused}: {why}")),
+                None => refused,
+            };
+            return write_out(open_direct(path, &refused)?, bytes);
+        }
+    };
     let written: io::Result<()> = (|| {
         let out = open_output(env, &resolver, &made)?;
         write_out(out, bytes)?;
@@ -255,11 +333,22 @@ pub(crate) fn open_shared(path: &Path) -> io::Result<Option<std::fs::File>> {
     let vm = unsafe { jni::JavaVM::from_raw(vm_raw.cast()) };
     let opened = vm.attach_current_thread(|env| {
         let outcome = open_one(env, activity_raw, path);
-        // An exception a failed call left would refuse every later JNI
-        // call on this thread — the editor runs on it.
-        if outcome.is_err() {
-            env.exception_clear();
-        }
+        let outcome = match outcome {
+            Ok(v) => Ok(v),
+            Err(e) => {
+                // The reason the system's own exception names, folded in
+                // before it is cleared (one left pending refuses every
+                // later call on this thread).
+                let why = exception_text(env);
+                env.exception_clear();
+                Err(match why {
+                    Some(why) => {
+                        io::Error::other(format!("the call to the system failed: {e}: {why}"))
+                    }
+                    None => jni_io(e),
+                })
+            }
+        };
         Ok::<io::Result<Option<std::fs::File>>, jni::errors::Error>(outcome)
     });
     match opened {
@@ -315,7 +404,24 @@ fn open_one<'local>(
         return Ok(Some(out));
     }
     env.exception_clear();
-    let made = insert(env, &resolver, &files, &folder, &name)?;
+    let made = match insert(env, &resolver, &files, &folder, &name) {
+        Ok(made) => made,
+        Err(refused) => {
+            // The folder the store's insert refused — often a folder
+            // another app made, which the store keeps to its maker — is
+            // not lost when the storage's access is granted: the file's
+            // own open writes there like any file. Its failure is the
+            // honest one, the refusal (the system's own reason with it)
+            // and the open's both told.
+            let why = exception_text(env);
+            env.exception_clear();
+            let refused = match why {
+                Some(why) => io::Error::other(format!("{refused}: {why}")),
+                None => refused,
+            };
+            return open_direct(path, &refused).map(Some);
+        }
+    };
     // The entry shown at once, the file growing in it as the render
     // writes (`is_pending` would hide it until the writing ends).
     let zero = boxed_int(env, 0)?;

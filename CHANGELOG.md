@@ -1,3 +1,17 @@
+## 0.4.28 — 2026-12-16
+
+### Fixed
+
+- **A render into a folder of the user's own the phone kept out** — a
+  folder another app made inside Documents or Download is one the media
+  store keeps to its maker, so the render's entry was refused and the
+  error told nothing but "Java exception was thrown". The refusal now
+  carries the system's own reason, and where the storage's access is
+  granted (Settings › Apps › BananaV › Permissions) the file's own open
+  answers the store instead: the render lands where the dialog pointed,
+  a folder of the user's own included. The saves' refusals tell their
+  reason too.
+
 ## 0.4.27 — 2026-12-15
 
 ### New
