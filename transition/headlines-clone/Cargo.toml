@@ -1,0 +1,18 @@
+[package]
+name = "headlines-clone"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Generates a BananaV run script that rebuilds a news-headlines recap 1:1: band-wipe transitions, background media and editable lower-third titles."
+publish = false
+
+# An empty [workspace] keeps this crate independent of BananaV's own
+# workspace: it is a helper that lives in the repository, not a layer of it,
+# so `cargo xtask ci` at the repository's root never builds or lints it.
+[workspace]
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = true
