@@ -141,6 +141,7 @@ fn the_bundle_loads_in_a_host_and_crops() {
             "org.bananav.PageLoop",
             "org.bananav.PagePeel",
             "org.bananav.PageRoll",
+            "org.bananav.NewsWipe",
             "org.bananav.BrightnessContrast",
             "org.bananav.Levels",
             "org.bananav.BlackAndWhite",

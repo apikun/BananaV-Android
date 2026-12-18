@@ -6,7 +6,9 @@
 //! Slide, Squeeze, Split, Swap, Zoom, Spiral, Flash, Dissolve, Cross
 //! Effect and Portals, the Loop and Peels (Page Loop, Page Peel, Page
 //! Roll) and the 3D ones (3D Blinds, 3D Cascade, 3D Fly In/Out, 3D
-//! Shuffle) —, each with factory presets. VEGAS's own panels, presets and
+//! Shuffle) —, each with factory presets, and one of BananaV's own: the
+//! News Wipe ([`news`]), a broadcast headline's red panel and white
+//! tail, the BBC News headlines' wipe. VEGAS's own panels, presets and
 //! math draw the ones worked out pixel by pixel in [`pixel`], the ones
 //! that move the pictures (Barn Door, Push, Slide, Swap, Squeeze, Split,
 //! Zoom, Spiral) in [`moves`], Venetian Blinds in [`blinds`], Portals in
@@ -27,6 +29,7 @@ mod blinds;
 mod cards;
 pub(crate) mod gl;
 mod moves;
+mod news;
 mod pages;
 mod pixel;
 mod portals;
@@ -60,10 +63,11 @@ pub(crate) enum Kind {
     PageLoop,
     PagePeel,
     PageRoll,
+    NewsWipe,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 24] = [
+    pub(crate) const ALL: [Kind; 25] = [
         Kind::LinearWipe,
         Kind::ClockWipe,
         Kind::Iris,
@@ -88,6 +92,7 @@ impl Kind {
         Kind::PageLoop,
         Kind::PagePeel,
         Kind::PageRoll,
+        Kind::NewsWipe,
     ];
 
     pub(crate) fn id(self) -> &'static CStr {
@@ -116,6 +121,7 @@ impl Kind {
             Kind::PageLoop => c"org.bananav.PageLoop",
             Kind::PagePeel => c"org.bananav.PagePeel",
             Kind::PageRoll => c"org.bananav.PageRoll",
+            Kind::NewsWipe => c"org.bananav.NewsWipe",
         }
     }
 
@@ -145,6 +151,7 @@ impl Kind {
             Kind::PageLoop => c"Page Loop",
             Kind::PagePeel => c"Page Peel",
             Kind::PageRoll => c"Page Roll",
+            Kind::NewsWipe => c"News Wipe",
         }
     }
 
@@ -168,6 +175,7 @@ impl Kind {
             | Kind::FlyInOut3D
             | Kind::Shuffle3D => c"BananaV/3D Effects",
             Kind::PageLoop | Kind::PagePeel | Kind::PageRoll => c"BananaV/Loop and Peels",
+            Kind::NewsWipe => c"BananaV/Wipes",
             Kind::Flash | Kind::Dissolve | Kind::CrossEffect => c"BananaV/Fades",
         }
     }
@@ -206,6 +214,9 @@ impl Kind {
             Kind::PageLoop => c"The next picture comes in over the first one as a book page, looping.",
             Kind::PagePeel => c"The first picture peels back as a page, revealing the next one.",
             Kind::PageRoll => c"The first picture rolls up as a page, revealing the next one.",
+            Kind::NewsWipe => {
+                c"A news headline's change of story: a red panel with a white tail sweeps across, erasing the first picture and revealing the second — the BBC News headlines' wipe, every measure of it a setting."
+            }
         }
     }
 
@@ -235,6 +246,7 @@ impl Kind {
             Kind::PageLoop => pages::PAGE_LOOP,
             Kind::PagePeel => pages::PAGE_PEEL,
             Kind::PageRoll => pages::PAGE_ROLL,
+            Kind::NewsWipe => news::NEWS_WIPE,
         }
     }
 
@@ -287,6 +299,7 @@ entry! {
     page_loop => Kind::PageLoop;
     page_peel => Kind::PagePeel;
     page_roll => Kind::PageRoll;
+    news_wipe => Kind::NewsWipe;
 }
 
 fn main(
@@ -407,6 +420,9 @@ pub(crate) fn plan(
 }
 
 fn render(kind: Kind, fx: Fx, args: Props) -> OfxStatus {
+    if news::draws(kind) {
+        return news::render(fx, args);
+    }
     if pixel::draws(kind) {
         return pixel::render(kind, fx, args);
     }
@@ -451,6 +467,7 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
         Kind::VenetianBlinds => blinds::presets(),
         Kind::Portals => portals::presets(),
         Kind::PageLoop | Kind::PagePeel | Kind::PageRoll => pages::presets(kind),
+        Kind::NewsWipe => news::presets(),
         Kind::Blinds3D | Kind::Cascade3D | Kind::FlyInOut3D | Kind::Shuffle3D => {
             cards::presets(kind)
         }

@@ -1540,6 +1540,7 @@ impl PluginFx {
             ("org.bananav.PageLoop", [2, 0]),
             ("org.bananav.PagePeel", [2, 0]),
             ("org.bananav.PageRoll", [2, 0]),
+            ("org.bananav.NewsWipe", [2, 0]),
             ("org.bananav.Blinds3D", [2, 0]),
             ("org.bananav.Cascade3D", [2, 0]),
             ("org.bananav.FlyInOut3D", [2, 0]),

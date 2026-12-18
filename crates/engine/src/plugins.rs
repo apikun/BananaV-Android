@@ -3513,6 +3513,7 @@ pub(crate) mod tests {
             "org.bananav.PageLoop",
             "org.bananav.PagePeel",
             "org.bananav.PageRoll",
+            "org.bananav.NewsWipe",
             "org.bananav.GradientWipe",
             "org.bananav.GLTransition",
         ] {

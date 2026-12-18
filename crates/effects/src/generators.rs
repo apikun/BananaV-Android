@@ -1489,6 +1489,9 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
                 solid("Cyan", [0.0, 1.0, 1.0]),
                 solid("Magenta", [1.0, 0.0, 1.0]),
                 solid("Orange", [1.0, HALF, 0.0]),
+                // The channel's red: the stick beside a news lower
+                // third (the BBC News wipe's red with it).
+                solid("News caption bar red", [0.63, 0.0, 0.02]),
             ]
         }
         Kind::TestPattern => vec![

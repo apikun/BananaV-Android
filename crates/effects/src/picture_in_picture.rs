@@ -1243,6 +1243,43 @@ pub(crate) fn presets() -> Vec<Preset> {
             0.433,
             0.75,
         ),
+        // The news captions' helpers. The bar: a Solid Color clip set by
+        // Fixed Parallelogram to the thin red stick beside a channel's
+        // lower third (the BBC News headlines'). The wall: the sixteen
+        // cells of a 4 by 4 grid of clips behind a headline, the montage
+        // a story's background runs on, a clip of its own in each cell.
+        Preset {
+            name: "News caption bar, red",
+            values: vec![
+                ("location", num(&[0.129, 0.186])),
+                ("angle", num(&[0.0])),
+                ("scaleX", num(&[0.006])),
+                ("scaleY", num(&[0.206])),
+                ("mode", num(&[1.0])),
+                ("shear", num(&[0.0])),
+                ("opacity", num(&[1.0])),
+                ("topLeft", num(&[0.126, 0.289])),
+                ("topRight", num(&[0.132, 0.289])),
+                ("bottomLeft", num(&[0.126, 0.083])),
+                ("bottomRight", num(&[0.132, 0.083])),
+            ],
+        },
+        preset("News wall cell 1", [0.125, 0.875], 0.0, 0.25, 1.0),
+        preset("News wall cell 2", [0.375, 0.875], 0.0, 0.25, 1.0),
+        preset("News wall cell 3", [0.625, 0.875], 0.0, 0.25, 1.0),
+        preset("News wall cell 4", [0.875, 0.875], 0.0, 0.25, 1.0),
+        preset("News wall cell 5", [0.125, 0.625], 0.0, 0.25, 1.0),
+        preset("News wall cell 6", [0.375, 0.625], 0.0, 0.25, 1.0),
+        preset("News wall cell 7", [0.625, 0.625], 0.0, 0.25, 1.0),
+        preset("News wall cell 8", [0.875, 0.625], 0.0, 0.25, 1.0),
+        preset("News wall cell 9", [0.125, 0.375], 0.0, 0.25, 1.0),
+        preset("News wall cell 10", [0.375, 0.375], 0.0, 0.25, 1.0),
+        preset("News wall cell 11", [0.625, 0.375], 0.0, 0.25, 1.0),
+        preset("News wall cell 12", [0.875, 0.375], 0.0, 0.25, 1.0),
+        preset("News wall cell 13", [0.125, 0.125], 0.0, 0.25, 1.0),
+        preset("News wall cell 14", [0.375, 0.125], 0.0, 0.25, 1.0),
+        preset("News wall cell 15", [0.625, 0.125], 0.0, 0.25, 1.0),
+        preset("News wall cell 16", [0.875, 0.125], 0.0, 0.25, 1.0),
     ]
 }
 
