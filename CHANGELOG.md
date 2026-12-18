@@ -4,6 +4,45 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/apikun/BananaV-Android/releases) has
 the downloads, and each release's notes say how to install it.
 
+## 0.4.32 — 2026-12-18
+
+For Android (arm64-v8a and x86_64): the channel's own changes of
+picture, and the encoder let go of the way the chip asks.
+
+### Added
+
+- **Three transitions of the channel**: the **Channel Flip**, the analog
+  change of channel — a burst of the set's own snow takes the screen, a
+  bright bar rolls up through it, and the next channel snaps in as the
+  noise dies, the picture swapping where nobody can see it happen (the
+  snow's solidity and its specks' size, the bar's brightness and its
+  height are settings; "Weak signal" and "Break-up" among the
+  presets). The **Glitch**, the digital break-up — the picture tears
+  into slices that slip sideways, its colors pull apart, patches of
+  the signal's own noise stand in where blocks gave up, and the next
+  picture arrives broken the same way ("Tracking error" and "Datamosh"
+  among the presets). And the **Sting**, the promo's change — the
+  picture pushes in quickening, a flash of light crosses at the middle
+  in the color chosen, and the next one settles back out of the same
+  push ("Flash cut", "Warm flash" and "Push in" among the presets).
+- **Crosstalk, an effect**: the analog broadcast's faults on any
+  picture — a dim echo of it lagging behind it sideways (the aerial's
+  echo), the channels' convergence drifting (the red and the blue echo
+  at their own lags, apart from the green's), and the lines wobbling
+  out of place as the sync slips, new in every frame or standing still
+  ("Analog ghost", "Double vision" and "Bad aerial" among the
+  presets).
+
+### Fixed
+
+- **Hardware rendering worked once and never again**: the phone's
+  MediaCodec encoder was deleted while still running, the chip's
+  session lingered, and the next render found no encoder of the
+  phone's left to give until the app was killed (a running codec's
+  delete can error besides). Both of the phone's encoders are stopped
+  before they are let go of now, and every render after the first
+  finds the hardware free.
+
 ## 0.4.31 — 2026-12-18
 
 For Android (arm64-v8a and x86_64): the chip's own encoder, and the

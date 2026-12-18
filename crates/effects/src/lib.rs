@@ -121,6 +121,7 @@ mod compositors;
 mod cookie_cutter;
 mod credit_roll;
 mod crop;
+mod crosstalk;
 mod deinterlace;
 mod effect_mask;
 mod fft;
@@ -256,7 +257,7 @@ const fn plugin(
     })
 }
 
-static PLUGINS: [Shared; 131] = [
+static PLUGINS: [Shared; 135] = [
     // 2.0: Location counts the frame 0–1, VEGAS's way.
     plugin(crop::ID, 2, 0, crop::main),
     plugin(color_curves::ID, 1, 0, color_curves::main),
@@ -384,6 +385,7 @@ static PLUGINS: [Shared; 131] = [
     plugin(c"org.bananav.FilmGrain", 2, 0, filters::film_grain),
     plugin(c"org.bananav.Newsprint", 2, 0, filters::newsprint),
     plugin(c"org.bananav.TvSimulator", 2, 0, filters::tv_simulator),
+    plugin(c"org.bananav.Crosstalk", 2, 0, crosstalk::main),
     // 2.0: VEGAS's settings (Source in 3D, its light types' order).
     plugin(c"org.bananav.BumpMap", 2, 0, filters::bump_map),
     plugin(c"org.bananav.Denoise", 2, 0, filters::denoise),
@@ -443,6 +445,9 @@ static PLUGINS: [Shared; 131] = [
     plugin(c"org.bananav.PagePeel", 2, 0, transitions::page_peel),
     plugin(c"org.bananav.PageRoll", 2, 0, transitions::page_roll),
     plugin(c"org.bananav.NewsWipe", 2, 0, transitions::news_wipe),
+    plugin(c"org.bananav.ChannelFlip", 2, 0, transitions::channel_flip),
+    plugin(c"org.bananav.Glitch", 2, 0, transitions::glitch),
+    plugin(c"org.bananav.Sting", 2, 0, transitions::sting),
     plugin(brightness_contrast::ID, 1, 1, brightness_contrast::main),
     plugin(levels::ID, 1, 1, levels::main),
     plugin(black_and_white::ID, 1, 1, black_and_white::main),
@@ -600,6 +605,8 @@ pub fn presets(id: &str) -> Vec<Preset> {
         unsharp_mask::presets()
     } else if Some(id) == add_noise::ID.to_str().ok() {
         add_noise::presets()
+    } else if Some(id) == crosstalk::ID.to_str().ok() {
+        crosstalk::presets()
     } else if Some(id) == ntsc::ID.to_str().ok() {
         ntsc::presets()
     } else if Some(id) == quantize::ID.to_str().ok() {

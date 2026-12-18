@@ -431,7 +431,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "bananav"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "android-activity",
  "bv-ui-egui",
@@ -439,7 +439,7 @@ dependencies = [
 
 [[package]]
 name = "bananav-bridge32"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-vst2",
  "bv-vst3",
@@ -447,14 +447,14 @@ dependencies = [
 
 [[package]]
 name = "bananav-cli"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-platform",
 ]
 
 [[package]]
 name = "bananav-ofx"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-banana",
  "bv-effects",
@@ -562,21 +562,21 @@ checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
 
 [[package]]
 name = "bv-ac3"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bitstream",
 ]
 
 [[package]]
 name = "bv-apple"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "bv-banana"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-core",
  "bv-effects",
@@ -589,11 +589,11 @@ dependencies = [
 
 [[package]]
 name = "bv-bitstream"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-bridge"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-chimera"
@@ -607,14 +607,14 @@ dependencies = [
 
 [[package]]
 name = "bv-color"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-core",
 ]
 
 [[package]]
 name = "bv-core"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "serde",
  "serde_json",
@@ -622,22 +622,22 @@ dependencies = [
 
 [[package]]
 name = "bv-cuda"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "libloading",
 ]
 
 [[package]]
 name = "bv-deflate"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-dvd"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-effects"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-core",
  "bv-lut",
@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "bv-engine"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-banana",
  "bv-color",
@@ -685,14 +685,14 @@ dependencies = [
 
 [[package]]
 name = "bv-flac"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bitstream",
 ]
 
 [[package]]
 name = "bv-gpu"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-banana",
  "bv-color",
@@ -714,18 +714,18 @@ dependencies = [
 
 [[package]]
 name = "bv-image"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-deflate",
 ]
 
 [[package]]
 name = "bv-lut"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-media"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-ac3",
  "bv-color",
@@ -746,7 +746,7 @@ dependencies = [
 
 [[package]]
 name = "bv-mf"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bitstream",
  "bv-core",
@@ -764,7 +764,7 @@ dependencies = [
 
 [[package]]
 name = "bv-mixer"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-chimera",
  "bv-core",
@@ -779,25 +779,25 @@ dependencies = [
 
 [[package]]
 name = "bv-mp4"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bitstream",
 ]
 
 [[package]]
 name = "bv-mpeg2"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-ocio"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-lut",
 ]
 
 [[package]]
 name = "bv-ofx"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-apple",
  "bv-core",
@@ -814,18 +814,18 @@ dependencies = [
 
 [[package]]
 name = "bv-ofx-example"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-ofx-sys",
 ]
 
 [[package]]
 name = "bv-ofx-sys"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-ofx-testplug"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-cuda",
  "bv-ofx-sys",
@@ -833,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "bv-platform"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "alsa",
  "block2 0.6.2",
@@ -850,14 +850,14 @@ dependencies = [
 
 [[package]]
 name = "bv-png"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-deflate",
 ]
 
 [[package]]
 name = "bv-prores"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bitstream",
  "bv-mp4",
@@ -865,11 +865,11 @@ dependencies = [
 
 [[package]]
 name = "bv-quicktime"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-render"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-color",
  "bv-core",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "bv-timeline"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-color",
  "bv-core",
@@ -893,11 +893,11 @@ dependencies = [
 
 [[package]]
 name = "bv-track"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-ui-egui"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-bridge",
  "bv-core",
@@ -928,7 +928,7 @@ dependencies = [
 
 [[package]]
 name = "bv-vst2"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-apple",
  "bv-bridge",
@@ -942,18 +942,18 @@ dependencies = [
 
 [[package]]
 name = "bv-vst2-sys"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-vst2-testplug"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-vst2-sys",
 ]
 
 [[package]]
 name = "bv-vst3"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-apple",
  "bv-bridge",
@@ -967,29 +967,29 @@ dependencies = [
 
 [[package]]
 name = "bv-vst3-sys"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-vst3-testplug"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-vst3-sys",
 ]
 
 [[package]]
 name = "bv-wav"
-version = "0.4.31"
+version = "0.4.32"
 
 [[package]]
 name = "bv-wic"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "bv-zip"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "bv-deflate",
 ]
@@ -4795,7 +4795,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.4.31"
+version = "0.4.32"
 dependencies = [
  "naga",
  "serde_json",

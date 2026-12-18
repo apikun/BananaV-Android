@@ -300,6 +300,16 @@ impl std::fmt::Debug for VideoEncoder {
     }
 }
 
+impl Drop for VideoEncoder {
+    fn drop(&mut self) {
+        // The codec is let go of stopped: deleted still running, the
+        // chip's session lingers (the encoder answers nothing the next
+        // render asks, the phone having no encoder left to give), and
+        // its own delete of a running one can error besides.
+        let _ = self.codec.stop();
+    }
+}
+
 impl VideoEncoder {
     pub fn new(s: VideoEncoderSettings) -> Result<VideoEncoder> {
         let Some(kind) = mime(s.codec).filter(|m| m.starts_with("video/")) else {
@@ -602,6 +612,14 @@ impl std::fmt::Debug for AudioEncoder {
             .field("name", &self.name)
             .field("settings", &self.settings)
             .finish()
+    }
+}
+
+impl Drop for AudioEncoder {
+    fn drop(&mut self) {
+        // As the video one: stopped before its delete, the codec's
+        // session freed for the render after it.
+        let _ = self.codec.stop();
     }
 }
 

@@ -27,12 +27,15 @@ use crate::ofx::{Fx, Props, for_rows, is, suites};
 
 mod blinds;
 mod cards;
+mod channel_flip;
 pub(crate) mod gl;
+mod glitch;
 mod moves;
 mod news;
 mod pages;
 mod pixel;
 mod portals;
+mod sting;
 
 pub(crate) use pixel::{Frame, framed};
 
@@ -64,10 +67,13 @@ pub(crate) enum Kind {
     PagePeel,
     PageRoll,
     NewsWipe,
+    ChannelFlip,
+    Glitch,
+    Sting,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 25] = [
+    pub(crate) const ALL: [Kind; 28] = [
         Kind::LinearWipe,
         Kind::ClockWipe,
         Kind::Iris,
@@ -93,6 +99,9 @@ impl Kind {
         Kind::PagePeel,
         Kind::PageRoll,
         Kind::NewsWipe,
+        Kind::ChannelFlip,
+        Kind::Glitch,
+        Kind::Sting,
     ];
 
     pub(crate) fn id(self) -> &'static CStr {
@@ -122,6 +131,9 @@ impl Kind {
             Kind::PagePeel => c"org.bananav.PagePeel",
             Kind::PageRoll => c"org.bananav.PageRoll",
             Kind::NewsWipe => c"org.bananav.NewsWipe",
+            Kind::ChannelFlip => c"org.bananav.ChannelFlip",
+            Kind::Glitch => c"org.bananav.Glitch",
+            Kind::Sting => c"org.bananav.Sting",
         }
     }
 
@@ -152,6 +164,9 @@ impl Kind {
             Kind::PagePeel => c"Page Peel",
             Kind::PageRoll => c"Page Roll",
             Kind::NewsWipe => c"News Wipe",
+            Kind::ChannelFlip => c"Channel Flip",
+            Kind::Glitch => c"Glitch",
+            Kind::Sting => c"Sting",
         }
     }
 
@@ -176,6 +191,8 @@ impl Kind {
             | Kind::Shuffle3D => c"BananaV/3D Effects",
             Kind::PageLoop | Kind::PagePeel | Kind::PageRoll => c"BananaV/Loop and Peels",
             Kind::NewsWipe => c"BananaV/Wipes",
+            Kind::ChannelFlip | Kind::Glitch => c"BananaV/Wipes",
+            Kind::Sting => c"BananaV/Fades",
             Kind::Flash | Kind::Dissolve | Kind::CrossEffect => c"BananaV/Fades",
         }
     }
@@ -217,6 +234,15 @@ impl Kind {
             Kind::NewsWipe => {
                 c"A news headline's change of story: a red panel with a white tail sweeps across, erasing the first picture and revealing the second — the BBC News headlines' wipe, every measure of it a setting."
             }
+            Kind::ChannelFlip => {
+                c"A change of channel: the set's snow takes the screen, a bright bar rolls up through it, and the next channel snaps in — every measure of the burst a setting."
+            }
+            Kind::Glitch => {
+                c"The signal breaks up: the picture tears into slices that slip sideways, its colors pull apart, patches of noise stand where blocks gave up — and the next picture arrives the same way."
+            }
+            Kind::Sting => {
+                c"A promo's sting: the picture pushes in quickening, a flash of light crosses at the middle, and the next one settles out of the same push."
+            }
         }
     }
 
@@ -247,6 +273,9 @@ impl Kind {
             Kind::PagePeel => pages::PAGE_PEEL,
             Kind::PageRoll => pages::PAGE_ROLL,
             Kind::NewsWipe => news::NEWS_WIPE,
+            Kind::ChannelFlip => channel_flip::CHANNEL_FLIP,
+            Kind::Glitch => glitch::GLITCH,
+            Kind::Sting => sting::STING,
         }
     }
 
@@ -300,6 +329,9 @@ entry! {
     page_peel => Kind::PagePeel;
     page_roll => Kind::PageRoll;
     news_wipe => Kind::NewsWipe;
+    channel_flip => Kind::ChannelFlip;
+    glitch => Kind::Glitch;
+    sting => Kind::Sting;
 }
 
 fn main(
@@ -423,6 +455,15 @@ fn render(kind: Kind, fx: Fx, args: Props) -> OfxStatus {
     if news::draws(kind) {
         return news::render(fx, args);
     }
+    if channel_flip::draws(kind) {
+        return channel_flip::render(fx, args);
+    }
+    if glitch::draws(kind) {
+        return glitch::render(fx, args);
+    }
+    if sting::draws(kind) {
+        return sting::render(fx, args);
+    }
     if pixel::draws(kind) {
         return pixel::render(kind, fx, args);
     }
@@ -468,6 +509,9 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
         Kind::Portals => portals::presets(),
         Kind::PageLoop | Kind::PagePeel | Kind::PageRoll => pages::presets(kind),
         Kind::NewsWipe => news::presets(),
+        Kind::ChannelFlip => channel_flip::presets(),
+        Kind::Glitch => glitch::presets(),
+        Kind::Sting => sting::presets(),
         Kind::Blinds3D | Kind::Cascade3D | Kind::FlyInOut3D | Kind::Shuffle3D => {
             cards::presets(kind)
         }
