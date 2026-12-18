@@ -83,7 +83,7 @@ impl Settings {
         let echo = |k: usize| src.inside(x - lag_of(k), y)[k];
         let mut out = c;
         for k in 0..3 {
-            let g = echo(k) as f32;
+            let g = echo(k);
             out[k] = c[k] + (g - c[k]) * self.ghost as f32;
         }
         out

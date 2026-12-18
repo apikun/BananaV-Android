@@ -89,21 +89,13 @@ impl Flip {
         (n + 0.5).clamp(0.0, 1.0)
     }
 
-    /// The pixel of the flip: the picture `a` (going out) or `b` (coming
-    /// in), the snow over it by the burst's hold at `p`, the bar rolled
-    /// up over the snow. `w`, `h` are the frame's.
-    fn pixel(
-        &self,
-        a: [f32; 4],
-        b: [f32; 4],
-        seed: u32,
-        x: u32,
-        y: u32,
-        h: u32,
-        p: f32,
-    ) -> [f32; 4] {
+    /// The pixel of the flip: the picture `pic` (the one going out
+    /// before the halfway, the one coming in after, as the render picks
+    /// it), the snow over it by the burst's hold at `p`, the bar rolled
+    /// up over the snow. `h` is the frame's height.
+    fn pixel(&self, pic: [f32; 4], seed: u32, x: u32, y: u32, h: u32, p: f32) -> [f32; 4] {
         let hold = self.noise_at(p);
-        let mut out = if p < 0.5 { a } else { b };
+        let mut out = pic;
         if hold > 0.0 {
             let v = self.snow(seed, x, y);
             let snow = [v, v, v, 1.0];
@@ -189,10 +181,11 @@ pub(super) fn render(fx: Fx, args: Props) -> OfxStatus {
                 [0.0; 4]
             } else {
                 let i = fy as usize * f.w + fx_ as usize;
-                let (a_px, b_px) = (a[i], b[i]);
+                // The picture swaps at the halfway, under the snow:
+                // the one going out before it, the one coming in after.
+                let pic = if progress < 0.5 { a[i] } else { b[i] };
                 flip.pixel(
-                    a_px,
-                    b_px,
+                    pic,
                     seed,
                     fx_ as u32,
                     fy as u32,
@@ -248,8 +241,11 @@ mod tests {
         // At the very start and the very end the noise is gone and the
         // pictures stand as they were, whatever the pixel.
         for (x, y) in [(0u32, 0u32), (100, 50), (7, 199)] {
-            assert_eq!(f.pixel(a, b, 9, x, y, 200, 0.0), a, "{x} {y}");
-            assert_eq!(f.pixel(a, b, 9, x, y, 200, 1.0), b, "{x} {y}");
+            // The render hands over the old picture before the halfway
+            // and the new one after; at either end the flip touches
+            // nothing.
+            assert_eq!(f.pixel(a, 9, x, y, 200, 0.0), a, "{x} {y}");
+            assert_eq!(f.pixel(b, 9, x, y, 200, 1.0), b, "{x} {y}");
         }
         assert_eq!(f.noise_at(0.0), 0.0);
         assert_eq!(f.noise_at(1.0), 0.0);
@@ -285,26 +281,24 @@ mod tests {
     fn the_bar_brightens_what_it_rolls_over() {
         let f = the_flip();
         let a = [0.1, 0.1, 0.1, 1.0];
-        let b = [0.1, 0.1, 0.1, 1.0];
         // Halfway, the bar runs near the frame's top (the run of 0.95 of
         // the way): the pixel under it comes out brighter than the one
         // at the bottom, both under the same snow.
-        let under = f.pixel(a, b, 7, 30, 330, 360, 0.5);
-        let clear = f.pixel(a, b, 7, 30, 20, 360, 0.5);
+        let under = f.pixel(a, 7, 30, 330, 360, 0.5);
+        let clear = f.pixel(a, 7, 30, 20, 360, 0.5);
         let brightness = |c: [f32; 4]| c[0] + c[1] + c[2];
         assert!(brightness(under) > brightness(clear), "{under:?} {clear:?}");
     }
 
     #[test]
     fn the_picture_swaps_under_the_noise() {
-        let f = the_flip();
         let a = [1.0, 0.0, 0.0, 1.0];
         let b = [0.0, 0.0, 1.0, 1.0];
-        // With no noise at all the picture changes at the halfway.
+        // With no noise at all the picture stands as the render handed
+        // it: the old one before the halfway, the new one after.
         let quiet = the_flip_with(0.0, 0.0);
-        assert_eq!(quiet.pixel(a, b, 5, 10, 10, 200, 0.49), a);
-        assert_eq!(quiet.pixel(a, b, 5, 10, 10, 200, 0.51), b);
-        let _ = f;
+        assert_eq!(quiet.pixel(a, 5, 10, 10, 200, 0.49), a);
+        assert_eq!(quiet.pixel(b, 5, 10, 10, 200, 0.51), b);
     }
 
     fn the_flip_with(amount: f64, bar: f64) -> Flip {
