@@ -85,6 +85,151 @@ fn encoder_name(kind: &str) -> &'static str {
     }
 }
 
+/// How many kinds of codec the phone's media services list: the regular
+/// ones (the encoder and decoder kinds the system keeps), as Java's
+/// MediaCodecList counts them.
+const REGULAR_CODECS: i32 = 0;
+
+/// The phone's media services' answer, through the JVM: every encoder
+/// of `kind` it lists as (name, hardware), the chip's own first. No JVM
+/// to ask (a test, a plain process) or a phone that will not say: an
+/// empty list.
+///
+/// The framework's own pick (`from_encoder_type`) takes the first
+/// encoder of the list it keeps, which on some phones is the software
+/// one — this is how the chip's own is found and made by its name
+/// instead.
+fn java_encoders(kind: &str) -> Vec<(String, bool)> {
+    use jni::{jni_sig, jni_str, JavaVM};
+
+    // A call that fails leaves the system's exception behind, and one
+    // left pending refuses every later call on this thread: cleared
+    // each time.
+    fn clean<T>(env: &mut jni::Env<'_>, tried: jni::errors::Result<T>) -> Option<T> {
+        tried
+            .map_err(|_| {
+                env.exception_clear();
+            })
+            .ok()
+    }
+
+    let vm = unsafe { JavaVM::from_raw(ndk_context::android_context().vm().cast()) };
+    vm.attach_current_thread(|env| -> Result<Vec<(String, bool)>, jni::errors::Error> {
+        let tried = env.new_object(
+            jni_str!("java/media/MediaCodecList"),
+            jni_sig!("(I)V"),
+            &[jni::objects::JValue::Int(REGULAR_CODECS)],
+        );
+        let Some(list) = clean(env, tried) else {
+            return Ok(Vec::new());
+        };
+        let tried = env
+            .call_method(
+                &list,
+                jni_str!("getCodecInfos"),
+                jni_sig!("()[Ljava/media/MediaCodecInfo;"),
+                &[],
+            )
+            .and_then(|v| v.l());
+        let Some(infos_j) = clean(env, tried) else {
+            return Ok(Vec::new());
+        };
+        let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(infos_j);
+        let Some(infos) = clean(env, tried) else {
+            return Ok(Vec::new());
+        };
+        let tried = infos.len(env);
+        let Some(count) = clean(env, tried) else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for i in 0..count {
+            let tried = infos.get_element(env, i);
+            let Some(info) = clean(env, tried) else {
+                continue;
+            };
+            // Android 10 names the chip's own; the 8s and 9s say which
+            // are software only.
+            let tried = env.call_method(
+                &info,
+                jni_str!("isHardwareAccelerated"),
+                jni_sig!("()Z"),
+                &[],
+            );
+            let hardware = match clean(env, tried).and_then(|v| v.z().ok()) {
+                Some(hw) => hw,
+                None => {
+                    let tried = env.call_method(
+                        &info,
+                        jni_str!("isSoftwareOnly"),
+                        jni_sig!("()Z"),
+                        &[],
+                    );
+                    clean(env, tried)
+                        .and_then(|v| v.z().ok())
+                        .map(|s| !s)
+                        .unwrap_or(false)
+                }
+            };
+            let tried = env
+                .call_method(
+                    &info,
+                    jni_str!("getSupportedTypes"),
+                    jni_sig!("()[Ljava/lang/String;"),
+                    &[],
+                )
+                .and_then(|v| v.l());
+            let Some(types_j) = clean(env, tried) else {
+                continue;
+            };
+            let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(types_j);
+            let Some(types) = clean(env, tried) else {
+                continue;
+            };
+            let tried = types.len(env);
+            let Some(types_n) = clean(env, tried) else {
+                continue;
+            };
+            let mut supports = false;
+            for t in 0..types_n {
+                let tried = types.get_element(env, t);
+                let Some(type_j) = clean(env, tried) else {
+                    continue;
+                };
+                let tried = env.cast_local::<jni::objects::JString<'_>>(type_j);
+                let Some(type_s) = clean(env, tried) else {
+                    continue;
+                };
+                if type_s.to_string() == kind {
+                    supports = true;
+                    break;
+                }
+            }
+            if !supports {
+                continue;
+            }
+            let tried = env.call_method(
+                &info,
+                jni_str!("getName"),
+                jni_sig!("()Ljava/lang/String;"),
+                &[],
+            );
+            let name = clean(env, tried)
+                .and_then(|v| v.l().ok())
+                .and_then(|n| clean(env, env.cast_local::<jni::objects::JString<'_>>(n)))
+                .map(|n| n.to_string())
+                .unwrap_or_default();
+            if !name.is_empty() {
+                out.push((name, hardware));
+            }
+        }
+        // The chip's own first.
+        out.sort_by_key(|(_, hw)| !*hw);
+        Ok(out)
+    })
+    .unwrap_or_default()
+}
+
 /// Every encoder of the phone, listed on the first call.
 pub fn encoders() -> &'static [EncoderInfo] {
     static LIST: std::sync::OnceLock<Vec<EncoderInfo>> = std::sync::OnceLock::new();
@@ -92,15 +237,19 @@ pub fn encoders() -> &'static [EncoderInfo] {
         let mut out = Vec::new();
         for kind in ["video/avc", "video/hevc", "video/av01"] {
             if has_encoder(kind) {
+                // The chip's own one, asked of the phone's media
+                // services (no JVM to ask: the framework's pick stands,
+                // and software it is to the list).
+                let hardware = java_encoders(kind).iter().any(|(_, hw)| *hw);
                 out.push(EncoderInfo {
                     codec: match kind {
                         "video/avc" => Codec::H264,
                         "video/hevc" => Codec::Hevc,
                         _ => Codec::Av1,
                     },
-                    vendor: Vendor::Software,
+                    vendor: if hardware { Vendor::Phone } else { Vendor::Software },
                     name: encoder_name(kind).to_owned(),
-                    hardware: false,
+                    hardware,
                     index: 0,
                 });
             }
@@ -152,10 +301,30 @@ impl VideoEncoder {
                 "MediaCodec has no {s:?} video encoder"
             )));
         };
-        let Some(codec) = MediaCodec::from_encoder_type(kind) else {
-            return Err(Error::Android(format!("this phone has no {kind} encoder")));
+        // The chip's own encoder, made by its name: the phone's media
+        // services say which of the encoders of `kind` are hardware,
+        // and the framework's own pick (the first of its list) is the
+        // software one on some phones. None to make by name: the
+        // framework's pick stands.
+        let mut made = None;
+        for (name, hardware) in java_encoders(kind) {
+            if !hardware {
+                break;
+            }
+            if let Some(codec) = MediaCodec::from_codec_name(&name) {
+                made = Some((codec, name));
+                break;
+            }
+        }
+        let (codec, name) = match made {
+            Some(made) => made,
+            None => {
+                let codec = MediaCodec::from_encoder_type(kind).ok_or_else(|| {
+                    Error::Android(format!("this phone has no {kind} encoder"))
+                })?;
+                (codec, encoder_name(kind).to_owned())
+            }
         };
-        let name = encoder_name(kind).to_owned();
         let mut f = MediaFormat::new();
         f.set_str("mime", kind);
         f.set_i32("width", s.width as i32);

@@ -341,6 +341,8 @@ pub enum Vendor {
     Qualcomm,
     /// The Mac's own media engine (VideoToolbox).
     Apple,
+    /// The phone's own media engine (MediaCodec).
+    Phone,
     OtherHardware,
 }
 

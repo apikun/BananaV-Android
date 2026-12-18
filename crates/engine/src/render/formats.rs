@@ -85,6 +85,8 @@ pub enum Encoder {
     Qualcomm,
     /// The Mac's own media engine (VideoToolbox).
     Apple,
+    /// The phone's own media engine (MediaCodec).
+    Phone,
 }
 
 impl Encoder {
@@ -97,6 +99,7 @@ impl Encoder {
             Encoder::Intel => "Intel QSV",
             Encoder::Qualcomm => "Qualcomm",
             Encoder::Apple => "VideoToolbox",
+            Encoder::Phone => "MediaCodec",
         }
     }
 
@@ -108,6 +111,7 @@ impl Encoder {
             Encoder::Intel => bv_mf::Vendor::Intel,
             Encoder::Qualcomm => bv_mf::Vendor::Qualcomm,
             Encoder::Apple => bv_mf::Vendor::Apple,
+            Encoder::Phone => bv_mf::Vendor::Phone,
         }
     }
 
@@ -119,6 +123,7 @@ impl Encoder {
             bv_mf::Vendor::Intel => Some(Encoder::Intel),
             bv_mf::Vendor::Qualcomm => Some(Encoder::Qualcomm),
             bv_mf::Vendor::Apple => Some(Encoder::Apple),
+            bv_mf::Vendor::Phone => Some(Encoder::Phone),
             bv_mf::Vendor::OtherHardware => None,
         }
     }
@@ -425,6 +430,8 @@ impl FileFormat {
                 Encoder::Software => !cfg!(windows),
                 // Not known of Qualcomm's: 8 bits.
                 Encoder::Qualcomm => false,
+                // Not known of the phones' either: 8 bits.
+                Encoder::Phone => false,
                 _ => true,
             },
             FileFormat::ProRes | FileFormat::Dpx => true,

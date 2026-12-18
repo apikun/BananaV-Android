@@ -89,6 +89,7 @@ fn encoder_label(e: Encoder) -> &'static str {
         Encoder::Intel => "Intel Quick Sync Video",
         Encoder::Qualcomm => "Qualcomm Adreno",
         Encoder::Apple => "Apple VideoToolbox",
+        Encoder::Phone => tr("The phone's own media engine"),
     }
 }
 

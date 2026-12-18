@@ -73,10 +73,10 @@ pub(super) const NEWS_WIPE: &[Spec] = &[
     Spec::Number(
         c"whiteHeight",
         c"White height",
-        0.6,
+        0.5,
         0.0,
         1.0,
-        c"The white tail's height, as a share of the frame.",
+        c"The white tail's height, as a share of the frame (the broadcast's tail rides between three and six tenths as the wipe goes; half is the middle of that).",
     ),
     Spec::Number(
         c"softness",
@@ -156,46 +156,49 @@ impl News {
     /// frame `l` along that axis, at progress `p`.
     fn pixel(&self, a: [f32; 4], b: [f32; 4], s: f32, l: f32, p: f32) -> [f32; 4] {
         let (d, d_white, d_red) = self.places(l, p);
-        let soft = (self.softness as f32 * l)
-            .min((d_white - d).max(0.0) * 0.5)
-            .min((d_red - d_white).max(0.0) * 0.5);
-        let (red, white) = (
+        let white = [
+            self.white[0] as f32,
+            self.white[1] as f32,
+            self.white[2] as f32,
+            1.0,
+        ];
+        // The red panel over the picture going out; a shade
+        // see-through, so the picture keeps a ghost under it.
+        let panel = mix(
+            a,
             [
                 self.red[0] as f32,
                 self.red[1] as f32,
                 self.red[2] as f32,
                 1.0,
             ],
-            [
-                self.white[0] as f32,
-                self.white[1] as f32,
-                self.white[2] as f32,
-                1.0,
-            ],
+            self.opacity as f32,
         );
-        if s < d {
-            // The next picture, softened into by the tail's near edge.
-            return if soft > 0.0 && s > d - soft {
-                mix(b, white, (s - (d - soft)) / soft)
+        // Each boundary blends its two sides over `soft`, never wider
+        // than half the narrower panel's height. The boundaries are
+        // asked highest first, so a degenerate places() still answers
+        // with the zone that truly holds `s`.
+        let soft = (self.softness as f32 * l)
+            .min((d_white - d).max(0.0) * 0.5)
+            .min((d_red - d_white).max(0.0) * 0.5);
+        let (mut color, mut above) = (a, a);
+        for (at, below) in [(d_red, panel), (d_white, white), (d, b)] {
+            if s >= at {
+                // Just past a boundary that has crossed the entry edge,
+                // its lower side softens into what stands above it.
+                if soft > 0.0 && at > 0.0 && s < at + soft {
+                    color = mix(below, above, (s - at) / soft);
+                }
+                break;
+            }
+            color = if soft > 0.0 && s > at - soft {
+                mix(below, above, (s - (at - soft)) / soft)
             } else {
-                b
+                below
             };
+            above = below;
         }
-        if s < d_white {
-            // The white tail, whole and plain as the channel paints it.
-            return white;
-        }
-        if s < d_red {
-            // The red panel over the picture going out; its top edge
-            // softened into that picture.
-            let panel = mix(a, red, self.opacity as f32);
-            return if soft > 0.0 && s > d_red - soft {
-                mix(a, panel, (s - (d_red - soft)) / soft)
-            } else {
-                panel
-            };
-        }
-        a
+        color
     }
 }
 
@@ -252,10 +255,10 @@ pub(super) fn render(fx: Fx, args: Props) -> OfxStatus {
     // vertical wipes, the right for the horizontal ones); `sign` says
     // whether they enter along it or against it.
     let (vertical, sign) = match news.direction {
-        1 => (true, -1.0),  // top to bottom: against the rows
-        2 => (false, -1.0), // left to right: against the columns
-        3 => (false, 1.0),  // right to left: with the columns
-        _ => (true, 1.0),   // bottom to top: with the rows
+        1 => (true, 1.0),   // top to bottom: the entry edge is where `along` starts
+        2 => (false, -1.0), // left to right: entered against `along`
+        3 => (false, 1.0),  // right to left: the entry edge is where `along` starts
+        _ => (true, -1.0),  // bottom to top: entered against `along`
     };
     let l = if vertical { h } else { w };
     let out_straight = out.channels == 4 && out.unpremultiplied;
@@ -329,10 +332,18 @@ mod tests {
         let a = [0.1, 0.2, 0.3, 1.0];
         let b = [0.9, 0.8, 0.7, 1.0];
         // The outgoing picture whole at the start, the incoming one at
-        // the end, whatever the row.
+        // the end, whatever the row — an edge's soft skirt excepted
+        // where it just reaches: at the first progress the front sits a
+        // fraction of a pixel inside the entry edge, and its skirt
+        // shades the border pixels a hint.
+        let close = |x: [f32; 4], y: [f32; 4]| {
+            x.iter()
+                .zip(y)
+                .all(|(u, v)| (u - v).abs() < 1e-3)
+        };
         for s in [0.0, 90.0, 179.0] {
-            assert_eq!(n.pixel(a, b, s, 180.0, 0.0), a, "s {s} at p 0");
-            assert_eq!(n.pixel(a, b, s, 180.0, 1.0), b, "s {s} at p 1");
+            assert!(close(n.pixel(a, b, s, 180.0, 0.0), a), "s {s} at p 0");
+            assert!(close(n.pixel(a, b, s, 180.0, 1.0), b), "s {s} at p 1");
         }
     }
 
@@ -353,12 +364,13 @@ mod tests {
     fn the_tail_is_plain_white_all_through() {
         let n = the_news();
         let a = [0.0, 0.0, 0.0, 1.0];
-        let b = [0.0, 0.0, 0.0, 1.0];
+        let b = [0.0, 0.0, 1.0, 1.0];
         let l = 360.0;
         let (d, d_white, _) = n.places(l, 0.5);
-        let near_red = n.pixel(a, b, d_white - 2.0, l, 0.5);
-        let far = n.pixel(a, b, d + 2.0, l, 0.5);
-        assert_eq!(near_red, far, "{near_red:?} {far:?}");
+        let mid = n.pixel(a, b, (d + d_white) / 2.0, l, 0.5);
+        let near_tail = n.pixel(a, b, d + 0.01 * l, l, 0.5);
+        assert_eq!(mid, near_tail, "{mid:?} {near_tail:?}");
+        assert!(mid[0] > 0.8, "{mid:?}");
     }
 
     #[test]
@@ -387,5 +399,21 @@ mod tests {
         let bottom = n.pixel(a, b, 359.0, 360.0, 0.2);
         assert!(top[2] > 0.8 && top[0] > 0.8, "{top:?}");
         assert!(bottom[0] > 0.7 && bottom[2] < 0.1, "{bottom:?}");
+    }
+
+    #[test]
+    fn bottom_up_reveals_the_next_picture_at_the_bottom() {
+        let n = the_news();
+        let a = [1.0, 0.0, 0.0, 1.0];
+        let b = [0.0, 0.0, 1.0, 1.0];
+        // Two fifths in, bottom to top: the frame's bottom edge shows
+        // the picture coming in, its top still the one going out, and
+        // just under the top the red panel runs.
+        let bottom = n.pixel(a, b, 0.0, 360.0, 0.4);
+        let top = n.pixel(a, b, 359.0, 360.0, 0.4);
+        let mid = n.pixel(a, b, 288.0, 360.0, 0.4);
+        assert_eq!(bottom, b, "{bottom:?}");
+        assert_eq!(top, a, "{top:?}");
+        assert!(mid[0] > 0.5 && mid[2] < 0.1, "{mid:?}");
     }
 }

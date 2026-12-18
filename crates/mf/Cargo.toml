@@ -69,6 +69,11 @@ ffmpeg-sys-next-android = { path = "../../vendor/ffmpeg-sys-next-android", featu
     "swresample",
 ] }
 ndk = { version = "0.9", features = ["media"] }
+# The phone's encoders asked of its media services (the JVM's
+# MediaCodecList): the chip's own is made by its name, where the
+# framework's own pick is the software one on some phones.
+jni = "0.22"
+ndk-context = "0.1"
 
 [lints]
 workspace = true

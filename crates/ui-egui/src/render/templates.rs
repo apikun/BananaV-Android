@@ -285,6 +285,10 @@ impl Template {
                 " {}",
                 tr("Encoded by the Mac's media engine (VideoToolbox).")
             ),
+            Encoder::Phone => format!(
+                " {}",
+                tr("Encoded by the phone's own media engine (MediaCodec).")
+            ),
         };
         let text = match self.format {
             FileFormat::AvcMp4 => {
@@ -417,6 +421,7 @@ fn encoder_id(e: Encoder) -> &'static str {
         Encoder::Intel => "qsv",
         Encoder::Qualcomm => "qcom",
         Encoder::Apple => "vt",
+        Encoder::Phone => "mc",
     }
 }
 
