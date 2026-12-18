@@ -100,7 +100,7 @@ const REGULAR_CODECS: i32 = 0;
 /// one — this is how the chip's own is found and made by its name
 /// instead.
 fn java_encoders(kind: &str) -> Vec<(String, bool)> {
-    use jni::{jni_sig, jni_str, JavaVM};
+    use jni::{JavaVM, jni_sig, jni_str};
 
     // A call that fails leaves the system's exception behind, and one
     // left pending refuses every later call on this thread: cleared
@@ -114,119 +114,121 @@ fn java_encoders(kind: &str) -> Vec<(String, bool)> {
     }
 
     let vm = unsafe { JavaVM::from_raw(ndk_context::android_context().vm().cast()) };
-    vm.attach_current_thread(|env| -> Result<Vec<(String, bool)>, jni::errors::Error> {
-        let tried = env.new_object(
-            jni_str!("java/media/MediaCodecList"),
-            jni_sig!("(I)V"),
-            &[jni::objects::JValue::Int(REGULAR_CODECS)],
-        );
-        let Some(list) = clean(env, tried) else {
-            return Ok(Vec::new());
-        };
-        let tried = env
-            .call_method(
-                &list,
-                jni_str!("getCodecInfos"),
-                jni_sig!("()[Ljava/media/MediaCodecInfo;"),
-                &[],
-            )
-            .and_then(|v| v.l());
-        let Some(infos_j) = clean(env, tried) else {
-            return Ok(Vec::new());
-        };
-        let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(infos_j);
-        let Some(infos) = clean(env, tried) else {
-            return Ok(Vec::new());
-        };
-        let tried = infos.len(env);
-        let Some(count) = clean(env, tried) else {
-            return Ok(Vec::new());
-        };
-        let mut out = Vec::new();
-        for i in 0..count {
-            let tried = infos.get_element(env, i);
-            let Some(info) = clean(env, tried) else {
-                continue;
-            };
-            // Android 10 names the chip's own; the 8s and 9s say which
-            // are software only.
-            let tried = env.call_method(
-                &info,
-                jni_str!("isHardwareAccelerated"),
-                jni_sig!("()Z"),
-                &[],
+    vm.attach_current_thread(
+        |env| -> std::result::Result<Vec<(String, bool)>, jni::errors::Error> {
+            let tried = env.new_object(
+                jni_str!("java/media/MediaCodecList"),
+                jni_sig!("(I)V"),
+                &[jni::objects::JValue::Int(REGULAR_CODECS)],
             );
-            let hardware = match clean(env, tried).and_then(|v| v.z().ok()) {
-                Some(hw) => hw,
-                None => {
-                    let tried = env.call_method(
-                        &info,
-                        jni_str!("isSoftwareOnly"),
-                        jni_sig!("()Z"),
-                        &[],
-                    );
-                    clean(env, tried)
-                        .and_then(|v| v.z().ok())
-                        .map(|s| !s)
-                        .unwrap_or(false)
-                }
+            let Some(list) = clean(env, tried) else {
+                return Ok(Vec::new());
             };
             let tried = env
                 .call_method(
-                    &info,
-                    jni_str!("getSupportedTypes"),
-                    jni_sig!("()[Ljava/lang/String;"),
+                    &list,
+                    jni_str!("getCodecInfos"),
+                    jni_sig!("()[Ljava/media/MediaCodecInfo;"),
                     &[],
                 )
                 .and_then(|v| v.l());
-            let Some(types_j) = clean(env, tried) else {
-                continue;
+            let Some(infos_j) = clean(env, tried) else {
+                return Ok(Vec::new());
             };
-            let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(types_j);
-            let Some(types) = clean(env, tried) else {
-                continue;
+            let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(infos_j);
+            let Some(infos) = clean(env, tried) else {
+                return Ok(Vec::new());
             };
-            let tried = types.len(env);
-            let Some(types_n) = clean(env, tried) else {
-                continue;
+            let tried = infos.len(env);
+            let Some(count) = clean(env, tried) else {
+                return Ok(Vec::new());
             };
-            let mut supports = false;
-            for t in 0..types_n {
-                let tried = types.get_element(env, t);
-                let Some(type_j) = clean(env, tried) else {
+            let mut out = Vec::new();
+            for i in 0..count {
+                let tried = infos.get_element(env, i);
+                let Some(info) = clean(env, tried) else {
                     continue;
                 };
-                let tried = env.cast_local::<jni::objects::JString<'_>>(type_j);
-                let Some(type_s) = clean(env, tried) else {
+                // Android 10 names the chip's own; the 8s and 9s say which
+                // are software only.
+                let tried = env.call_method(
+                    &info,
+                    jni_str!("isHardwareAccelerated"),
+                    jni_sig!("()Z"),
+                    &[],
+                );
+                let hardware = match clean(env, tried).and_then(|v| v.z().ok()) {
+                    Some(hw) => hw,
+                    None => {
+                        let tried = env.call_method(
+                            &info,
+                            jni_str!("isSoftwareOnly"),
+                            jni_sig!("()Z"),
+                            &[],
+                        );
+                        clean(env, tried)
+                            .and_then(|v| v.z().ok())
+                            .map(|s| !s)
+                            .unwrap_or(false)
+                    }
+                };
+                let tried = env
+                    .call_method(
+                        &info,
+                        jni_str!("getSupportedTypes"),
+                        jni_sig!("()[Ljava/lang/String;"),
+                        &[],
+                    )
+                    .and_then(|v| v.l());
+                let Some(types_j) = clean(env, tried) else {
                     continue;
                 };
-                if type_s.to_string() == kind {
-                    supports = true;
-                    break;
+                let tried = env.cast_local::<jni::objects::JObjectArray<'_>>(types_j);
+                let Some(types) = clean(env, tried) else {
+                    continue;
+                };
+                let tried = types.len(env);
+                let Some(types_n) = clean(env, tried) else {
+                    continue;
+                };
+                let mut supports = false;
+                for t in 0..types_n {
+                    let tried = types.get_element(env, t);
+                    let Some(type_j) = clean(env, tried) else {
+                        continue;
+                    };
+                    let tried = env.cast_local::<jni::objects::JString<'_>>(type_j);
+                    let Some(type_s) = clean(env, tried) else {
+                        continue;
+                    };
+                    if type_s.to_string() == kind {
+                        supports = true;
+                        break;
+                    }
+                }
+                if !supports {
+                    continue;
+                }
+                let tried = env.call_method(
+                    &info,
+                    jni_str!("getName"),
+                    jni_sig!("()Ljava/lang/String;"),
+                    &[],
+                );
+                let name = clean(env, tried)
+                    .and_then(|v| v.l().ok())
+                    .and_then(|n| clean(env, env.cast_local::<jni::objects::JString<'_>>(n)))
+                    .map(|n| n.to_string())
+                    .unwrap_or_default();
+                if !name.is_empty() {
+                    out.push((name, hardware));
                 }
             }
-            if !supports {
-                continue;
-            }
-            let tried = env.call_method(
-                &info,
-                jni_str!("getName"),
-                jni_sig!("()Ljava/lang/String;"),
-                &[],
-            );
-            let name = clean(env, tried)
-                .and_then(|v| v.l().ok())
-                .and_then(|n| clean(env, env.cast_local::<jni::objects::JString<'_>>(n)))
-                .map(|n| n.to_string())
-                .unwrap_or_default();
-            if !name.is_empty() {
-                out.push((name, hardware));
-            }
-        }
-        // The chip's own first.
-        out.sort_by_key(|(_, hw)| !*hw);
-        Ok(out)
-    })
+            // The chip's own first.
+            out.sort_by_key(|(_, hw)| !*hw);
+            Ok(out)
+        },
+    )
     .unwrap_or_default()
 }
 
@@ -247,7 +249,11 @@ pub fn encoders() -> &'static [EncoderInfo] {
                         "video/hevc" => Codec::Hevc,
                         _ => Codec::Av1,
                     },
-                    vendor: if hardware { Vendor::Phone } else { Vendor::Software },
+                    vendor: if hardware {
+                        Vendor::Phone
+                    } else {
+                        Vendor::Software
+                    },
                     name: encoder_name(kind).to_owned(),
                     hardware,
                     index: 0,
@@ -319,9 +325,8 @@ impl VideoEncoder {
         let (codec, name) = match made {
             Some(made) => made,
             None => {
-                let codec = MediaCodec::from_encoder_type(kind).ok_or_else(|| {
-                    Error::Android(format!("this phone has no {kind} encoder"))
-                })?;
+                let codec = MediaCodec::from_encoder_type(kind)
+                    .ok_or_else(|| Error::Android(format!("this phone has no {kind} encoder")))?;
                 (codec, encoder_name(kind).to_owned())
             }
         };

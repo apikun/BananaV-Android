@@ -336,11 +336,7 @@ mod tests {
         // where it just reaches: at the first progress the front sits a
         // fraction of a pixel inside the entry edge, and its skirt
         // shades the border pixels a hint.
-        let close = |x: [f32; 4], y: [f32; 4]| {
-            x.iter()
-                .zip(y)
-                .all(|(u, v)| (u - v).abs() < 1e-3)
-        };
+        let close = |x: [f32; 4], y: [f32; 4]| x.iter().zip(y).all(|(u, v)| (u - v).abs() < 1e-3);
         for s in [0.0, 90.0, 179.0] {
             assert!(close(n.pixel(a, b, s, 180.0, 0.0), a), "s {s} at p 0");
             assert!(close(n.pixel(a, b, s, 180.0, 1.0), b), "s {s} at p 1");
