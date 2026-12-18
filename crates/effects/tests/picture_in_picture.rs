@@ -152,7 +152,24 @@ fn picture_in_picture_describes_itself_as_vegas_does() {
             "Upper Right, Scaled, No Angle, Opaque",
             "Lower Left, Scaled, No Angle, Opaque",
             "Lower Right, Scaled, No Angle, Opaque",
-            "Middle Left, Scaled, Angled, Translucent"
+            "Middle Left, Scaled, Angled, Translucent",
+            "News caption bar, red",
+            "News wall cell 1",
+            "News wall cell 2",
+            "News wall cell 3",
+            "News wall cell 4",
+            "News wall cell 5",
+            "News wall cell 6",
+            "News wall cell 7",
+            "News wall cell 8",
+            "News wall cell 9",
+            "News wall cell 10",
+            "News wall cell 11",
+            "News wall cell 12",
+            "News wall cell 13",
+            "News wall cell 14",
+            "News wall cell 15",
+            "News wall cell 16"
         ]
     );
 }

@@ -1662,7 +1662,7 @@ mod tests {
     fn the_solid_color_is_vegass() {
         let g = grid();
         let presets = presets(Kind::SolidColor);
-        assert_eq!(presets.len(), 10);
+        assert_eq!(presets.len(), 11);
         let gray = &presets[6];
         assert_eq!(gray.name, "Gray");
         let paint = Kind::SolidColor.painter(&vals(Kind::SolidColor, gray), &g, Look::FLOAT);
