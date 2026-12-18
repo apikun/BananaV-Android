@@ -4,6 +4,30 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/apikun/BananaV-Android/releases) has
 the downloads, and each release's notes say how to install it.
 
+## 0.4.31 — 2026-12-18
+
+For Android (arm64-v8a and x86_64): the chip's own encoder, and the
+wipe's edges where the tests told them to blend.
+
+### Fixed
+
+- **Renders ran on the software encoder, whatever the phone's chip
+  could do** — MediaCodec took the first encoder of the phone's own
+  list, which on some phones is the software one, and the interface
+  listed the phone's encoders as the processor's ("CPU"). The phone's
+  media services are asked now, through its MediaCodecList: the chip's
+  own encoder is found, made by its name, and shown as the phone's own
+  ("MediaCodec"), first in the MP4 templates' list — and the render's
+  progress carries its real name (`c2.mtk.avc.encoder` and friends).
+  HEVC and AV1 in 10 bits keep to the software encoder until a phone's
+  own is known to take them.
+- **The News Wipe ran at the wrong edge**: bottom to top revealed the
+  next picture at the frame's top, left to right came from the right.
+  The four directions run their own ways now, the panels' boundaries
+  (red into white, the tail into the next picture) soften into each
+  other as the broadcast's do, and the wipe's first frame no longer
+  shades the entry edge. The tests watch the sides and both ends.
+
 ## 0.4.30 — 2026-12-18
 
 For Android (arm64-v8a and x86_64): the news-headlines kit — the wipe
@@ -42,16 +66,6 @@ a recap needs to be rebuilt 1:1 in the editor, on the phone.
 
 ### Fixed
 
-- **Renders ran on the software encoder, whatever the phone's chip
-  could do** — MediaCodec took the first encoder of the phone's own
-  list, which on some phones is the software one, and the interface
-  listed the phone's encoders as the processor's ("CPU"). The phone's
-  media services are asked now, through its MediaCodecList: the chip's
-  own encoder is found, made by its name, and shown as the phone's own
-  ("MediaCodec"), first in the MP4 templates' list — and the render's
-  progress carries its real name (`c2.mtk.avc.encoder` and friends).
-  HEVC and AV1 in 10 bits keep to the software encoder until a phone's
-  own is known to take them.
 - The workspace and the app's version lines had stood at 0.4.4 through
   every build since; they follow the releases now (0.4.30, version
   code 30).
