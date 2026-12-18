@@ -815,13 +815,34 @@ mod tests {
         // The chooser takes a frame or two to lay its folders out, with
         // the pack this big: each pick waits for its row, and the
         // folder's click again if the first one landed while the window
-        // was still settling.
+        // was still settling. Every attempt says what it saw (the
+        // probes that told the races apart before): how many rows of
+        // the folder's name showed and where, whether the folder took,
+        // whether the package showed.
         click_when_there(&mut h, "Plug-In Chain…");
-        for _ in 0..10 {
+        for attempt in 0..10 {
             click_when_there(&mut h, "Filter Packages");
             h.run_steps(3);
-            if h.query_all_by_label("Warm look").next().is_some() {
+            let rows: Vec<_> = h
+                .query_all_by_label("Filter Packages")
+                .map(|n| (n.rect().left() as i32, n.rect().top() as i32))
+                .collect();
+            let took = h
+                .state()
+                .clip_windows
+                .chooser_folder()
+                .is_some_and(|f| f.is_some());
+            let shown = h.query_all_by_label("Warm look").next().is_some();
+            eprintln!("PROBE chooser {attempt}: rows={rows:?} took={took} shown={shown}");
+            if shown {
                 break;
+            }
+            // The click may have landed on the Video FX panel's row of
+            // the same name while the window was still settling: open
+            // the chooser again when the folder never took.
+            if !took {
+                click_when_there(&mut h, "Plug-In Chain…");
+                h.run_steps(3);
             }
         }
         eprintln!(
