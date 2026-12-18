@@ -4483,6 +4483,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
         "Codificado pela placa de vídeo NVIDIA (NVENC).",
     ),
     (
+        "Encoded by the phone's own media engine (MediaCodec).",
+        "Codificado pelo mecanismo de mídia do próprio celular (MediaCodec).",
+    ),
+    (
         "Encoded by the Qualcomm graphics card (Adreno).",
         "Codificado pela placa de vídeo Qualcomm (Adreno).",
     ),
@@ -13431,6 +13435,10 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     (
         "The pattern: color bars, a gradient, a gray ramp, or the black and white references.",
         "O padrão: barras de cor, um gradiente, uma rampa de cinza, ou as referências de preto e branco.",
+    ),
+    (
+        "The phone's own media engine",
+        "O mecanismo de mídia do próprio celular",
     ),
     (
         "The phosphors' glow: blue lifted most, red least.",
