@@ -4,6 +4,29 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/apikun/BananaV-Android/releases) has
 the downloads, and each release's notes say how to install it.
 
+## 0.4.33 — 2026-12-19
+
+For Android (arm64-v8a and x86_64): the phone's renders on its own
+chip from the start, and a render that finishes when the chip says no.
+
+### Changed
+
+- **The phone's renders go out on the chip's own encoder by default**:
+  the render window opens with MediaCodec picked, where the versions
+  before opened with the processor's — whose room a phone's memory
+  barely has, and whose hour of work a phone's battery barely bears,
+  where the chip's finishes in a fraction of both. The default the
+  older versions saved for you (the processor's, picked for everyone)
+  moves to the chip's once; a processor's encoder you pick yourself
+  from there on stays yours. The desktop keeps the processor's, as
+  VEGAS's does.
+- **A render the chip's encoder refuses finishes anyway**: when the
+  phone's MediaCodec will not take the render at its start — another
+  app holding the encoder, a size it will not take, a chip that says
+  no — the render is tried once more on the processor's and finishes,
+  where before it ended in the error. The progress window reads the
+  encoder the render really had.
+
 ## 0.4.32 — 2026-12-18
 
 For Android (arm64-v8a and x86_64): the channel's own changes of
