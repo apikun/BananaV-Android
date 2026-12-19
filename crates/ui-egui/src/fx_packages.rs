@@ -812,6 +812,10 @@ mod tests {
         h.state_mut().show_tab_named("Project Media");
         h.state_mut().open_clip_window("fx");
         h.run_steps(4);
+        // The event's effects stand (they went on above): the chooser is
+        // the FX window's "Plug-In Chain…" ask, not the opening.
+        click_when_there(&mut h, "Plug-In Chain…");
+        h.run_steps(3);
         // The pack's folders outgrew the chooser's pane when the plug-in
         // sets came (the OpenFX groups, the Keying folder of their own):
         // "Filter Packages" is the row below the pane's fold now, and a
