@@ -87,6 +87,11 @@ pub struct RenderPrefs {
     pub sort_by_name: bool,
     #[serde(default)]
     pub last_template: Option<String>,
+    /// The legacy CPU default's one-time move to the chip's own encoder
+    /// (the phone's): done, so a processor's pick the user made after it
+    /// stays theirs.
+    #[serde(default)]
+    pub hw_default_done: bool,
     #[serde(default)]
     pub recent_folders: Vec<String>,
     #[serde(default)]
@@ -346,11 +351,41 @@ impl RenderDialog {
             },
             None => Node::UseCases,
         };
+        // The phone's render: its own media engine when the chip has the
+        // encoder — the processor's takes the room a phone's memory
+        // barely has, and the chip's finishes in a fraction of the time.
+        // The desktop keeps the processor's, as VEGAS's does. The
+        // versions before picked the processor's themselves: that saved
+        // id moves to the chip's own once — a processor's pick the user
+        // made after the first render under it stays theirs.
+        let hw_default = if cfg!(target_os = "android") {
+            all.iter()
+                .find(|t| {
+                    t.id.starts_with("avc:1920x1080:30000-1001:")
+                        && t.id != "avc:1920x1080:30000-1001:cpu"
+                })
+                .map(|t| t.id.clone())
+        } else {
+            None
+        };
+        let last = if cfg!(target_os = "android")
+            && !app.settings.render.hw_default_done
+            && last
+                .as_deref()
+                .is_none_or(|id| id == "avc:1920x1080:30000-1001:cpu")
+            && let Some(hw) = hw_default.clone()
+        {
+            Some(hw)
+        } else {
+            last
+        };
         RenderDialog {
             node,
             expanded: [false; 3],
             search: String::new(),
-            selected: last.or_else(|| Some("avc:1920x1080:30000-1001:cpu".into())),
+            selected: last
+                .or(hw_default)
+                .or_else(|| Some("avc:1920x1080:30000-1001:cpu".into())),
             folder,
             name,
             loop_only: p.loop_region.is_some(),
@@ -527,6 +562,12 @@ impl RenderDialog {
         let prefs = &mut app.settings.render;
         if self.selected.is_some() {
             prefs.last_template = self.selected.clone();
+        }
+        // A render went out under the chip's own encoder (the phone's
+        // default's move): the legacy CPU default will not come back for
+        // it — what the user picks from here on stays theirs.
+        if cfg!(target_os = "android") {
+            prefs.hw_default_done = true;
         }
         let folder = self.folder.trim().to_string();
         if !folder.is_empty() {

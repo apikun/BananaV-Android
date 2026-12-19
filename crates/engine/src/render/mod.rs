@@ -494,7 +494,7 @@ impl RenderJob {
                     }
                     // A panic (an effect's, an encoder's) ends the render
                     // with an error, not with a window waiting for ever.
-                    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let mut result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         run(
                             &project,
                             &s,
@@ -507,6 +507,33 @@ impl RenderJob {
                         )
                     }))
                     .unwrap_or_else(|_| Err(crate::STOPPED.into()));
+                    // The phone's media engine giving up (its encoder taken
+                    // by another app, a size it will not take, a chip that
+                    // says no): once more with the processor's, the file
+                    // finished the way it would have been before the chip's
+                    // own was picked. The second opens the file over (it is
+                    // created anew), and the progress window reads the
+                    // encoder it really had from the second run.
+                    if result.is_err()
+                        && !cancel.load(Ordering::Relaxed)
+                        && let Some(v) = s.video.as_mut()
+                        && v.encoder == Encoder::Phone
+                    {
+                        v.encoder = Encoder::Software;
+                        result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            run(
+                                &project,
+                                &s,
+                                &progress,
+                                &cancel,
+                                &shown,
+                                &repaint,
+                                started,
+                                &mut painter,
+                            )
+                        }))
+                        .unwrap_or_else(|_| Err(crate::STOPPED.into()));
+                    }
                     let result = match swap {
                         Some((target, temp)) => swapped(result, &target, &temp, &cancel),
                         None => result,
