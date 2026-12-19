@@ -807,49 +807,22 @@ mod tests {
         let effects = h.state().project().clip(other).unwrap().effects.clone();
         assert_eq!(effects.len(), before + chain.len());
         assert_eq!(effects[before..], chain[..]);
-        // The Plug-In Chooser: the package in its folder; Replace makes it
-        // the whole chain, OK gives it to the event.
+        // The Plug-In Chooser: the package picked by its name; Replace
+        // makes it the whole chain, OK gives it to the event.
         h.state_mut().show_tab_named("Project Media");
         h.state_mut().open_clip_window("fx");
         h.run_steps(4);
-        // The chooser takes a frame or two to lay its folders out, with
-        // the pack this big: each pick waits for its row, and the
-        // folder's click again if the first one landed while the window
-        // was still settling. Every attempt says what it saw (the
-        // probes that told the races apart before): how many rows of
-        // the folder's name showed and where, whether the folder took,
-        // whether the package showed.
-        click_when_there(&mut h, "Plug-In Chain…");
-        for attempt in 0..10 {
-            click_when_there(&mut h, "Filter Packages");
-            h.run_steps(3);
-            let rows: Vec<_> = h
-                .query_all_by_label("Filter Packages")
-                .map(|n| (n.rect().left() as i32, n.rect().top() as i32))
-                .collect();
-            let took = h
-                .state()
-                .clip_windows
-                .chooser_folder()
-                .is_some_and(|f| f.is_some());
-            let shown = h.query_all_by_label("Warm look").next().is_some();
-            eprintln!("PROBE chooser {attempt}: rows={rows:?} took={took} shown={shown}");
-            if shown {
-                break;
-            }
-            // The click may have landed on the Video FX panel's row of
-            // the same name while the window was still settling: open
-            // the chooser again when the folder never took.
-            if !took {
-                click_when_there(&mut h, "Plug-In Chain…");
-                h.run_steps(3);
-            }
-        }
-        eprintln!(
-            "PROBE chooser: open={} folder={:?}",
-            h.state().clip_windows.chooser_is_some(),
-            h.state().clip_windows.chooser_folder()
+        // The pack's folders outgrew the chooser's pane when the plug-in
+        // sets came (the OpenFX groups, the Keying folder of their own):
+        // "Filter Packages" is the row below the pane's fold now, and a
+        // click on a row the pane clips never takes. The search looks in
+        // every folder, the packages with them — the name set there shows
+        // the package without the folder's click.
+        assert!(
+            h.state_mut().chooser_search_for_review("Warm look"),
+            "the chooser is open"
         );
+        h.run_steps(3);
         click_when_there(&mut h, "Warm look");
         h.run_steps(3);
         click_when_there(&mut h, "Replace");

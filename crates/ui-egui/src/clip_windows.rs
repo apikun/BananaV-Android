@@ -204,16 +204,6 @@ impl ClipWindows {
     }
 
     #[cfg(test)]
-    pub(crate) fn chooser_folder(&self) -> Option<Option<String>> {
-        self.chooser.as_ref().map(|c| c.folder().cloned())
-    }
-
-    #[cfg(test)]
-    pub(crate) fn chooser_is_some(&self) -> bool {
-        self.chooser.is_some()
-    }
-
-    #[cfg(test)]
     pub(crate) fn fx_window_mut(&mut self) -> Option<&mut FxWindow> {
         self.fx.as_mut()
     }
