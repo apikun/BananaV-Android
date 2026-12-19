@@ -3514,6 +3514,10 @@ pub(crate) mod tests {
             "org.bananav.PagePeel",
             "org.bananav.PageRoll",
             "org.bananav.NewsWipe",
+            "org.bananav.CrtPower",
+            "org.bananav.StaticDissolve",
+            "org.bananav.TestCardWipe",
+            "org.bananav.WhipPan",
             "org.bananav.GradientWipe",
             "org.bananav.GLTransition",
         ] {

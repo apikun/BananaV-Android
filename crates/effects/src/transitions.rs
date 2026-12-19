@@ -28,6 +28,7 @@ use crate::ofx::{Fx, Props, for_rows, is, suites};
 mod blinds;
 mod cards;
 mod channel_flip;
+mod crt_power;
 pub(crate) mod gl;
 mod glitch;
 mod moves;
@@ -35,7 +36,10 @@ mod news;
 mod pages;
 mod pixel;
 mod portals;
+mod static_dissolve;
 mod sting;
+mod test_card;
+mod whip_pan;
 
 pub(crate) use pixel::{Frame, framed};
 
@@ -70,10 +74,14 @@ pub(crate) enum Kind {
     ChannelFlip,
     Glitch,
     Sting,
+    CrtPower,
+    StaticDissolve,
+    TestCardWipe,
+    WhipPan,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 28] = [
+    pub(crate) const ALL: [Kind; 32] = [
         Kind::LinearWipe,
         Kind::ClockWipe,
         Kind::Iris,
@@ -102,6 +110,10 @@ impl Kind {
         Kind::ChannelFlip,
         Kind::Glitch,
         Kind::Sting,
+        Kind::CrtPower,
+        Kind::StaticDissolve,
+        Kind::TestCardWipe,
+        Kind::WhipPan,
     ];
 
     pub(crate) fn id(self) -> &'static CStr {
@@ -134,6 +146,10 @@ impl Kind {
             Kind::ChannelFlip => c"org.bananav.ChannelFlip",
             Kind::Glitch => c"org.bananav.Glitch",
             Kind::Sting => c"org.bananav.Sting",
+            Kind::CrtPower => c"org.bananav.CrtPower",
+            Kind::StaticDissolve => c"org.bananav.StaticDissolve",
+            Kind::TestCardWipe => c"org.bananav.TestCardWipe",
+            Kind::WhipPan => c"org.bananav.WhipPan",
         }
     }
 
@@ -167,6 +183,10 @@ impl Kind {
             Kind::ChannelFlip => c"Channel Flip",
             Kind::Glitch => c"Glitch",
             Kind::Sting => c"Sting",
+            Kind::CrtPower => c"CRT Power",
+            Kind::StaticDissolve => c"Static Dissolve",
+            Kind::TestCardWipe => c"Test Card Wipe",
+            Kind::WhipPan => c"Whip Pan",
         }
     }
 
@@ -194,6 +214,9 @@ impl Kind {
             Kind::ChannelFlip | Kind::Glitch => c"BananaV/Wipes",
             Kind::Sting => c"BananaV/Fades",
             Kind::Flash | Kind::Dissolve | Kind::CrossEffect => c"BananaV/Fades",
+            Kind::CrtPower | Kind::StaticDissolve => c"BananaV/Fades",
+            Kind::TestCardWipe => c"BananaV/Wipes",
+            Kind::WhipPan => c"BananaV/Reveals",
         }
     }
 
@@ -243,6 +266,18 @@ impl Kind {
             Kind::Sting => {
                 c"A promo's sting: the picture pushes in quickening, a flash of light crosses at the middle, and the next one settles out of the same push."
             }
+            Kind::CrtPower => {
+                c"The set switching off and on: the picture collapses into a bright line at the middle, cuts to black, and the next one kindles out of a line the same way — the line's way, the cut's share and the burn are settings."
+            }
+            Kind::StaticDissolve => {
+                c"The change of story through the set's own snow: the picture breaks up block by block into the aerial's static, the storm thickest halfway across, and the next picture gathers out of it — the grain, the storm's size and its seed are settings."
+            }
+            Kind::TestCardWipe => {
+                c"A curtain of the test card's bars sweeps across, the change of the two pictures hidden whole under it, and the bars travel on leaving the next picture — SMPTE's seven colours, a plain white or a colour of the channel's own."
+            }
+            Kind::WhipPan => {
+                c"A camera's whip between the shots: the pictures stand as one strip, the frame slides across it quickening through the middle, and the speed smears it into streaks that settle out by the ends."
+            }
         }
     }
 
@@ -276,6 +311,10 @@ impl Kind {
             Kind::ChannelFlip => channel_flip::CHANNEL_FLIP,
             Kind::Glitch => glitch::GLITCH,
             Kind::Sting => sting::STING,
+            Kind::CrtPower => crt_power::CRT_POWER,
+            Kind::StaticDissolve => static_dissolve::STATIC_DISSOLVE,
+            Kind::TestCardWipe => test_card::TEST_CARD_WIPE,
+            Kind::WhipPan => whip_pan::WHIP_PAN,
         }
     }
 
@@ -332,6 +371,10 @@ entry! {
     channel_flip => Kind::ChannelFlip;
     glitch => Kind::Glitch;
     sting => Kind::Sting;
+    crt_power => Kind::CrtPower;
+    static_dissolve => Kind::StaticDissolve;
+    test_card_wipe => Kind::TestCardWipe;
+    whip_pan => Kind::WhipPan;
 }
 
 fn main(
@@ -464,6 +507,18 @@ fn render(kind: Kind, fx: Fx, args: Props) -> OfxStatus {
     if sting::draws(kind) {
         return sting::render(fx, args);
     }
+    if crt_power::draws(kind) {
+        return crt_power::render(fx, args);
+    }
+    if static_dissolve::draws(kind) {
+        return static_dissolve::render(fx, args);
+    }
+    if test_card::draws(kind) {
+        return test_card::render(fx, args);
+    }
+    if whip_pan::draws(kind) {
+        return whip_pan::render(fx, args);
+    }
     if pixel::draws(kind) {
         return pixel::render(kind, fx, args);
     }
@@ -512,6 +567,10 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
         Kind::ChannelFlip => channel_flip::presets(),
         Kind::Glitch => glitch::presets(),
         Kind::Sting => sting::presets(),
+        Kind::CrtPower => crt_power::presets(),
+        Kind::StaticDissolve => static_dissolve::presets(),
+        Kind::TestCardWipe => test_card::presets(),
+        Kind::WhipPan => whip_pan::presets(),
         Kind::Blinds3D | Kind::Cascade3D | Kind::FlyInOut3D | Kind::Shuffle3D => {
             cards::presets(kind)
         }
