@@ -4,6 +4,43 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/apikun/BananaV-Android/releases) has
 the downloads, and each release's notes say how to install it.
 
+## 0.4.34 — 2026-12-19
+
+For Android (arm64-v8a and x86_64): four transitions more of the
+channel's own — the set's switch, the aerial's storm, the test card's
+bars, and the camera's whip.
+
+### Added
+
+- **The CRT Power**: the set switching off and on between the pictures —
+  the outgoing one collapses into a bright line at the middle, burning
+  brighter as its lines pile into the fold, cuts to black, and the next
+  one kindles out of a line the same way (the line across the frame or
+  down it, how much of the transition the switching off takes, how hot
+  the picture burns, and whether the set snaps shut or folds with ease
+  are settings; "Quick Snap" and "Monitor, Slow Burn" among the
+  presets).
+- **The Static Dissolve**: the change of story through the set's own
+  snow — the picture breaks up block by block into the aerial's static,
+  the storm thickest halfway across, and the next picture gathers out
+  of it (the blocks' grain, the storm's size, the specks' contrast and
+  the storm's seed are settings; "Heavy Storm", "Fine Grain" and "Old
+  Aerial" among the presets).
+- **The Test Card Wipe**: a curtain of the test card's bars sweeps
+  across — the SMPTE seven at 75%, a plain white, or a colour of the
+  channel's own — the change of the two pictures hidden whole under it,
+  and the bars travel on past the frame leaving the next picture (the
+  curtain's height, its edges' softness, its direction and its way of
+  speeding are settings; "White Curtain, Down" and "Fast Bars, Left to
+  Right" among the presets).
+- **The Whip Pan**: the camera's whip between the shots — the pictures
+  stand side by side as one strip, the frame slides across it
+  quickening through the middle, and the speed smears it into streaks
+  that settle out by the ends (which way the strip travels, how long
+  the streaks run, and whether the slide whips, eases or runs straight
+  are settings; "Hard Whip", "Smooth Slide" and "Clean Slide" among the
+  presets).
+
 ## 0.4.33 — 2026-12-19
 
 For Android (arm64-v8a and x86_64): the phone's renders on its own
