@@ -4,6 +4,42 @@ What changed in each public build of BananaV. The
 [Releases page](https://github.com/apikun/BananaV-Android/releases) has
 the downloads, and each release's notes say how to install it.
 
+## 0.4.35 — 2026-12-19
+
+For Android (arm64-v8a and x86_64): four transitions more of the
+channel's own — the hold's slip, the ink's wash, the lens's light, and
+the strips' turns.
+
+### Added
+
+- **The Vertical Hold** — the set losing its sync: the picture rolls
+  off the screen the way a slip of the vertical does (its own bottom
+  following at its top, or black following it), the screen goes dark a
+  beat while the signal is gone, and the next picture rolls into its
+  place from beyond the edge (the roll's way, its share of the
+  transition and the frame's repeat are settings; "Roll Down", "Clean
+  Roll" and "Slow Slip" among the presets).
+- **The Ink Bleed** — the change of picture spreading like a wash
+  across the paper: an advancing front whose edge is ragged as the
+  grain decides, the next picture standing behind it as it passes (the
+  front's direction — across the frame or out from its middle — its
+  roughness, the grain's size and seed, and the wet edge's feather are
+  settings; "Ink, Out from the Middle", "Rough Ink" and "Blotting
+  Paper" among the presets).
+- **The Flare** — a light crossing the lens between the shots: a band
+  of glare sweeps across the frame, brightening what it passes over,
+  and the change of the two pictures happens whole under its brightest
+  part, the next picture standing where the light has been (the light's
+  colour, brightness, width, direction and way of speeding are
+  settings; "Cool Light, Right to Left", "Soft Gleam" and "Hard Flash"
+  among the presets).
+- **The Slats** — the picture broken into upright strips that slip away
+  one after another: each strip of the outgoing picture slides off its
+  column and where it has left, the next picture stands (how many
+  strips, which ways they slip, how much later each takes its turn, and
+  whether they ease or run straight are settings; "Eight Slats, All
+  Up", "Slow Blinds" and "Clean Split" among the presets).
+
 ## 0.4.34 — 2026-12-19
 
 For Android (arm64-v8a and x86_64): four transitions more of the
