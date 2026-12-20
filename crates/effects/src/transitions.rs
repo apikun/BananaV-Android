@@ -29,16 +29,20 @@ mod blinds;
 mod cards;
 mod channel_flip;
 mod crt_power;
+mod flare;
 pub(crate) mod gl;
 mod glitch;
+mod ink_bleed;
 mod moves;
 mod news;
 mod pages;
 mod pixel;
 mod portals;
+mod slats;
 mod static_dissolve;
 mod sting;
 mod test_card;
+mod vertical_hold;
 mod whip_pan;
 
 pub(crate) use pixel::{Frame, framed};
@@ -78,10 +82,14 @@ pub(crate) enum Kind {
     StaticDissolve,
     TestCardWipe,
     WhipPan,
+    VerticalHold,
+    InkBleed,
+    Flare,
+    Slats,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Kind; 32] = [
+    pub(crate) const ALL: [Kind; 36] = [
         Kind::LinearWipe,
         Kind::ClockWipe,
         Kind::Iris,
@@ -114,6 +122,10 @@ impl Kind {
         Kind::StaticDissolve,
         Kind::TestCardWipe,
         Kind::WhipPan,
+        Kind::VerticalHold,
+        Kind::InkBleed,
+        Kind::Flare,
+        Kind::Slats,
     ];
 
     pub(crate) fn id(self) -> &'static CStr {
@@ -150,6 +162,10 @@ impl Kind {
             Kind::StaticDissolve => c"org.bananav.StaticDissolve",
             Kind::TestCardWipe => c"org.bananav.TestCardWipe",
             Kind::WhipPan => c"org.bananav.WhipPan",
+            Kind::VerticalHold => c"org.bananav.VerticalHold",
+            Kind::InkBleed => c"org.bananav.InkBleed",
+            Kind::Flare => c"org.bananav.Flare",
+            Kind::Slats => c"org.bananav.Slats",
         }
     }
 
@@ -187,6 +203,10 @@ impl Kind {
             Kind::StaticDissolve => c"Static Dissolve",
             Kind::TestCardWipe => c"Test Card Wipe",
             Kind::WhipPan => c"Whip Pan",
+            Kind::VerticalHold => c"Vertical Hold",
+            Kind::InkBleed => c"Ink Bleed",
+            Kind::Flare => c"Flare",
+            Kind::Slats => c"Slats",
         }
     }
 
@@ -217,6 +237,8 @@ impl Kind {
             Kind::CrtPower | Kind::StaticDissolve => c"BananaV/Fades",
             Kind::TestCardWipe => c"BananaV/Wipes",
             Kind::WhipPan => c"BananaV/Reveals",
+            Kind::VerticalHold | Kind::InkBleed => c"BananaV/Wipes",
+            Kind::Flare | Kind::Slats => c"BananaV/Reveals",
         }
     }
 
@@ -278,6 +300,18 @@ impl Kind {
             Kind::WhipPan => {
                 c"A camera's whip between the shots: the pictures stand as one strip, the frame slides across it quickening through the middle, and the speed smears it into streaks that settle out by the ends."
             }
+            Kind::VerticalHold => {
+                c"The set losing its vertical sync: the picture rolls off the screen the way a slip of the hold does, the screen goes dark a beat while the signal is gone, and the next one rolls into its place from beyond the edge — the roll's way, its share of the transition and the frame's repeat are settings."
+            }
+            Kind::InkBleed => {
+                c"The change spreading like a wash across the paper: an advancing front whose edge is ragged as the grain decides, the next picture standing behind it — the front's direction, its roughness, the grain's size and seed are settings."
+            }
+            Kind::Flare => {
+                c"A light crossing the lens between the shots: a band of glare sweeps across the frame, brightening what it passes over, and the change of the two pictures happens whole under its brightest part — the light's colour, brightness, width and direction are settings."
+            }
+            Kind::Slats => {
+                c"The picture broken into upright strips that slip away one after another — each strip slides off its column and where it has left, the next picture stands — how many strips, which ways they slip, and how much later each takes its turn are settings."
+            }
         }
     }
 
@@ -315,6 +349,10 @@ impl Kind {
             Kind::StaticDissolve => static_dissolve::STATIC_DISSOLVE,
             Kind::TestCardWipe => test_card::TEST_CARD_WIPE,
             Kind::WhipPan => whip_pan::WHIP_PAN,
+            Kind::VerticalHold => vertical_hold::VERTICAL_HOLD,
+            Kind::InkBleed => ink_bleed::INK_BLEED,
+            Kind::Flare => flare::FLARE,
+            Kind::Slats => slats::SLATS,
         }
     }
 
@@ -375,6 +413,10 @@ entry! {
     static_dissolve => Kind::StaticDissolve;
     test_card_wipe => Kind::TestCardWipe;
     whip_pan => Kind::WhipPan;
+    vertical_hold => Kind::VerticalHold;
+    ink_bleed => Kind::InkBleed;
+    flare => Kind::Flare;
+    slats => Kind::Slats;
 }
 
 fn main(
@@ -519,6 +561,18 @@ fn render(kind: Kind, fx: Fx, args: Props) -> OfxStatus {
     if whip_pan::draws(kind) {
         return whip_pan::render(fx, args);
     }
+    if vertical_hold::draws(kind) {
+        return vertical_hold::render(fx, args);
+    }
+    if ink_bleed::draws(kind) {
+        return ink_bleed::render(fx, args);
+    }
+    if flare::draws(kind) {
+        return flare::render(fx, args);
+    }
+    if slats::draws(kind) {
+        return slats::render(fx, args);
+    }
     if pixel::draws(kind) {
         return pixel::render(kind, fx, args);
     }
@@ -571,6 +625,10 @@ pub(crate) fn presets(kind: Kind) -> Vec<Preset> {
         Kind::StaticDissolve => static_dissolve::presets(),
         Kind::TestCardWipe => test_card::presets(),
         Kind::WhipPan => whip_pan::presets(),
+        Kind::VerticalHold => vertical_hold::presets(),
+        Kind::InkBleed => ink_bleed::presets(),
+        Kind::Flare => flare::presets(),
+        Kind::Slats => slats::presets(),
         Kind::Blinds3D | Kind::Cascade3D | Kind::FlyInOut3D | Kind::Shuffle3D => {
             cards::presets(kind)
         }

@@ -257,7 +257,7 @@ const fn plugin(
     })
 }
 
-static PLUGINS: [Shared; 139] = [
+static PLUGINS: [Shared; 143] = [
     // 2.0: Location counts the frame 0–1, VEGAS's way.
     plugin(crop::ID, 2, 0, crop::main),
     plugin(color_curves::ID, 1, 0, color_curves::main),
@@ -462,6 +462,15 @@ static PLUGINS: [Shared; 139] = [
         transitions::test_card_wipe,
     ),
     plugin(c"org.bananav.WhipPan", 2, 0, transitions::whip_pan),
+    plugin(
+        c"org.bananav.VerticalHold",
+        2,
+        0,
+        transitions::vertical_hold,
+    ),
+    plugin(c"org.bananav.InkBleed", 2, 0, transitions::ink_bleed),
+    plugin(c"org.bananav.Flare", 2, 0, transitions::flare),
+    plugin(c"org.bananav.Slats", 2, 0, transitions::slats),
     plugin(brightness_contrast::ID, 1, 1, brightness_contrast::main),
     plugin(levels::ID, 1, 1, levels::main),
     plugin(black_and_white::ID, 1, 1, black_and_white::main),

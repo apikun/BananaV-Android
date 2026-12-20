@@ -3518,6 +3518,10 @@ pub(crate) mod tests {
             "org.bananav.StaticDissolve",
             "org.bananav.TestCardWipe",
             "org.bananav.WhipPan",
+            "org.bananav.VerticalHold",
+            "org.bananav.InkBleed",
+            "org.bananav.Flare",
+            "org.bananav.Slats",
             "org.bananav.GradientWipe",
             "org.bananav.GLTransition",
         ] {

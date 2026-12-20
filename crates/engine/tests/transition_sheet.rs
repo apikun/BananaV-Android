@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use bv_engine::plugins::{PresetValue, own_presets, register_own};
 use bv_timeline::{PluginFx, PluginParam, PluginValue};
 
-const IDS: [&str; 30] = [
+const IDS: [&str; 34] = [
     "org.bananav.LinearWipe",
     "org.bananav.ClockWipe",
     "org.bananav.Iris",
@@ -40,6 +40,10 @@ const IDS: [&str; 30] = [
     "org.bananav.StaticDissolve",
     "org.bananav.TestCardWipe",
     "org.bananav.WhipPan",
+    "org.bananav.VerticalHold",
+    "org.bananav.InkBleed",
+    "org.bananav.Flare",
+    "org.bananav.Slats",
     "org.bananav.GradientWipe",
 ];
 
